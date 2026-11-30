@@ -129,7 +129,7 @@ const daysTo=s=>s?Math.round((new Date(s+'T12:00:00')-new Date(today()+'T12:00:0
 function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add('hide'),ms)}
 function modal(html){$('#mbox').innerHTML=html;$('#modal').classList.remove('hide');return $('#mbox')}
 function closeModal(){$('#modal').classList.add('hide');$('#mbox').innerHTML=''}
-$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+let MLOCK=false;$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!MLOCK)closeModal()});
 const dueBadge=c=>{const d=daysTo(c.next_visit_on);if(d===null)return '<span class="pill">بدون موعد</span>';
   if(d<0)return `<span class="pill bad">متأخر ${-d} يوم</span>`;if(d===0)return '<span class="pill warn">اليوم</span>';
   if(d<=3)return `<span class="pill warn">بعد ${d} أيام</span>`;return `<span class="pill ok">${fmtD(c.next_visit_on)}</span>`};
@@ -199,12 +199,28 @@ async function boot(){
   if(!me||!me.active){await sb.auth.signOut();$('#lgErr').textContent='الحساب غير مفعل، راجع الإدارة';$('#login').classList.remove('hide');return}
   ME=me;$('#login').classList.add('hide');$('#app').classList.remove('hide');
   $('#hName').textContent=me.full_name;$('#hRole').textContent=me.role==='admin'?'مدير النظام':'مندوب مبيعات';
+  if(me.must_change_pw)await forcePw();
   await loadAll();await autoPlans();
   const T=me.role==='admin'?[['dash','لوحة التحكم'],['map','الخريطة'],['clients','العملاء'],['routes','خطة الزيارات'],['rem','التذكيرات'],['reps','المناديب والإعدادات']]
     :[['today','اليوم'],['routes','خطتي الأسبوعية'],['map','خريطتي'],['clients','عملائي']];
   $('#tabs').innerHTML=T.map(([k,v])=>`<button data-t="${k}">${v}</button>`).join('');
   $$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));show(T[0][0]);notifyDue();startWatch();
 }
+
+function forcePw(){return new Promise(res=>{MLOCK=true;
+  modal(`<h3>🔒 تغيير كلمة المرور</h3><p style="color:var(--mut);margin:4px 0 8px">أهلًا ${esc(ME.full_name)}، هذا أول دخول لك. لازم تغيّر كلمة المرور قبل ما تكمل.</p>
+  <label>كلمة المرور الجديدة (8 أحرف على الأقل)</label><input id="np1" type="password" dir="ltr" autocomplete="new-password">
+  <label>تأكيد كلمة المرور</label><input id="np2" type="password" dir="ltr" autocomplete="new-password">
+  <div class="err" id="npE"></div><div class="fl" style="margin-top:8px"><button class="btn" id="npS">حفظ ومتابعة</button><button class="btn g" id="npOut">خروج</button></div>`);
+  $('#npOut').onclick=async()=>{await sb.auth.signOut();location.reload()};
+  $('#npS').onclick=async()=>{const a=$('#np1').value,b=$('#np2').value;$('#npE').textContent='';
+    if(a.length<8)return $('#npE').textContent='كلمة المرور قصيرة (8 أحرف على الأقل)';
+    if(a!==b)return $('#npE').textContent='كلمتا المرور غير متطابقتين';
+    $('#npS').disabled=true;
+    const {error}=await sb.auth.updateUser({password:a});
+    if(error){$('#npS').disabled=false;return $('#npE').textContent=/different|same/i.test(error.message)?'اختر كلمة مرور مختلفة عن الحالية':error.message}
+    await sb.from('hx_profiles').update({must_change_pw:false}).eq('id',ME.id);ME.must_change_pw=false;
+    MLOCK=false;closeModal();toast('تم تغيير كلمة المرور ✓');res()}})}
 async function loadAll(){
   const [r1,r2,r3,r4]=await Promise.all([sb.from('hx_regions').select('*').order('id'),
     ME.role==='admin'?sb.from('hx_profiles').select('*').order('created_at'):Promise.resolve({data:[ME]}),
