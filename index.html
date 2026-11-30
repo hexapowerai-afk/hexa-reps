@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#18181a">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="هيكسا باور">
 <title>هيكسا باور — نظام المناديب</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
@@ -204,7 +206,8 @@ async function boot(){
   const T=me.role==='admin'?[['dash','لوحة التحكم'],['live','📡 المتابعة المباشرة'],['map','الخريطة'],['clients','العملاء'],['routes','خطة الزيارات'],['rem','التذكيرات'],['reps','المناديب والإعدادات']]
     :[['today','اليوم'],['routes','خطتي الأسبوعية'],['map','خريطتي'],['clients','عملائي']];
   $('#tabs').innerHTML=T.map(([k,v])=>`<button data-t="${k}">${v}</button>`).join('');
-  $$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));show(T[0][0]);notifyDue();startWatch();liveHeartbeat();
+  $$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));show(T[0][0]);notifyDue();startWatch();liveHeartbeat();enablePush(false);
+  {const pq=new URLSearchParams(location.search).get('plan');if(pq){history.replaceState(null,'','/');setTimeout(()=>openDeepLink(pq),300)}}
 }
 
 function forcePw(){return new Promise(res=>{MLOCK=true;
@@ -453,7 +456,7 @@ let LIVE_LAST=0,TRACK_LAST=0,TRACK_POS=null,WAKE=null,CLEANUP=[];
 const inHours=()=>{const n=nowMin();return n>=toMin(SET.track_start||'08:00')&&n<=toMin(SET.track_end||'22:00')};
 async function sendLive(p,force){if(!ME||ME.role!=='rep'||!inHours())return;const now=Date.now(),pos=[p.coords.latitude,p.coords.longitude];
   if(force||now-LIVE_LAST>=20000){LIVE_LAST=now;let bat=null;try{if(navigator.getBattery){const b=await navigator.getBattery();bat=Math.round(b.level*100)}}catch{}
-    sb.from('hx_live').upsert({rep_id:ME.id,lat:pos[0],lng:pos[1],accuracy:Math.round(p.coords.accuracy||0),speed_kmh:p.coords.speed!=null&&!isNaN(p.coords.speed)?Math.round(p.coords.speed*3.6):null,heading:p.coords.heading!=null&&!isNaN(p.coords.heading)?Math.round(p.coords.heading):null,battery:bat,updated_at:new Date().toISOString()}).then(()=>{})}
+    sb.from('hx_live').upsert({rep_id:ME.id,lat:pos[0],lng:pos[1],accuracy:Math.round(p.coords.accuracy||0),speed_kmh:p.coords.speed!=null&&!isNaN(p.coords.speed)?Math.round(p.coords.speed*3.6):null,heading:p.coords.heading!=null&&!isNaN(p.coords.heading)?Math.round(p.coords.heading):null,battery:bat,updated_at:new Date().toISOString(),source:'web'}).then(()=>{})}
   if(!TRACK_POS||hv(TRACK_POS,pos)>0.1||now-TRACK_LAST>=300000){TRACK_LAST=now;TRACK_POS=pos;sb.from('hx_track').insert({rep_id:ME.id,lat:pos[0],lng:pos[1],accuracy:Math.round(p.coords.accuracy||0)}).then(()=>{})}}
 function liveHeartbeat(){if(ME.role!=='rep'||!navigator.geolocation)return;
   const beat=()=>{if(!inHours())return;navigator.geolocation.getCurrentPosition(p=>{LASTPOS=[p.coords.latitude,p.coords.longitude];sendLive(p,true)},()=>{},{enableHighAccuracy:true,maximumAge:30000,timeout:20000})};
@@ -477,7 +480,7 @@ function pgLive(){const reps=REPS.filter(r=>r.role==='rep'&&r.active);
   const draw=()=>{GM.clearLayers();const b=L.latLngBounds([]);
     reps.forEach(r=>{const l=LV[r.id];if(!l)return;const [k,t]=state(l);const ns=nextStop(r);
       L.marker([l.lat,l.lng],{icon:icon(r,l),zIndexOffset:age(l.updated_at)<=5?1000:0}).bindPopup(`<div class="pop"><h4>${esc(r.full_name)}</h4><div><span class="pill ${k}">${t}</span></div>
-        ${l.speed_kmh!=null?`<div>السرعة: ${l.speed_kmh} كم/س</div>`:''}${l.battery!=null?`<div>البطارية: ${l.battery}%</div>`:''}<div>دقة الموقع: ±${l.accuracy||'?'} م</div>
+        ${l.speed_kmh!=null?`<div>السرعة: ${l.speed_kmh} كم/س</div>`:''}${l.battery!=null?`<div>البطارية: ${l.battery}%</div>`:''}<div>دقة الموقع: ±${l.accuracy||'?'} م · المصدر: ${l.source==='app'?'تطبيق التتبع':'المتصفح'}</div>
         <div>زيارات اليوم: ${ns.done}/${ns.total}</div>${ns.next?`<div>الزيارة القادمة: ${esc(ns.next.name)}${ns.nt?' — '+fmtT(toMin(ns.nt)):''}</div>`:''}
         <div class="fl"><a class="btn g s" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${l.lat},${l.lng}">فتح في خرائط جوجل</a></div></div>`,{maxWidth:300}).addTo(GM);b.extend([l.lat,l.lng])});
     if(first&&b.isValid()){MAP.fitBounds(b,{padding:[50,50],maxZoom:13});first=false}
@@ -497,12 +500,53 @@ function pgLive(){const reps=REPS.filter(r=>r.role==='rep'&&r.active);
   CLEANUP.push(()=>{sb.removeChannel(ch);clearInterval(i1);clearInterval(i2)});
 }
 
+
+// ---------- installable app + push notifications when the app is closed ----------
+const VAPID_PUBLIC='BPACYORZVHoL9M5RnMcv1bZWbob8tG8ZVwYQUI4z0orM0srJijvJaqUb633RZ2MA8Q6ukbNzYj0o1YmTOtUCQuo';
+const TRACK_URL=SB_URL+'/functions/v1/hx-track';
+let SWREG=null;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').then(r=>{SWREG=r}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='open'){const u=new URL(e.data.url);openDeepLink(u.searchParams.get('plan'))}});
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
+const pushSupported=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+function b64u(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+async function enablePush(interactive){try{
+  if(!pushSupported()||ME.role!=='rep')return false;
+  if(Notification.permission==='default'){if(!interactive)return false;const p=await Notification.requestPermission();if(p!=='granted')return false}
+  if(Notification.permission!=='granted')return false;
+  const reg=SWREG||await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC)});
+  const j=sub.toJSON();
+  const {error}=await sb.from('hx_push_subs').upsert({user_id:ME.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,ua:navigator.userAgent.slice(0,200)},{onConflict:'endpoint'});
+  if(error)console.warn(error);return !error}catch(e){console.warn('push',e);if(interactive)toast('تعذر تفعيل التنبيهات: '+e.message);return false}}
+function openDeepLink(planId){if(!planId||!ME)return;const p=PLAN.find(x=>String(x.id)===String(planId));if(!p)return;const c=CL.find(x=>x.id===p.client_id);if(!c)return;
+  if(p.status==='planned')visitForm(c,{plan:p,pos:LASTPOS});else if(p.visit_id)showReport(p.visit_id)}
+function pushCard(){if(ME.role!=='rep')return '';
+  if(isIOS()&&!isStandalone())return `<div class="card" style="border-color:var(--pri)"><h3>📲 ثبّت التطبيق لتصلك التنبيهات</h3><div style="font-size:14px;line-height:1.9">في الآيفون: اضغط زر المشاركة <b>⎋</b> في Safari ← <b>إضافة إلى الشاشة الرئيسية</b>، ثم افتح التطبيق من الأيقونة وسجّل الدخول.</div></div>`;
+  if(!pushSupported())return '';
+  if(Notification.permission==='granted')return '';
+  if(Notification.permission==='denied')return `<div class="card"><h3>🔕 التنبيهات متوقفة</h3><div style="font-size:14px">فعّل الإشعارات لهذا الموقع من إعدادات المتصفح حتى تصلك مواعيد الزيارات حتى والتطبيق مغلق.</div></div>`;
+  return `<div class="card" style="border-color:var(--pri)"><h3>🔔 فعّل تنبيهات الزيارات</h3><div style="font-size:14px;margin-bottom:8px">تصلك رسالة بموعد كل زيارة وعند وصولك للعميل، حتى والتطبيق مغلق.</div><button class="btn" id="pushOn">تفعيل التنبيهات</button></div>`}
+function trackSetup(r){modal(`<h3>📡 التتبع بالخلفية — ${esc(r.full_name)}</h3>
+  <div style="font-size:14px;line-height:1.9">يعمل حتى والجوال مقفول والتطبيق مغلق، من ${fmtT(toMin(SET.track_start))} إلى ${fmtT(toMin(SET.track_end))} فقط.</div>
+  <ol style="font-size:14px;line-height:2;padding-inline-start:18px;margin:8px 0">
+   <li>ثبّت تطبيق <b>Traccar Client</b> المجاني على جوال المندوب: <a target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=org.traccar.client">أندرويد</a> · <a target="_blank" rel="noopener" href="https://apps.apple.com/app/traccar-client/id843156974">آيفون</a></li>
+   <li>في إعدادات التطبيق ضع:<br>• <b>Device identifier</b>: <code id="tsId" style="user-select:all">${esc(r.track_token)}</code> <button class="btn g s" data-cp="tsId">نسخ</button>
+     <br>• <b>Server URL</b>: <code id="tsUrl" style="user-select:all;direction:ltr;display:inline-block">${esc(TRACK_URL)}</code> <button class="btn g s" data-cp="tsUrl">نسخ</button>
+     <br>• <b>Location accuracy</b>: High · <b>Frequency</b>: 60 · <b>Distance</b>: 50</li>
+   <li>شغّل <b>Service status / Tracking</b>، واسمح للتطبيق بالموقع <b>"طوال الوقت" (Allow all the time)</b>، وألغِ تحسين البطارية له في أندرويد.</li></ol>
+  <div style="font-size:13px;color:var(--mut)">رقم الجهاز سري لكل مندوب، لا ترسله لغيره. عند وصوله لموقع عميل مخطط له اليوم تصله رسالة لتأكيد الزيارة.</div>
+  <div class="fl" style="margin-top:10px"><button class="btn g" onclick="this.closest('#modal').classList.add('hide')">إغلاق</button></div>`);
+  $$('[data-cp]').forEach(b=>b.onclick=()=>{navigator.clipboard?.writeText($('#'+b.dataset.cp).textContent).then(()=>toast('تم النسخ'))})}
+
 // ---------- pages ----------
 function pgToday(){const t=today();const st=myToday().map(p=>({p,c:CL.find(x=>x.id===p.client_id)})).filter(x=>x.c);
   const done=st.filter(x=>x.p.status==='done').length,left=st.filter(x=>x.p.status==='planned');
   const next=PLAN.filter(p=>p.rep_id===ME.id&&p.planned_on>t);const nd=[...new Set(next.map(p=>p.planned_on))].sort().slice(0,6);
   const rems=REM.filter(r=>r.due_on<=addDays(t,3));const due=dueList(ME.id);
-  $('#main').innerHTML=`<div class="pg">
+  $('#main').innerHTML=`<div class="pg">${pushCard()}
   <div class="kpis"><div class="kpi"><b>${st.length}</b><span>زيارات اليوم</span></div><div class="kpi"><b style="color:var(--ok)">${done}</b><span>تمت</span></div>
    <div class="kpi"><b style="color:var(--pri)">${left.length}</b><span>متبقية</span></div><div class="kpi"><b>${due.length}</b><span>عملاء مستحقون</span></div></div>
   <div class="card"><div class="fl" style="justify-content:space-between"><h3 style="margin:0">خط سير اليوم — ${dayLabel(t)}</h3>
@@ -517,6 +561,7 @@ function pgToday(){const t=today();const st=myToday().map(p=>({p,c:CL.find(x=>x.
   ${rems.length?`<div class="card"><h3>تذكيرات</h3><div class="list">${rems.map(r=>{const c=CL.find(x=>x.id===r.client_id);return c?`<div class="it" data-open="${c.id}"><b>⏰ ${fmtD(r.due_on+'T12:00:00')} — ${esc(c.name)}</b><small>${esc(r.note||'')}</small><button class="btn g s" data-done="${r.id}">تم</button></div>`:''}).join('')}</div></div>`:''}
   <div class="card"><h3>الأيام القادمة</h3>${nd.map(d=>{const ps=next.filter(p=>p.planned_on===d);return `<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${dayLabel(d)}</b> — ${ps.length} زيارات<br><small style="color:var(--mut)">${ps.map(p=>esc((CL.find(c=>c.id===p.client_id)||{}).name||'')).join('، ')}</small></div>`}).join('')||'<div style="color:var(--mut)">—</div>'}</div></div>`;
   $('#tAdd').onclick=()=>clientForm();bindList();
+  if($('#pushOn'))$('#pushOn').onclick=async()=>{if(await enablePush(true)){toast('تم تفعيل التنبيهات ✓');show('today')}};
   $$('[data-rep]').forEach(x=>x.onclick=()=>showReport(+x.dataset.rep));
   $$('[data-pv]').forEach(x=>x.onclick=()=>{const p=PLAN.find(q=>q.id==x.dataset.pv);visitForm(CL.find(c=>c.id===p.client_id),{plan:p,pos:LASTPOS})});
   $$('[data-ps]').forEach(x=>x.onclick=()=>{const p=PLAN.find(q=>q.id==x.dataset.ps);skipForm(p,CL.find(c=>c.id===p.client_id))});
@@ -634,7 +679,7 @@ function pgReps(){
   ${REPS.map(r=>`<tr><td><span class="dot" style="background:${r.color}"></span><b>${esc(r.full_name)}</b><br><small dir="ltr">${esc(r.phone||'')}</small></td><td dir="ltr">${esc(r.username)}</td><td>${r.role==='admin'?'مدير':'مندوب'}</td>
    <td><div class="chk">${REG.map(g=>`<label><input type="checkbox" data-rr="${r.id}" value="${g.id}" ${(r.regions||[]).includes(g.id)?'checked':''}>${esc(g.name)}</label>`).join('')}</div></td>
    <td>${r.active?'<span class="pill ok">مفعّل</span>':'<span class="pill bad">موقوف</span>'}</td>
-   <td class="fl">${r.id===ME.id?'<span class="pill">أنت</span>':`<button class="btn g s" data-pw="${r.id}">كلمة مرور</button><button class="btn g s" data-act2="${r.active?'off':'on'}" data-id="${r.id}">${r.active?'إيقاف':'تفعيل'}</button><button class="btn r s" data-udel="${r.id}">حذف</button>`}</td></tr>`).join('')}</tbody></table></div></div>
+   <td class="fl">${r.id===ME.id?'<span class="pill">أنت</span>':`${r.role==='rep'?`<button class="btn g s" data-trk="${r.id}">📡 تتبع بالخلفية</button>`:''}<button class="btn g s" data-pw="${r.id}">كلمة مرور</button><button class="btn g s" data-act2="${r.active?'off':'on'}" data-id="${r.id}">${r.active?'إيقاف':'تفعيل'}</button><button class="btn r s" data-udel="${r.id}">حذف</button>`}</td></tr>`).join('')}</tbody></table></div></div>
   <div class="card"><h3>المناطق</h3><table class="t"><tbody>${REG.map(g=>`<tr><td><input type="color" value="${g.color||'#4363d8'}" data-gc="${g.id}" style="width:44px;height:32px;padding:2px"></td><td><input value="${esc(g.name)}" data-gn="${g.id}"></td><td>${CL.filter(c=>c.region_id===g.id).length} عميل</td><td><button class="btn r s" data-gdel="${g.id}">حذف</button></td></tr>`).join('')}</tbody></table>
    <div class="fl" style="margin-top:8px"><input id="gN" placeholder="اسم منطقة جديدة" style="flex:1"><button class="btn" id="gAdd">إضافة منطقة</button></div>
    <small style="color:var(--mut)">مركز المنطقة الجديدة يُحسب من أول عميل يُضاف لها، ويُستخدم لاقتراح المنطقة تلقائيًا عند إضافة موقع.</small></div></div>`;
@@ -647,6 +692,7 @@ function pgReps(){
       toast(`تم إنشاء الحساب: ${d.username}`);await refresh()}catch(e){$('#aErr').textContent=e.message}finally{$('#aSave').disabled=false}};
   $$('[data-rr]').forEach(cb=>cb.onchange=async()=>{const row={rep_id:cb.dataset.rr,region_id:+cb.value};
     const {error}=cb.checked?await sb.from('hx_rep_regions').insert(row):await sb.from('hx_rep_regions').delete().match(row);if(error)toast(error.message);else{await loadAll();toast('تم تحديث المناطق')}});
+  $$('[data-trk]').forEach(b=>b.onclick=()=>trackSetup(REPS.find(x=>x.id===b.dataset.trk)));
   $$('[data-pw]').forEach(b=>b.onclick=async()=>{const p=prompt('كلمة المرور الجديدة (8 أحرف على الأقل):');if(!p)return;try{await call({action:'reset_password',id:b.dataset.pw,password:p});toast('تم تغيير كلمة المرور')}catch(e){toast(e.message)}});
   $$('[data-act2]').forEach(b=>b.onclick=async()=>{try{await call({action:'set_active',id:b.dataset.id,active:b.dataset.act2==='on'});await refresh()}catch(e){toast(e.message)}});
   $$('[data-udel]').forEach(b=>b.onclick=async()=>{const r=REPS.find(x=>x.id===b.dataset.udel);if(!confirm(`حذف حساب ${r.full_name}؟ عملاؤه يبقون في النظام بدون مندوب.`))return;try{await call({action:'delete',id:r.id});await refresh();toast('تم حذف الحساب')}catch(e){toast(e.message)}});
