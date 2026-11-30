@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1b2d">
+<title>هيكسا باور — نظام المناديب</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#14213a;--mut:#66748b;--line:#e3e8f0;--pri:#0f6fde;--pri2:#0b56ad;--nav:#0f1b2d;--ok:#16a34a;--warn:#d97706;--bad:#dc2626}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:Tajawal,Tahoma,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+button,input,select,textarea{font:inherit}
+.hide{display:none!important}
+.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--pri);color:#fff;cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn:hover{background:var(--pri2)}.btn.s{padding:6px 10px;font-size:13.5px;font-weight:500}
+.btn.g{background:#e8eef8;color:var(--ink)}.btn.g:hover{background:#dbe4f3}
+.btn.r{background:#fde8e8;color:var(--bad)}.btn.ok{background:var(--ok)}
+.btn:disabled{opacity:.55;cursor:default}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid #cfd8e6;border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* login */
+#login{min-height:100%;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,#0f1b2d,#173a6b)}
+#login .box{background:#fff;border-radius:18px;padding:28px;width:100%;max-width:380px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+#login h1{margin:0 0 4px;font-size:22px}#login p{margin:0 0 14px;color:var(--mut);font-size:14px}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:8px}
+/* shell */
+#app{display:flex;flex-direction:column;height:100%}
+header.top{background:var(--nav);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+header.top b{font-size:17px}header.top small{color:#9fb1c9}
+header.top .sp{flex:1}
+nav.tabs{display:flex;gap:4px;background:var(--nav);padding:0 10px 8px;overflow-x:auto}
+nav.tabs button{background:transparent;border:0;color:#b8c6da;padding:8px 12px;border-radius:9px;cursor:pointer;white-space:nowrap}
+nav.tabs button.on{background:#1f3557;color:#fff}
+main{flex:1;overflow:auto;position:relative}
+.pg{padding:14px;max-width:1200px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-size:26px}.kpi span{color:var(--mut);font-size:13px}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+.t th,.t td{padding:8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+.t th{color:var(--mut);font-weight:500;font-size:13px;background:#f8fafd;position:sticky;top:0}
+.tw{overflow:auto;max-height:65vh}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;background:#eef2f8}
+.pill.bad{background:#fde8e8;color:var(--bad)}.pill.warn{background:#fff3dc;color:#9a5b00}.pill.ok{background:#e3f6ea;color:#166534}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin-left:4px}
+.mapwrap{position:absolute;inset:0;display:flex}
+.mapwrap .mp{flex:1}
+.mapside{width:330px;background:#fff;border-inline-start:1px solid var(--line);overflow:auto;padding:12px}
+.fl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.list .it{padding:10px;border-bottom:1px solid var(--line);cursor:pointer}.list .it:hover{background:#f6f9fe}
+.it small{display:block;color:var(--mut)}
+.legend{position:absolute;top:10px;right:60px;z-index:500;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13.5px;line-height:1.9;box-shadow:0 4px 14px rgba(0,0,0,.15);max-height:60%;overflow:auto}
+.legend .dot{width:12px;height:12px}
+@media(max-width:800px){.legend{right:auto;left:10px;top:auto;bottom:80px;font-size:12px}}
+.fab{position:absolute;bottom:18px;left:18px;z-index:500;box-shadow:0 6px 18px rgba(0,0,0,.25);border-radius:99px;padding:13px 18px}
+.pulse{position:relative;width:22px;height:22px}
+.pulse .c{position:absolute;inset:5px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 3px rgba(0,0,0,.5)}
+.pulse .ring{position:absolute;inset:0;border-radius:50%;animation:p 1.8s ease-out infinite;opacity:.7}
+@keyframes p{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.1);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pulse .ring{animation:none;opacity:.3}}
+.num{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font:700 13px Tajawal,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.pop{direction:rtl;text-align:right;font-family:Tajawal,Tahoma,sans-serif;font-size:14px;min-width:220px}
+.pop h4{margin:0 0 6px;font-size:15px}.pop .fl{margin-top:8px}
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(10,20,40,.5);display:grid;place-items:center;z-index:3000;padding:12px}
+#modal .box{background:#fff;border-radius:16px;width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:18px}
+#modal h3{margin:0 0 6px}
+#pickmap{height:240px;border-radius:12px;margin-top:8px;border:1px solid var(--line)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#14213a;color:#fff;padding:10px 16px;border-radius:10px;z-index:4000;font-size:14px;max-width:90%}
+.bars{display:flex;align-items:flex-end;gap:3px;height:120px;padding-top:6px}
+.bars div{flex:1;background:var(--pri);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.bars div:hover::after{content:attr(data-t);position:absolute;bottom:100%;right:50%;transform:translateX(50%);background:#14213a;color:#fff;font-size:11px;padding:2px 6px;border-radius:5px;white-space:nowrap}
+.day{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.day .dh{display:flex;align-items:center;gap:8px;padding:10px;cursor:pointer;background:#f8fafd}
+.day ol{margin:0;padding:6px 30px 8px 10px;font-size:14px}.day ol li{padding:3px 0}
+.chk{display:flex;gap:6px;flex-wrap:wrap}.chk label{display:inline-flex;gap:4px;align-items:center;margin:0;background:#f1f5fb;padding:5px 9px;border-radius:8px;color:var(--ink);font-size:13.5px}
+.chk input{width:auto}
+@media(max-width:800px){.mapside{display:none}.row{grid-template-columns:1fr}.t .hm{display:none}}
+</style></head><body>
+
+<section id="login">
+  <div class="box">
+    <h1>هيكسا باور</h1><p id="lgSub">تسجيل دخول المناديب والإدارة</p>
+    <form id="lgForm">
+      <label>اسم المستخدم</label><input id="lgU" autocomplete="username" autocapitalize="none" dir="ltr" required>
+      <label>كلمة المرور</label><input id="lgP" type="password" autocomplete="current-password" dir="ltr" required>
+      <div id="bsExtra" class="hide"><label>الاسم الكامل للمدير</label><input id="bsName"></div>
+      <div class="err" id="lgErr"></div>
+      <button class="btn" style="width:100%;margin-top:6px" id="lgBtn">دخول</button>
+    </form>
+  </div>
+</section>
+
+<section id="app" class="hide">
+  <header class="top"><div><b id="hName"></b><br><small id="hRole"></small></div><div class="sp"></div>
+    <button class="btn g s" id="btnOut">خروج</button></header>
+  <nav class="tabs" id="tabs"></nav>
+  <main id="main"></main>
+</section>
+<div id="modal" class="hide"><div class="box" id="mbox"></div></div>
+<div id="toast" class="hide"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(()=>{
+const SB_URL='https://yleyedckqryiptmkmxoe.supabase.co', SB_KEY='sb_publishable_uRivSZFugDstrqgY1Fzs1A_vK4wBMes', DOMAIN='hexapower.local';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PAL=['#e6194b','#3cb44b','#4363d8','#f58231','#911eb4','#0aa6b8','#d61f9c','#7a8a00','#b8860b','#008080'];
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const fmtD=s=>s?new Date(s).toLocaleDateString('ar-SA-u-ca-gregory',{year:'numeric',month:'short',day:'numeric'}):'—';
+const daysTo=s=>s?Math.round((new Date(s+'T12:00:00')-new Date(today()+'T12:00:00'))/864e5):null;
+function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add('hide'),ms)}
+function modal(html){$('#mbox').innerHTML=html;$('#modal').classList.remove('hide');return $('#mbox')}
+function closeModal(){$('#modal').classList.add('hide');$('#mbox').innerHTML=''}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+const dueBadge=c=>{const d=daysTo(c.next_visit_on);if(d===null)return '<span class="pill">بدون موعد</span>';
+  if(d<0)return `<span class="pill bad">متأخر ${-d} يوم</span>`;if(d===0)return '<span class="pill warn">اليوم</span>';
+  if(d<=3)return `<span class="pill warn">بعد ${d} أيام</span>`;return `<span class="pill ok">${fmtD(c.next_visit_on)}</span>`};
+function hv(a,b){const R=6371,r=Math.PI/180,dp=(b[0]-a[0])*r,dl=(b[1]-a[1])*r;const h=Math.sin(dp/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dl/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+// parse "24.7, 46.6" or a Google Maps link with @lat,lng / q=lat,lng / !3dlat!4dlng
+function parseCoords(s){s=String(s||'').trim();let m=s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||s.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+)[, ]+(-?\d+\.\d+)/)||s.match(/^\s*(-?\d{1,2}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)\s*$/);
+  if(!m)return null;const la=+m[1],lo=+m[2];if(Math.abs(la)>90||Math.abs(lo)>180)return null;return [la,lo]}
+const gps=()=>new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error('المتصفح لا يدعم تحديد الموقع'));
+  navigator.geolocation.getCurrentPosition(p=>res([p.coords.latitude,p.coords.longitude,p.coords.accuracy]),e=>rej(new Error(e.code===1?'لم يتم السماح بالوصول للموقع':'تعذر تحديد الموقع')),{enableHighAccuracy:true,timeout:15000,maximumAge:30000})});
+const tiles=()=>{const osm=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'});
+  const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri'});return {osm,sat}};
+function mkMap(el,center=[24.2,45.1],z=6){const {osm,sat}=tiles();const m=L.map(el,{layers:[osm]}).setView(center,z);L.control.layers({'خريطة':osm,'قمر صناعي':sat}).addTo(m);[100,400,1000].forEach(t=>setTimeout(()=>m.invalidateSize(),t));addEventListener('resize',()=>m.invalidateSize());return m}
+const pulseIcon=c=>L.divIcon({className:'',html:`<div class="pulse"><div class="ring" style="background:${c}"></div><div class="c" style="background:${c}"></div></div>`,iconSize:[22,22],iconAnchor:[11,11],popupAnchor:[0,-8]});
+const numIcon=(n,c)=>L.divIcon({className:'',html:`<div class="num" style="background:${c}">${n}</div>`,iconSize:[26,26],iconAnchor:[13,13]});
+
+// ---------- route planning: compact daily groups, then shortest order ----------
+function plan(clients,perDay,start){
+  const pts=clients.filter(c=>c.lat!=null);if(!pts.length)return [];
+  const cy=pts.reduce((a,p)=>a+p.lat,0)/pts.length,cx=pts.reduce((a,p)=>a+p.lng,0)/pts.length;
+  const origin=start||[cy,cx];let rem=pts.slice();const days=[];
+  while(rem.length){const seed=rem.reduce((b,p)=>hv(origin,[p.lat,p.lng])>hv(origin,[b.lat,b.lng])?p:b,rem[0]);
+    const grp=rem.slice().sort((a,b)=>hv([seed.lat,seed.lng],[a.lat,a.lng])-hv([seed.lat,seed.lng],[b.lat,b.lng])).slice(0,perDay);
+    rem=rem.filter(p=>!grp.includes(p));days.push(order(grp,origin));}
+  days.forEach(d=>d.ang=Math.atan2(d.stops.reduce((a,p)=>a+p.lat,0)/d.stops.length-origin[0],d.stops.reduce((a,p)=>a+p.lng,0)/d.stops.length-origin[1]));
+  // most urgent day first, then by direction around the start
+  days.forEach(d=>d.urg=Math.min(...d.stops.map(s=>daysTo(s.next_visit_on)??999)));
+  days.sort((a,b)=>(a.urg<=0&&b.urg>0)?-1:(b.urg<=0&&a.urg>0)?1:a.ang-b.ang);return days}
+function order(grp,origin){const P=[origin,...grp.map(p=>[p.lat,p.lng])];const n=P.length;
+  let o=[0];const left=new Set(grp.map((_,i)=>i+1));while(left.size){const last=P[o[o.length-1]];let bi=null,bd=1e9;left.forEach(i=>{const d=hv(last,P[i]);if(d<bd){bd=d;bi=i}});o.push(bi);left.delete(bi)}
+  const len=o=>{let s=0;for(let i=0;i<o.length-1;i++)s+=hv(P[o[i]],P[o[i+1]]);return s};
+  let imp=true;while(imp){imp=false;for(let i=1;i<n-1;i++)for(let j=i+1;j<n;j++){const o2=o.slice(0,i).concat(o.slice(i,j+1).reverse(),o.slice(j+1));if(len(o2)<len(o)-1e-9){o=o2;imp=true}}}
+  const stops=o.slice(1).map(i=>grp[i-1]);const km=len(o)*1.35;
+  return {stops,km:Math.round(km*10)/10,mins:Math.round(km/30*60+30*stops.length)}}
+const gmapsDir=(stops,start)=>'https://www.google.com/maps/dir/'+(start?`${start[0]},${start[1]}/`:'')+stops.map(s=>`${s.lat.toFixed(6)},${s.lng.toFixed(6)}`).join('/');
+const hm=m=>{const h=Math.floor(m/60),x=m%60;return h?`${h} س ${x} د`:`${x} د`};
+
+// ---------- state ----------
+let ME=null,REG=[],REPS=[],CL=[],REM=[],TAB=null,MAP=null;
+const repName=id=>(REPS.find(r=>r.id===id)||{}).full_name||'';
+const repColor=id=>{const r=REPS.find(r=>r.id===id);return r?r.color||'#1e90ff':'#8a94a6'};
+const LEGPAL=['#e6194b','#3cb44b','#4363d8','#f58231','#911eb4','#0aa6b8','#d61f9c','#7a8a00','#b8860b','#008080','#9a6324','#000075'];
+const clientColor=c=>{if(c.rep_id)return repColor(c.rep_id);if(c.legacy_rep){const names=[...new Set(CL.filter(x=>!x.rep_id&&x.legacy_rep).map(x=>x.legacy_rep))].sort();const used=new Set(REPS.map(r=>r.color));const free=LEGPAL.filter(p=>!used.has(p));const pal=free.length>=names.length?free:LEGPAL;return pal[names.indexOf(c.legacy_rep)%pal.length]}return '#8a94a6'};
+const clientRep=c=>repName(c.rep_id)||c.legacy_rep||'غير معيّن';
+const regName=id=>(REG.find(r=>r.id===id)||{}).name||'—';
+
+// ---------- auth ----------
+let BOOT=false;
+async function initLogin(){
+  const {data}=await sb.rpc('hx_admin_exists');BOOT=data===false;
+  if(BOOT){$('#lgSub').textContent='أول تشغيل: أنشئ حساب المدير';$('#bsExtra').classList.remove('hide');$('#lgBtn').textContent='إنشاء حساب المدير';$('#lgP').autocomplete='new-password'}
+}
+$('#lgForm').onsubmit=async e=>{e.preventDefault();$('#lgErr').textContent='';$('#lgBtn').disabled=true;
+  const u=$('#lgU').value.trim().toLowerCase(),p=$('#lgP').value;
+  try{
+    if(BOOT){const {data,error}=await sb.functions.invoke('hx-admin',{body:{action:'bootstrap',username:u,password:p,full_name:$('#bsName').value}});
+      if(error||data?.error)throw new Error(data?.error||await errMsg(error));}
+    const {error}=await sb.auth.signInWithPassword({email:`${u}@${DOMAIN}`,password:p});
+    if(error)throw new Error('اسم المستخدم أو كلمة المرور غير صحيحة');
+    await boot();
+  }catch(err){$('#lgErr').textContent=err.message}finally{$('#lgBtn').disabled=false}};
+async function errMsg(e){try{const j=await e.context.json();return j.error||e.message}catch{return e.message}}
+$('#btnOut').onclick=async()=>{await sb.auth.signOut();location.reload()};
+
+async function boot(){
+  const {data:{user}}=await sb.auth.getUser();if(!user){$('#login').classList.remove('hide');$('#app').classList.add('hide');return initLogin()}
+  const {data:me}=await sb.from('hx_profiles').select('*').eq('id',user.id).maybeSingle();
+  if(!me||!me.active){await sb.auth.signOut();$('#lgErr').textContent='الحساب غير مفعل، راجع الإدارة';$('#login').classList.remove('hide');return}
+  ME=me;$('#login').classList.add('hide');$('#app').classList.remove('hide');
+  $('#hName').textContent=me.full_name;$('#hRole').textContent=me.role==='admin'?'مدير النظام':'مندوب مبيعات';
+  await loadAll();
+  const T=me.role==='admin'?[['dash','لوحة التحكم'],['map','الخريطة'],['clients','العملاء'],['routes','خطوط السير'],['rem','التذكيرات'],['reps','المناديب والمناطق']]
+    :[['today','اليوم'],['map','خريطتي'],['clients','عملائي'],['routes','خط سيري']];
+  $('#tabs').innerHTML=T.map(([k,v])=>`<button data-t="${k}">${v}</button>`).join('');
+  $$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));show(T[0][0]);notifyDue();
+}
+async function loadAll(){
+  const [r1,r2,r3,r4]=await Promise.all([sb.from('hx_regions').select('*').order('id'),
+    ME.role==='admin'?sb.from('hx_profiles').select('*').order('created_at'):Promise.resolve({data:[ME]}),
+    fetchAll('hx_clients'),sb.from('hx_reminders').select('*').eq('done',false).order('due_on')]);
+  REG=r1.data||[];REPS=r2.data||[];CL=r3;REM=r4.data||[];
+  if(ME.role==='admin'){const {data}=await sb.from('hx_rep_regions').select('*');REPS.forEach(r=>r.regions=(data||[]).filter(x=>x.rep_id===r.id).map(x=>x.region_id))}
+}
+async function fetchAll(t){let out=[],from=0;for(;;){const {data,error}=await sb.from(t).select('*').order('id').range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break;from+=1000}return out}
+function show(t){TAB=t;$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(MAP){MAP.remove();MAP=null}
+  ({dash:pgDash,map:pgMap,clients:pgClients,routes:pgRoutes,rem:pgRem,reps:pgReps,today:pgToday})[t]()}
+function notifyDue(){const due=dueList();if(!due.length)return;toast(`لديك ${due.length} زيارة مستحقة أو متأخرة`,4000);
+  if('Notification' in window&&Notification.permission==='granted')try{new Notification('تذكير زيارات',{body:`${due.length} عميل مستحق للزيارة`})}catch{}}
+function dueList(repId){const t=today();const ids=new Set();
+  CL.forEach(c=>{if((!repId||c.rep_id===repId)&&c.status!=='inactive'&&c.next_visit_on&&c.next_visit_on<=t)ids.add(c.id)});
+  REM.forEach(r=>{if((!repId||r.rep_id===repId)&&r.due_on<=t)ids.add(r.client_id)});
+  return CL.filter(c=>ids.has(c.id))}
+
+// ---------- client popup / actions ----------
+function popHtml(c){const rems=REM.filter(r=>r.client_id===c.id);
+  return `<div class="pop"><h4>${esc(c.name)}</h4>${c.address?`<div>${esc(c.address)}</div>`:''}${c.district?`<div>الحي: ${esc(c.district)}</div>`:''}
+  ${c.phone?`<div>📞 <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a> ${esc(c.contact_name||'')}</div>`:''}
+  ${ME.role==='admin'?`<div>المندوب: ${esc(repName(c.rep_id)||c.legacy_rep||'غير معيّن')}</div>`:''}
+  <div>المنطقة: ${esc(regName(c.region_id))}</div><div>آخر زيارة: ${c.last_visit_at?fmtD(c.last_visit_at):'—'}</div><div>الزيارة القادمة: ${dueBadge(c)}</div>
+  ${rems.map(r=>`<div>⏰ ${fmtD(r.due_on)} ${esc(r.note||'')}</div>`).join('')}
+  <div class="fl"><button class="btn s" data-act="visit" data-id="${c.id}">تسجيل زيارة</button><button class="btn g s" data-act="rem" data-id="${c.id}">تذكير</button>
+  <button class="btn g s" data-act="edit" data-id="${c.id}">تعديل</button><a class="btn g s" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}">ملاحة</a></div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const c=CL.find(x=>x.id==b.dataset.id);
+  if(b.dataset.act==='visit')visitForm(c);if(b.dataset.act==='rem')remForm(c);if(b.dataset.act==='edit')clientForm(c);if(b.dataset.act==='del')delClient(c)});
+
+function clientForm(c,preset){const isNew=!c;c=c||{visit_every_days:14,status:'active',rep_id:ME.role==='admin'?null:ME.id,...(preset||{})};
+  const box=modal(`<h3>${isNew?'إضافة موقع / عميل':'تعديل العميل'}</h3>
+  <label>اسم المحل / العميل *</label><input id="fName" value="${esc(c.name||'')}">
+  <div class="row"><div><label>الشخص المسؤول</label><input id="fCon" value="${esc(c.contact_name||'')}"></div><div><label>الجوال</label><input id="fPh" dir="ltr" value="${esc(c.phone||'')}"></div></div>
+  <label>الموقع *</label>
+  <div class="fl"><button class="btn s" id="bGps" type="button">📍 موقعي الحالي</button><input id="fCo" dir="ltr" placeholder="24.7136, 46.6753 أو رابط خرائط جوجل" style="flex:1;min-width:200px" value="${c.lat!=null?c.lat+', '+c.lng:''}"></div>
+  <small style="color:var(--mut)">أو اضغط على الخريطة لتحديد الموقع</small><div id="pickmap"></div>
+  <div class="row"><div><label>العنوان</label><input id="fAd" value="${esc(c.address||'')}"></div><div><label>الحي</label><input id="fDi" value="${esc(c.district||'')}"></div></div>
+  <div class="row"><div><label>المنطقة</label><select id="fRg"><option value="">—</option>${REG.map(r=>`<option value="${r.id}" ${r.id===c.region_id?'selected':''}>${esc(r.name)}</option>`).join('')}</select></div>
+  <div><label>تكرار الزيارة (أيام)</label><input id="fEv" type="number" min="1" max="365" value="${c.visit_every_days}"></div></div>
+  ${ME.role==='admin'?`<div class="row"><div><label>المندوب</label><select id="fRep"><option value="">غير معيّن</option>${REPS.filter(r=>r.role==='rep').map(r=>`<option value="${r.id}" ${r.id===c.rep_id?'selected':''}>${esc(r.full_name)}</option>`).join('')}</select></div>
+  <div><label>الحالة</label><select id="fSt">${[['active','عميل'],['prospect','عميل محتمل'],['inactive','متوقف']].map(([k,v])=>`<option value="${k}" ${k===c.status?'selected':''}>${v}</option>`).join('')}</select></div></div>`
+  :`<label>الحالة</label><select id="fSt">${[['active','عميل'],['prospect','عميل محتمل'],['inactive','متوقف']].map(([k,v])=>`<option value="${k}" ${k===c.status?'selected':''}>${v}</option>`).join('')}</select>`}
+  <label>ملاحظات</label><textarea id="fNo">${esc(c.notes||'')}</textarea>
+  ${isNew?'<label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="fVis" style="width:auto" checked> تسجيل زيارة الآن</label>':''}
+  <div class="err" id="fErr"></div><div class="fl" style="margin-top:8px"><button class="btn" id="fSave">حفظ</button><button class="btn g" onclick="this.closest('#modal').classList.add('hide')">إلغاء</button>
+  ${!isNew&&ME.role==='admin'?`<button class="btn r" data-act="del" data-id="${c.id}">حذف</button>`:''}</div>`);
+  const pm=mkMap(box.querySelector('#pickmap'),c.lat!=null?[c.lat,c.lng]:[24.2,45.1],c.lat!=null?16:5);let mk=null;
+  const setPt=(la,lo,zoom)=>{$('#fCo').value=`${la.toFixed(7)}, ${lo.toFixed(7)}`;if(mk)mk.setLatLng([la,lo]);else mk=L.marker([la,lo],{draggable:true}).addTo(pm).on('dragend',e=>{const p=e.target.getLatLng();setPt(p.lat,p.lng)});if(zoom)pm.setView([la,lo],17);
+    if(!$('#fRg').value){const r=nearestRegion(la,lo);if(r)$('#fRg').value=r.id}};
+  if(c.lat!=null)setPt(c.lat,c.lng);
+  pm.on('click',e=>setPt(e.latlng.lat,e.latlng.lng));
+  $('#fCo').onchange=()=>{const p=parseCoords($('#fCo').value);if(p)setPt(p[0],p[1],true);else $('#fErr').textContent='صيغة الإحداثيات غير مفهومة'};
+  $('#bGps').onclick=async()=>{try{$('#bGps').disabled=true;const [la,lo,acc]=await gps();setPt(la,lo,true);toast(`تم تحديد موقعك (دقة ±${Math.round(acc)} م)`)}catch(e){$('#fErr').textContent=e.message}finally{$('#bGps').disabled=false}};
+  if(isNew&&!preset&&ME.role!=='admin')$('#bGps').click();
+  $('#fSave').onclick=async()=>{const p=parseCoords($('#fCo').value);const name=$('#fName').value.trim();
+    if(!name)return $('#fErr').textContent='اكتب اسم العميل';if(!p)return $('#fErr').textContent='حدد الموقع';
+    const row={name,contact_name:$('#fCon').value.trim()||null,phone:$('#fPh').value.trim()||null,lat:p[0],lng:p[1],address:$('#fAd').value.trim()||null,district:$('#fDi').value.trim()||null,
+      region_id:+$('#fRg').value||null,visit_every_days:Math.min(365,Math.max(1,+$('#fEv').value||14)),status:$('#fSt').value,notes:$('#fNo').value.trim()||null};
+    if(ME.role==='admin'){row.rep_id=$('#fRep').value||null}else row.rep_id=ME.id;
+    $('#fSave').disabled=true;
+    let res;if(isNew){row.created_by=ME.id;res=await sb.from('hx_clients').insert(row).select().single()}else res=await sb.from('hx_clients').update(row).eq('id',c.id).select().single();
+    if(res.error){$('#fSave').disabled=false;return $('#fErr').textContent=res.error.message}
+    if(isNew&&$('#fVis')?.checked&&res.data.rep_id){await sb.from('hx_visits').insert({client_id:res.data.id,rep_id:res.data.rep_id,lat:p[0],lng:p[1],notes:row.notes});}
+    const rg=REG.find(r=>r.id===row.region_id);if(ME.role==='admin'&&rg&&rg.center_lat==null)await sb.from('hx_regions').update({center_lat:p[0],center_lng:p[1]}).eq('id',rg.id);
+    closeModal();await refresh();toast('تم الحفظ')};
+}
+function nearestRegion(la,lo){let b=null,bd=1e9;REG.forEach(r=>{if(r.center_lat==null)return;const d=hv([la,lo],[r.center_lat,r.center_lng]);if(d<bd){bd=d;b=r}});return bd<150?b:null}
+async function delClient(c){if(!confirm(`حذف "${c.name}" وكل زياراته نهائيًا؟`))return;const {error}=await sb.from('hx_clients').delete().eq('id',c.id);if(error)return toast(error.message);closeModal();await refresh();toast('تم الحذف')}
+function visitForm(c){const box=modal(`<h3>تسجيل زيارة — ${esc(c.name)}</h3>
+  <label>نتيجة الزيارة</label><select id="vOut"><option>تمت الزيارة</option><option>تم البيع / طلبية</option><option>عرض أسعار</option><option>العميل غير موجود</option><option>مغلق</option><option>متابعة لاحقًا</option></select>
+  <label>ملاحظات</label><textarea id="vNo"></textarea>
+  <label>تاريخ الزيارة</label><input id="vDt" type="date" value="${today()}">
+  <div class="err" id="vErr"></div><div class="fl"><button class="btn ok" id="vSave">حفظ الزيارة</button><button class="btn g" onclick="this.closest('#modal').classList.add('hide')">إلغاء</button></div>
+  <div style="margin-top:12px;font-size:13px;color:var(--mut)" id="vHist">جارِ تحميل الزيارات السابقة…</div>`);
+  sb.from('hx_visits').select('*').eq('client_id',c.id).order('visited_at',{ascending:false}).limit(10).then(({data})=>{$('#vHist').innerHTML=data?.length?'<b>آخر الزيارات</b>'+data.map(v=>`<div style="border-top:1px solid var(--line);padding:5px 0">${fmtD(v.visited_at)} — ${esc(v.outcome||'')} ${esc((v.notes||'').slice(0,160))}</div>`).join(''):'لا توجد زيارات سابقة'});
+  $('#vSave').onclick=async()=>{$('#vSave').disabled=true;let pos=null;try{pos=await gps()}catch{}
+    const dt=$('#vDt').value===today()?new Date().toISOString():$('#vDt').value+'T12:00:00+03:00';
+    const rep=ME.role==='admin'?c.rep_id:ME.id;
+    const {error}=await sb.from('hx_visits').insert({client_id:c.id,rep_id:rep,visited_at:dt,outcome:$('#vOut').value,notes:$('#vNo').value.trim()||null,lat:pos?.[0],lng:pos?.[1]});
+    if(error){$('#vSave').disabled=false;return $('#vErr').textContent=error.message}
+    if(pos&&hv(pos,[c.lat,c.lng])>0.5)toast('تنبيه: موقعك الحالي يبعد عن العميل أكثر من 500 م',4000);else toast('تم تسجيل الزيارة');
+    closeModal();await refresh()};
+}
+function remForm(c){const box=modal(`<h3>تذكير زيارة — ${esc(c.name)}</h3>
+  <label>التاريخ</label><input type="date" id="rDt" value="${addDays(today(),7)}"><label>ملاحظة</label><input id="rNo" placeholder="مثال: متابعة عرض السعر">
+  ${ME.role==='admin'?`<label>المندوب</label><select id="rRep">${REPS.filter(r=>r.role==='rep').map(r=>`<option value="${r.id}" ${r.id===c.rep_id?'selected':''}>${esc(r.full_name)}</option>`).join('')}</select>`:''}
+  <div class="err" id="rErr"></div><div class="fl"><button class="btn" id="rSave">حفظ التذكير</button><button class="btn g" onclick="this.closest('#modal').classList.add('hide')">إلغاء</button></div>`);
+  $('#rSave').onclick=async()=>{const rep=ME.role==='admin'?$('#rRep').value:ME.id;if(!rep)return $('#rErr').textContent='اختر المندوب';
+    const {error}=await sb.from('hx_reminders').insert({client_id:c.id,rep_id:rep,due_on:$('#rDt').value,note:$('#rNo').value.trim()||null,created_by:ME.id});
+    if(error)return $('#rErr').textContent=error.message;closeModal();await refresh();toast('تمت إضافة التذكير');
+    if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()};
+}
+async function refresh(){await loadAll();show(TAB)}
+
+// ---------- pages ----------
+function pgToday(){const due=dueList(ME.id).sort((a,b)=>(a.next_visit_on||'').localeCompare(b.next_visit_on||''));
+  const up=CL.filter(c=>c.status!=='inactive'&&c.next_visit_on>today()&&c.next_visit_on<=addDays(today(),7)).sort((a,b)=>a.next_visit_on.localeCompare(b.next_visit_on));
+  const rems=REM.filter(r=>r.due_on<=addDays(today(),7));
+  $('#main').innerHTML=`<div class="pg">
+  <div class="kpis"><div class="kpi"><b>${CL.length}</b><span>عملائي</span></div><div class="kpi"><b style="color:var(--bad)">${due.length}</b><span>مستحق / متأخر</span></div>
+  <div class="kpi"><b>${up.length}</b><span>خلال 7 أيام</span></div><div class="kpi"><b>${rems.length}</b><span>تذكيرات قريبة</span></div></div>
+  <div class="fl" style="margin-bottom:12px"><button class="btn" id="tAdd">＋ إضافة موقع جديد</button><button class="btn g" id="tRoute">🧭 خط سير اليوم للمستحقين</button></div>
+  <div class="card"><h3>زيارات مستحقة الآن</h3><div class="list">${due.map(itemHtml).join('')||'<div style="color:var(--mut)">لا توجد زيارات متأخرة 👍</div>'}</div></div>
+  <div class="card"><h3>التذكيرات</h3><div class="list">${rems.map(r=>{const c=CL.find(x=>x.id===r.client_id);return c?`<div class="it" data-open="${c.id}"><b>⏰ ${fmtD(r.due_on)} — ${esc(c.name)}</b><small>${esc(r.note||'')}</small>
+    <button class="btn g s" data-done="${r.id}">تم</button></div>`:''}).join('')||'<div style="color:var(--mut)">لا توجد تذكيرات</div>'}</div></div>
+  <div class="card"><h3>القادمة هذا الأسبوع</h3><div class="list">${up.map(itemHtml).join('')||'<div style="color:var(--mut)">—</div>'}</div></div></div>`;
+  $('#tAdd').onclick=()=>clientForm();$('#tRoute').onclick=()=>{show('routes');setTimeout(()=>{$('#rtDue').checked=true;$('#rtGo').click()},50)};bindList();
+  if('Notification' in window&&Notification.permission==='default')setTimeout(()=>Notification.requestPermission(),1500)}
+const itemHtml=c=>`<div class="it" data-open="${c.id}"><b>${esc(c.name)}</b> ${dueBadge(c)}<small>${esc([c.district,c.address].filter(Boolean).join(' · ')||regName(c.region_id))}${ME.role==='admin'?' · '+esc(repName(c.rep_id)||c.legacy_rep||'غير معيّن'):''}</small></div>`;
+function bindList(){$$('[data-open]').forEach(el=>el.onclick=e=>{if(e.target.closest('button,a'))return;const c=CL.find(x=>x.id==el.dataset.open);openClient(c)});
+  $$('[data-done]').forEach(b=>b.onclick=async e=>{e.stopPropagation();await sb.from('hx_reminders').update({done:true}).eq('id',b.dataset.done);await refresh()})}
+function openClient(c){modal(popHtml(c)+`<div class="fl" style="margin-top:10px"><button class="btn g s" onclick="this.closest('#modal').classList.add('hide')">إغلاق</button></div>`)}
+
+function pgMap(){const admin=ME.role==='admin';
+  $('#main').innerHTML=`<div class="mapwrap"><div class="mp" id="mp"></div>${admin?`<div id="mLeg" class="legend"></div><div class="mapside"><h3 style="margin:0 0 8px">تصفية</h3>
+   <label>المندوب</label><select id="mRep"><option value="">الكل</option>${REPS.filter(r=>r.role==='rep').map(r=>`<option value="${r.id}">${esc(r.full_name)}</option>`).join('')}<option value="none">غير معيّن</option></select>
+   <label>المنطقة</label><select id="mReg"><option value="">الكل</option>${REG.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select>
+   <label>الحالة</label><select id="mDue"><option value="">الكل</option><option value="late">متأخر / مستحق</option><option value="week">خلال أسبوع</option></select>
+   <label>بحث</label><input id="mQ" placeholder="اسم، حي، عنوان"><div id="mCnt" style="margin:8px 0;color:var(--mut)"></div><div class="list" id="mList"></div></div>`:''}</div>
+   <button class="btn fab" id="mAdd">＋ موقع جديد</button>`;
+  MAP=mkMap('mp');const G=L.layerGroup().addTo(MAP);
+  const draw=()=>{G.clearLayers();const rep=admin?$('#mRep').value:'',rg=admin?+$('#mReg').value:0,du=admin?$('#mDue').value:'',q=admin?$('#mQ').value.trim():'';
+    const t=today(),w=addDays(t,7);
+    const sel=CL.filter(c=>(!rep||(rep==='none'?!c.rep_id:c.rep_id===rep))&&(!rg||c.region_id===rg)&&(!du||(du==='late'?c.next_visit_on&&c.next_visit_on<=t:c.next_visit_on&&c.next_visit_on<=w))&&(!q||(c.name+(c.district||'')+(c.address||'')+(c.legacy_rep||'')).includes(q)));
+    const b=L.latLngBounds([]);sel.forEach(c=>{const col=admin?clientColor(c):(daysTo(c.next_visit_on)<=0?'#dc2626':'#0f6fde');
+      L.marker([c.lat,c.lng],{icon:pulseIcon(col)}).bindPopup(()=>popHtml(c),{maxWidth:330}).addTo(G);b.extend([c.lat,c.lng])});
+    if(b.isValid())MAP.fitBounds(b,{padding:[30,30],maxZoom:15});
+    if(admin){const groups={};sel.forEach(c=>{const k=clientRep(c);groups[k]=groups[k]||{col:clientColor(c),n:0};groups[k].n++});
+      $('#mLeg').innerHTML=Object.entries(groups).sort((a,b)=>b[1].n-a[1].n).map(([k,g])=>`<div><span class="dot" style="background:${g.col}"></span>${esc(k)} <b>${g.n}</b></div>`).join('')}
+    if(admin){$('#mCnt').textContent=`${sel.length} موقع`;$('#mList').innerHTML=sel.slice(0,300).map(c=>`<div class="it" data-fly="${c.id}"><b><span class="dot" style="background:${clientColor(c)}"></span>${esc(c.name)}</b><small>${esc(repName(c.rep_id)||c.legacy_rep||'غير معيّن')} · ${esc(regName(c.region_id))}</small></div>`).join('');
+      $$('[data-fly]').forEach(el=>el.onclick=()=>{const c=CL.find(x=>x.id==el.dataset.fly);MAP.flyTo([c.lat,c.lng],17);setTimeout(()=>L.popup({maxWidth:330}).setLatLng([c.lat,c.lng]).setContent(popHtml(c)).openOn(MAP),600)})}};
+  if(admin)['mRep','mReg','mDue','mQ'].forEach(i=>$('#'+i).oninput=draw);draw();
+  $('#mAdd').onclick=()=>clientForm();
+  MAP.on('contextmenu',e=>clientForm(null,{lat:e.latlng.lat,lng:e.latlng.lng}));
+  if(!admin)gps().then(([la,lo])=>L.circleMarker([la,lo],{radius:8,color:'#fff',weight:3,fillColor:'#0f6fde',fillOpacity:1}).bindTooltip('موقعك').addTo(MAP)).catch(()=>{});
+}
+
+function pgClients(){const admin=ME.role==='admin';
+  $('#main').innerHTML=`<div class="pg"><div class="card"><div class="fl"><input id="cQ" placeholder="بحث بالاسم أو الحي أو الجوال" style="flex:1;min-width:180px">
+  ${admin?`<select id="cRep" style="width:auto"><option value="">كل المناديب</option>${REPS.filter(r=>r.role==='rep').map(r=>`<option value="${r.id}">${esc(r.full_name)}</option>`).join('')}<option value="none">غير معيّن</option></select>
+  <select id="cReg" style="width:auto"><option value="">كل المناطق</option>${REG.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select>`:''}
+  <button class="btn" id="cAdd">＋ إضافة</button>${admin?'<button class="btn g" id="cCsv">تصدير CSV</button>':''}</div></div>
+  ${admin?`<div class="card" id="legacyBox"></div>`:''}
+  <div class="card"><div class="tw"><table class="t"><thead><tr><th>العميل</th><th class="hm">الحي / العنوان</th>${admin?'<th>المندوب</th>':''}<th class="hm">المنطقة</th><th>آخر زيارة</th><th>القادمة</th><th></th></tr></thead><tbody id="cBody"></tbody></table></div></div></div>`;
+  const draw=()=>{const q=$('#cQ').value.trim(),rep=admin?$('#cRep').value:'',rg=admin?+$('#cReg').value:0;
+    const sel=CL.filter(c=>(!q||(c.name+(c.district||'')+(c.address||'')+(c.phone||'')+(c.legacy_rep||'')).includes(q))&&(!rep||(rep==='none'?!c.rep_id:c.rep_id===rep))&&(!rg||c.region_id===rg))
+      .sort((a,b)=>(a.next_visit_on||'9').localeCompare(b.next_visit_on||'9'));
+    $('#cBody').innerHTML=sel.map(c=>`<tr><td><b>${esc(c.name)}</b>${c.phone?`<br><small dir="ltr">${esc(c.phone)}</small>`:''}</td><td class="hm">${esc([c.district,c.address].filter(Boolean).join(' · '))}</td>
+     ${admin?`<td><span class="dot" style="background:${clientColor(c)}"></span>${esc(repName(c.rep_id)||(c.legacy_rep?c.legacy_rep+' (قديم)':'غير معيّن'))}</td>`:''}<td class="hm">${esc(regName(c.region_id))}</td>
+     <td>${c.last_visit_at?fmtD(c.last_visit_at):'—'}</td><td>${dueBadge(c)}</td><td class="fl" style="flex-wrap:nowrap"><button class="btn s" data-act="visit" data-id="${c.id}">زيارة</button><button class="btn g s" data-act="edit" data-id="${c.id}">تعديل</button></td></tr>`).join('');
+    return sel};
+  ['cQ','cRep','cReg'].forEach(i=>{const el=$('#'+i);if(el)el.oninput=draw});draw();$('#cAdd').onclick=()=>clientForm();
+  if(admin){$('#cCsv').onclick=()=>{const rows=draw();const h=['id','name','contact','phone','address','district','region','rep','lat','lng','last_visit','next_visit'];
+      const csv='﻿'+[h.join(',')].concat(rows.map(c=>[c.id,c.name,c.contact_name,c.phone,c.address,c.district,regName(c.region_id),repName(c.rep_id)||c.legacy_rep,c.lat,c.lng,c.last_visit_at?.slice(0,10),c.next_visit_on].map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(','))).join('\n');
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='clients.csv';a.click()};
+    const leg=[...new Set(CL.filter(c=>!c.rep_id&&c.legacy_rep).map(c=>c.legacy_rep))];
+    $('#legacyBox').innerHTML=leg.length?`<h3>ربط العملاء المستوردين بحسابات المناديب</h3><div style="color:var(--mut);font-size:13px;margin-bottom:8px">هؤلاء العملاء مستوردون من محادثة الواتساب باسم المرسل. اختر حساب المندوب لكل اسم ثم اضغط ربط.</div>`+
+      leg.map(n=>`<div class="fl" style="margin-bottom:6px"><b style="min-width:140px">${esc(n)}</b><span class="pill">${CL.filter(c=>!c.rep_id&&c.legacy_rep===n).length} عميل</span>
+      <select data-leg="${esc(n)}" style="width:auto"><option value="">اختر الحساب</option>${REPS.filter(r=>r.role==='rep').map(r=>`<option value="${r.id}">${esc(r.full_name)} (${esc(r.username)})</option>`).join('')}</select><button class="btn s" data-link="${esc(n)}">ربط</button></div>`).join('')
+      :'<div style="color:var(--mut)">كل العملاء مربوطون بمناديب ✔</div>';
+    $$('[data-link]').forEach(b=>b.onclick=async()=>{const n=b.dataset.link,sel=$$('[data-leg]').find(s=>s.dataset.leg===n).value;if(!sel)return toast('اختر الحساب أولًا');
+      const {error}=await sb.from('hx_clients').update({rep_id:sel}).is('rep_id',null).eq('legacy_rep',n);if(error)return toast(error.message);
+      await sb.from('hx_visits').update({rep_id:sel}).is('rep_id',null).eq('legacy_rep',n);await refresh();toast('تم الربط')})}
+}
+
+function pgRoutes(){const admin=ME.role==='admin';
+  $('#main').innerHTML=`<div class="mapwrap"><div class="mp" id="mp"></div><div class="mapside" style="display:block;width:360px">
+  ${admin?`<label>المندوب</label><select id="rtRep">${REPS.filter(r=>r.role==='rep').map(r=>`<option value="${r.id}">${esc(r.full_name)}</option>`).join('')}<option value="none">عملاء غير معيّنين</option></select>`:''}
+  <label>المنطقة</label><select id="rtReg"><option value="">كل المناطق</option>${REG.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select>
+  <div class="row"><div><label>زيارات في اليوم</label><input id="rtN" type="number" min="2" max="20" value="8"></div><div><label>نقطة البداية</label><select id="rtSt"><option value="">مركز العملاء</option><option value="gps">موقعي الحالي</option></select></div></div>
+  <label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="rtDue" style="width:auto"> المستحقون والمتأخرون فقط</label>
+  <button class="btn" id="rtGo" style="width:100%;margin:8px 0">إنشاء خط السير</button><div id="rtSum" style="color:var(--mut);font-size:13px"></div><div id="rtDays"></div></div></div>`;
+  MAP=mkMap('mp');const G=L.layerGroup().addTo(MAP);
+  if(admin)$('#rtRep').onchange=()=>{const r=REPS.find(x=>x.id===$('#rtRep').value);if(r?.regions?.length===1)$('#rtReg').value=r.regions[0]};
+  $('#rtGo').onclick=async()=>{const rep=admin?$('#rtRep').value:ME.id,rg=+$('#rtReg').value,n=Math.max(2,Math.min(20,+$('#rtN').value||8));
+    let start=null;if($('#rtSt').value==='gps'){try{start=(await gps()).slice(0,2)}catch(e){toast(e.message)}}
+    const t=today();const remIds=new Set(REM.filter(r=>r.due_on<=t).map(r=>r.client_id));
+    const pts=CL.filter(c=>c.status!=='inactive'&&(rep==='none'?!c.rep_id:c.rep_id===rep)&&(!rg||c.region_id===rg)&&(!$('#rtDue').checked||(c.next_visit_on&&c.next_visit_on<=t)||remIds.has(c.id)));
+    G.clearLayers();if(!pts.length){$('#rtSum').textContent='لا يوجد عملاء بهذه الشروط';$('#rtDays').innerHTML='';return}
+    // split by region so a day never mixes cities
+    const byReg={};pts.forEach(c=>(byReg[c.region_id||0]=byReg[c.region_id||0]||[]).push(c));
+    let days=[];Object.values(byReg).forEach(g=>days=days.concat(plan(g,n,start)));
+    const tk=days.reduce((a,d)=>a+d.km,0),tm=days.reduce((a,d)=>a+d.mins,0);
+    $('#rtSum').innerHTML=`${pts.length} عميل · ${days.length} أيام عمل · ≈ ${Math.round(tk)} كم · ≈ ${hm(tm)}<br><small>التقدير: مسافة مستقيمة ×1.35، 30 كم/س، 30 دقيقة لكل زيارة</small>`;
+    const layers=[];const b=L.latLngBounds([]);
+    days.forEach((d,k)=>{const col=PAL[k%PAL.length],g=L.layerGroup();const line=(start?[start]:[]).concat(d.stops.map(s=>[s.lat,s.lng]));
+      L.polyline(line,{color:col,weight:4,opacity:.85,dashArray:'8 6'}).addTo(g);
+      d.stops.forEach((s,j)=>{L.marker([s.lat,s.lng],{icon:numIcon(j+1,col)}).bindPopup(()=>popHtml(s),{maxWidth:330}).addTo(g);b.extend([s.lat,s.lng])});layers.push(g);g.addTo(G)});
+    if(start)L.circleMarker(start,{radius:8,color:'#fff',weight:3,fillColor:'#111',fillOpacity:1}).bindTooltip('البداية').addTo(G);
+    MAP.fitBounds(b,{padding:[30,30],maxZoom:15});
+    $('#rtDays').innerHTML=days.map((d,k)=>`<div class="day"><div class="dh" data-k="${k}"><span class="dot" style="background:${PAL[k%PAL.length]};width:14px;height:14px;border-radius:4px"></span>
+      <div style="flex:1"><b>اليوم ${k+1}</b> — ${d.stops.length} زيارات<br><small style="color:var(--mut)">${esc(regName(d.stops[0].region_id))} · ≈ ${d.km} كم · ≈ ${hm(d.mins)}</small></div>
+      <a class="btn g s" target="_blank" rel="noopener" href="${gmapsDir(d.stops,start)}">ملاحة ↗</a></div>
+      <ol>${d.stops.map(s=>`<li>${esc(s.name)} ${daysTo(s.next_visit_on)<=0?'<span class="pill bad">مستحق</span>':''}</li>`).join('')}</ol></div>`).join('');
+    $$('.day .dh').forEach(h=>h.onclick=e=>{if(e.target.closest('a'))return;const k=+h.dataset.k;G.clearLayers();layers[k].addTo(G);if(start)L.circleMarker(start,{radius:8,color:'#fff',weight:3,fillColor:'#111',fillOpacity:1}).addTo(G);
+      const bb=L.latLngBounds(days[k].stops.map(s=>[s.lat,s.lng]));MAP.fitBounds(bb,{padding:[40,40],maxZoom:16})});
+  };
+  if(admin)$('#rtRep').onchange();
+}
+
+async function pgDash(){const t=today();const reps=REPS.filter(r=>r.role==='rep');
+  const since=addDays(t,-29);const {data:vis}=await sb.from('hx_visits').select('visited_at,rep_id,legacy_rep').gte('visited_at',since+'T00:00:00+03:00').limit(10000);
+  const V=vis||[];const late=CL.filter(c=>c.status!=='inactive'&&c.next_visit_on&&c.next_visit_on<t).length;
+  const wk=V.filter(v=>v.visited_at>=addDays(t,-6)).length;
+  const per={};for(let i=0;i<30;i++)per[addDays(since,i)]=0;V.forEach(v=>{const d=new Date(v.visited_at);d.setMinutes(d.getMinutes()+180);const k=d.toISOString().slice(0,10);if(k in per)per[k]++});
+  const mx=Math.max(1,...Object.values(per));
+  $('#main').innerHTML=`<div class="pg">
+  <div class="kpis"><div class="kpi"><b>${reps.length}</b><span>مناديب</span></div><div class="kpi"><b>${CL.length}</b><span>عملاء على الخريطة</span></div>
+   <div class="kpi"><b>${wk}</b><span>زيارات آخر 7 أيام</span></div><div class="kpi"><b>${V.length}</b><span>زيارات آخر 30 يومًا</span></div>
+   <div class="kpi"><b style="color:var(--bad)">${late}</b><span>عملاء متأخرة زيارتهم</span></div><div class="kpi"><b>${CL.filter(c=>!c.rep_id).length}</b><span>غير معيّنين لمندوب</span></div></div>
+  <div class="card"><h3>الزيارات اليومية — آخر 30 يومًا</h3><div class="bars">${Object.entries(per).map(([d,n])=>`<div style="height:${n/mx*100}%" data-t="${d}: ${n}"></div>`).join('')}</div></div>
+  <div class="card"><h3>أداء المناديب</h3><div class="tw"><table class="t"><thead><tr><th>المندوب</th><th>المناطق</th><th>العملاء</th><th>زيارات 7 أيام</th><th>زيارات 30 يوم</th><th>متأخر</th><th>آخر نشاط</th></tr></thead><tbody>
+  ${reps.map(r=>{const vs=V.filter(v=>v.rep_id===r.id);const last=vs.map(v=>v.visited_at).sort().pop();const cs=CL.filter(c=>c.rep_id===r.id);
+    return `<tr><td><span class="dot" style="background:${r.color}"></span><b>${esc(r.full_name)}</b>${r.active?'':' <span class="pill bad">موقوف</span>'}</td><td>${(r.regions||[]).map(regName).map(esc).join('، ')||'—'}</td><td>${cs.length}</td>
+    <td>${vs.filter(v=>v.visited_at>=addDays(t,-6)).length}</td><td>${vs.length}</td><td>${cs.filter(c=>c.next_visit_on&&c.next_visit_on<t).length}</td><td>${last?fmtD(last):'—'}</td></tr>`}).join('')||'<tr><td colspan="7">لا يوجد مناديب بعد — أضفهم من تبويب "المناديب والمناطق"</td></tr>'}
+  </tbody></table></div></div>
+  <div class="card"><h3>العملاء حسب المنطقة</h3><table class="t"><tbody>${REG.map(g=>`<tr><td><span class="dot" style="background:${g.color}"></span>${esc(g.name)}</td><td>${CL.filter(c=>c.region_id===g.id).length} عميل</td><td>${REPS.filter(r=>(r.regions||[]).includes(g.id)).map(r=>esc(r.full_name)).join('، ')||'<span class="pill warn">بدون مندوب</span>'}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+
+function pgRem(){const t=today();
+  $('#main').innerHTML=`<div class="pg"><div class="card"><h3>التذكيرات المفتوحة</h3><div class="tw"><table class="t"><thead><tr><th>التاريخ</th><th>العميل</th><th>المندوب</th><th>ملاحظة</th><th></th></tr></thead><tbody>
+  ${REM.map(r=>{const c=CL.find(x=>x.id===r.client_id);return `<tr><td>${r.due_on<t?'<span class="pill bad">':r.due_on===t?'<span class="pill warn">':'<span class="pill">'}${fmtD(r.due_on)}</span></td><td>${esc(c?.name||'')}</td><td>${esc(repName(r.rep_id))}</td><td>${esc(r.note||'')}</td>
+   <td class="fl"><button class="btn g s" data-done="${r.id}">تم</button><button class="btn r s" data-rdel="${r.id}">حذف</button></td></tr>`}).join('')||'<tr><td colspan="5">لا توجد تذكيرات</td></tr>'}</tbody></table></div></div>
+  <div class="card"><h3>عملاء متأخرة زيارتهم (حسب تكرار الزيارة)</h3><div class="list">${dueList().filter(c=>c.next_visit_on).sort((a,b)=>a.next_visit_on.localeCompare(b.next_visit_on)).map(itemHtml).join('')||'—'}</div></div></div>`;
+  bindList();$$('[data-rdel]').forEach(b=>b.onclick=async()=>{await sb.from('hx_reminders').delete().eq('id',b.dataset.rdel);await refresh()});
+}
+
+function pgReps(){
+  $('#main').innerHTML=`<div class="pg">
+  <div class="card"><h3>إضافة حساب</h3><div class="row"><div><label>الاسم الكامل</label><input id="aN"></div><div><label>اسم المستخدم (إنجليزي)</label><input id="aU" dir="ltr" autocapitalize="none"></div></div>
+   <div class="row"><div><label>كلمة المرور (8 أحرف على الأقل)</label><input id="aP" dir="ltr" autocomplete="new-password"></div><div><label>الجوال</label><input id="aPh" dir="ltr"></div></div>
+   <div class="row"><div><label>الصلاحية</label><select id="aR"><option value="rep">مندوب</option><option value="admin">مدير</option></select></div><div><label>لون المندوب على الخريطة</label><input id="aC" type="color" value="${PAL[REPS.length%PAL.length]}" style="height:42px"></div></div>
+   <label>المناطق</label><div class="chk" id="aRg">${REG.map(g=>`<label><input type="checkbox" value="${g.id}">${esc(g.name)}</label>`).join('')}</div>
+   <div class="err" id="aErr"></div><button class="btn" id="aSave">إنشاء الحساب</button></div>
+  <div class="card"><h3>الحسابات</h3><div class="tw"><table class="t"><thead><tr><th>الاسم</th><th>المستخدم</th><th>الصلاحية</th><th>المناطق</th><th>الحالة</th><th></th></tr></thead><tbody>
+  ${REPS.map(r=>`<tr><td><span class="dot" style="background:${r.color}"></span><b>${esc(r.full_name)}</b><br><small dir="ltr">${esc(r.phone||'')}</small></td><td dir="ltr">${esc(r.username)}</td><td>${r.role==='admin'?'مدير':'مندوب'}</td>
+   <td><div class="chk">${REG.map(g=>`<label><input type="checkbox" data-rr="${r.id}" value="${g.id}" ${(r.regions||[]).includes(g.id)?'checked':''}>${esc(g.name)}</label>`).join('')}</div></td>
+   <td>${r.active?'<span class="pill ok">مفعّل</span>':'<span class="pill bad">موقوف</span>'}</td>
+   <td class="fl">${r.id===ME.id?'<span class="pill">أنت</span>':`<button class="btn g s" data-pw="${r.id}">كلمة مرور</button><button class="btn g s" data-act2="${r.active?'off':'on'}" data-id="${r.id}">${r.active?'إيقاف':'تفعيل'}</button><button class="btn r s" data-udel="${r.id}">حذف</button>`}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card"><h3>المناطق</h3><table class="t"><tbody>${REG.map(g=>`<tr><td><input type="color" value="${g.color||'#4363d8'}" data-gc="${g.id}" style="width:44px;height:32px;padding:2px"></td><td><input value="${esc(g.name)}" data-gn="${g.id}"></td><td>${CL.filter(c=>c.region_id===g.id).length} عميل</td><td><button class="btn r s" data-gdel="${g.id}">حذف</button></td></tr>`).join('')}</tbody></table>
+   <div class="fl" style="margin-top:8px"><input id="gN" placeholder="اسم منطقة جديدة" style="flex:1"><button class="btn" id="gAdd">إضافة منطقة</button></div>
+   <small style="color:var(--mut)">مركز المنطقة الجديدة يُحسب من أول عميل يُضاف لها، ويُستخدم لاقتراح المنطقة تلقائيًا عند إضافة موقع.</small></div></div>`;
+  const call=async body=>{const {data,error}=await sb.functions.invoke('hx-admin',{body});if(error)throw new Error(data?.error||await errMsg(error));if(data?.error)throw new Error(data.error);return data};
+  $('#aSave').onclick=async()=>{$('#aErr').textContent='';$('#aSave').disabled=true;
+    try{const d=await call({action:'create',full_name:$('#aN').value,username:$('#aU').value.trim().toLowerCase(),password:$('#aP').value,phone:$('#aPh').value,role:$('#aR').value,color:$('#aC').value});
+      const regs=$$('#aRg input:checked').map(i=>({rep_id:d.id,region_id:+i.value}));if(regs.length)await sb.from('hx_rep_regions').insert(regs);
+      toast(`تم إنشاء الحساب: ${d.username}`);await refresh()}catch(e){$('#aErr').textContent=e.message}finally{$('#aSave').disabled=false}};
+  $$('[data-rr]').forEach(cb=>cb.onchange=async()=>{const row={rep_id:cb.dataset.rr,region_id:+cb.value};
+    const {error}=cb.checked?await sb.from('hx_rep_regions').insert(row):await sb.from('hx_rep_regions').delete().match(row);if(error)toast(error.message);else{await loadAll();toast('تم تحديث المناطق')}});
+  $$('[data-pw]').forEach(b=>b.onclick=async()=>{const p=prompt('كلمة المرور الجديدة (8 أحرف على الأقل):');if(!p)return;try{await call({action:'reset_password',id:b.dataset.pw,password:p});toast('تم تغيير كلمة المرور')}catch(e){toast(e.message)}});
+  $$('[data-act2]').forEach(b=>b.onclick=async()=>{try{await call({action:'set_active',id:b.dataset.id,active:b.dataset.act2==='on'});await refresh()}catch(e){toast(e.message)}});
+  $$('[data-udel]').forEach(b=>b.onclick=async()=>{const r=REPS.find(x=>x.id===b.dataset.udel);if(!confirm(`حذف حساب ${r.full_name}؟ عملاؤه يبقون في النظام بدون مندوب.`))return;try{await call({action:'delete',id:r.id});await refresh();toast('تم حذف الحساب')}catch(e){toast(e.message)}});
+  $$('[data-gn]').forEach(i=>i.onchange=async()=>{const {error}=await sb.from('hx_regions').update({name:i.value.trim()}).eq('id',i.dataset.gn);toast(error?error.message:'تم الحفظ');await loadAll()});
+  $$('[data-gc]').forEach(i=>i.onchange=async()=>{await sb.from('hx_regions').update({color:i.value}).eq('id',i.dataset.gc);await loadAll()});
+  $$('[data-gdel]').forEach(b=>b.onclick=async()=>{if(!confirm('حذف المنطقة؟ العملاء يبقون بدون منطقة.'))return;const {error}=await sb.from('hx_regions').delete().eq('id',b.dataset.gdel);if(error)toast(error.message);await refresh()});
+  $('#gAdd').onclick=async()=>{const n=$('#gN').value.trim();if(!n)return;const {error}=await sb.from('hx_regions').insert({name:n,color:PAL[REG.length%PAL.length]});if(error)return toast(error.message);await refresh()};
+}
+
+sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){ME=null}});
+boot().catch(e=>{$('#lgErr').textContent='تعذر الاتصال: '+e.message;$('#login').classList.remove('hide')});
+})();
+</script></body></html>
