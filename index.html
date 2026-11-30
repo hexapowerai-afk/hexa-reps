@@ -199,22 +199,24 @@ async function boot(){
   if(!me||!me.active){await sb.auth.signOut();$('#lgErr').textContent='الحساب غير مفعل، راجع الإدارة';$('#login').classList.remove('hide');return}
   ME=me;$('#login').classList.add('hide');$('#app').classList.remove('hide');
   $('#hName').textContent=me.full_name;$('#hRole').textContent=me.role==='admin'?'مدير النظام':'مندوب مبيعات';
-  await loadAll();
-  const T=me.role==='admin'?[['dash','لوحة التحكم'],['map','الخريطة'],['clients','العملاء'],['routes','خطوط السير'],['rem','التذكيرات'],['reps','المناديب والمناطق']]
-    :[['today','اليوم'],['map','خريطتي'],['clients','عملائي'],['routes','خط سيري']];
+  await loadAll();await autoPlans();
+  const T=me.role==='admin'?[['dash','لوحة التحكم'],['map','الخريطة'],['clients','العملاء'],['routes','خطة الزيارات'],['rem','التذكيرات'],['reps','المناديب والإعدادات']]
+    :[['today','اليوم'],['routes','خطتي الأسبوعية'],['map','خريطتي'],['clients','عملائي']];
   $('#tabs').innerHTML=T.map(([k,v])=>`<button data-t="${k}">${v}</button>`).join('');
-  $$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));show(T[0][0]);notifyDue();
+  $$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));show(T[0][0]);notifyDue();startWatch();
 }
 async function loadAll(){
   const [r1,r2,r3,r4]=await Promise.all([sb.from('hx_regions').select('*').order('id'),
     ME.role==='admin'?sb.from('hx_profiles').select('*').order('created_at'):Promise.resolve({data:[ME]}),
     fetchAll('hx_clients'),sb.from('hx_reminders').select('*').eq('done',false).order('due_on')]);
   REG=r1.data||[];REPS=r2.data||[];CL=r3;REM=r4.data||[];
+  const [s5,p6]=await Promise.all([sb.from('hx_settings').select('*').maybeSingle(),sb.from('hx_plan').select('*').gte('planned_on',addDays(today(),-14)).lte('planned_on',addDays(today(),40)).order('planned_on').order('seq').limit(5000)]);
+  if(s5.data)SET=s5.data;PLAN=p6.data||[];
   if(ME.role==='admin'){const {data}=await sb.from('hx_rep_regions').select('*');REPS.forEach(r=>r.regions=(data||[]).filter(x=>x.rep_id===r.id).map(x=>x.region_id))}
 }
 async function fetchAll(t){let out=[],from=0;for(;;){const {data,error}=await sb.from(t).select('*').order('id').range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break;from+=1000}return out}
 function show(t){TAB=t;$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(MAP){MAP.remove();MAP=null}
-  ({dash:pgDash,map:pgMap,clients:pgClients,routes:pgRoutes,rem:pgRem,reps:pgReps,today:pgToday})[t]()}
+  ({dash:pgDash,map:pgMap,clients:pgClients,routes:pgPlan,rem:pgRem,reps:pgReps,today:pgToday})[t]()}
 function notifyDue(){const due=dueList();if(!due.length)return;toast(`لديك ${due.length} زيارة مستحقة أو متأخرة`,4000);
   if('Notification' in window&&Notification.permission==='granted')try{new Notification('تذكير زيارات',{body:`${due.length} عميل مستحق للزيارة`})}catch{}}
 function dueList(repId){const t=today();const ids=new Set();
@@ -273,19 +275,28 @@ function clientForm(c,preset){const isNew=!c;c=c||{visit_every_days:14,status:'a
 }
 function nearestRegion(la,lo){let b=null,bd=1e9;REG.forEach(r=>{if(r.center_lat==null)return;const d=hv([la,lo],[r.center_lat,r.center_lng]);if(d<bd){bd=d;b=r}});return bd<150?b:null}
 async function delClient(c){if(!confirm(`حذف "${c.name}" وكل زياراته نهائيًا؟`))return;const {error}=await sb.from('hx_clients').delete().eq('id',c.id);if(error)return toast(error.message);closeModal();await refresh();toast('تم الحذف')}
-function visitForm(c){const box=modal(`<h3>تسجيل زيارة — ${esc(c.name)}</h3>
-  <label>نتيجة الزيارة</label><select id="vOut"><option>تمت الزيارة</option><option>تم البيع / طلبية</option><option>عرض أسعار</option><option>العميل غير موجود</option><option>مغلق</option><option>متابعة لاحقًا</option></select>
-  <label>ملاحظات</label><textarea id="vNo"></textarea>
-  <label>تاريخ الزيارة</label><input id="vDt" type="date" value="${today()}">
-  <div class="err" id="vErr"></div><div class="fl"><button class="btn ok" id="vSave">حفظ الزيارة</button><button class="btn g" onclick="this.closest('#modal').classList.add('hide')">إلغاء</button></div>
+function visitForm(c,o={}){const p=o.plan;const admin=ME.role==='admin';
+  const box=modal(`${o.arrived?`<div class="pill ok" style="margin-bottom:8px">📍 أنت عند العميل الآن (${o.dist} م)</div>`:''}
+  <h3>${o.arrived?'تأكيد الزيارة':'تسجيل زيارة'} — ${esc(c.name)}</h3>
+  ${p?`<div style="color:var(--mut);font-size:13px">ضمن خطة ${dayLabel(p.planned_on)}${p.planned_time?' — الموعد '+fmtT(toMin(p.planned_time)):''}</div>`:''}
+  <label>نتيجة الزيارة *</label><select id="vOut"><option value="">اختر…</option>${OUTCOMES.map(x=>`<option>${x}</option>`).join('')}</select>
+  <label>تقرير الزيارة: ماذا حصل؟ *</label><textarea id="vNo" placeholder="مثال: قابلت المسؤول أ/ أحمد، عرضت أسعار الحماية والتظليل، طلب عينة نانو وسيرد خلال أسبوع"></textarea>
+  <div class="row"><div><label>الخطوة التالية</label><input id="vNx" placeholder="مثال: إرسال عرض سعر"></div><div><label>موعد متابعة (يضيف تذكيرًا)</label><input id="vFu" type="date"></div></div>
+  ${admin?`<label>تاريخ الزيارة</label><input id="vDt" type="date" value="${today()}">`:''}
+  <div class="err" id="vErr"></div><div class="fl"><button class="btn ok" id="vSave">حفظ وتأكيد الزيارة</button>
+  ${p&&p.status==='planned'?'<button class="btn g" id="vSkip">لم تتم — تخطي</button>':''}<button class="btn g" onclick="this.closest('#modal').classList.add('hide')">لاحقًا</button></div>
   <div style="margin-top:12px;font-size:13px;color:var(--mut)" id="vHist">جارِ تحميل الزيارات السابقة…</div>`);
-  sb.from('hx_visits').select('*').eq('client_id',c.id).order('visited_at',{ascending:false}).limit(10).then(({data})=>{$('#vHist').innerHTML=data?.length?'<b>آخر الزيارات</b>'+data.map(v=>`<div style="border-top:1px solid var(--line);padding:5px 0">${fmtD(v.visited_at)} — ${esc(v.outcome||'')} ${esc((v.notes||'').slice(0,160))}</div>`).join(''):'لا توجد زيارات سابقة'});
-  $('#vSave').onclick=async()=>{$('#vSave').disabled=true;let pos=null;try{pos=await gps()}catch{}
-    const dt=$('#vDt').value===today()?new Date().toISOString():$('#vDt').value+'T12:00:00+03:00';
-    const rep=ME.role==='admin'?c.rep_id:ME.id;
-    const {error}=await sb.from('hx_visits').insert({client_id:c.id,rep_id:rep,visited_at:dt,outcome:$('#vOut').value,notes:$('#vNo').value.trim()||null,lat:pos?.[0],lng:pos?.[1]});
+  sb.from('hx_visits').select('*').eq('client_id',c.id).order('visited_at',{ascending:false}).limit(8).then(({data})=>{const h=$('#vHist');if(h)h.innerHTML=data?.length?'<b>آخر الزيارات</b>'+data.map(v=>`<div style="border-top:1px solid var(--line);padding:5px 0">${fmtD(v.visited_at)} — ${esc(v.outcome||'')} ${esc((v.notes||'').slice(0,160))}</div>`).join(''):'لا توجد زيارات سابقة'});
+  if($('#vSkip'))$('#vSkip').onclick=()=>skipForm(p,c);
+  $('#vSave').onclick=async()=>{const out=$('#vOut').value,notes=$('#vNo').value.trim(),min=SET.report_min_chars||0;
+    if(!out)return $('#vErr').textContent='اختر نتيجة الزيارة';if(notes.length<min)return $('#vErr').textContent=`اكتب تقريرًا مختصرًا عن الزيارة (${min} حرفًا على الأقل)`;
+    $('#vSave').disabled=true;let pos=o.pos||null;if(!pos)try{pos=await gps()}catch{}
+    const dist=pos?Math.round(hv(pos,[c.lat,c.lng])*1000):null;
+    const dt=admin&&$('#vDt').value!==today()?$('#vDt').value+'T12:00:00+03:00':new Date().toISOString();
+    const rep=admin?c.rep_id:ME.id;
+    const {error}=await sb.from('hx_visits').insert({client_id:c.id,rep_id:rep,visited_at:dt,outcome:out,notes,next_step:$('#vNx').value.trim()||null,follow_up_on:$('#vFu').value||null,lat:pos?.[0],lng:pos?.[1],distance_m:admin?null:dist,plan_id:p?.id||null});
     if(error){$('#vSave').disabled=false;return $('#vErr').textContent=error.message}
-    if(pos&&hv(pos,[c.lat,c.lng])>0.5)toast('تنبيه: موقعك الحالي يبعد عن العميل أكثر من 500 م',4000);else toast('تم تسجيل الزيارة');
+    if(!admin&&dist!=null&&dist>500)toast(`تم الحفظ — تنبيه: موقعك يبعد ${dist} م عن العميل`,5000);else toast('تم تأكيد الزيارة وحفظ التقرير ✓');
     closeModal();await refresh()};
 }
 function remForm(c){const box=modal(`<h3>تذكير زيارة — ${esc(c.name)}</h3>
@@ -299,19 +310,153 @@ function remForm(c){const box=modal(`<h3>تذكير زيارة — ${esc(c.name)
 }
 async function refresh(){await loadAll();show(TAB)}
 
+// ---------- periodic visit plans ----------
+let SET={work_start:'16:00',visits_per_day:8,visit_minutes:30,work_days:[0,1,2,3,4,6],geofence_m:150,plan_days:7,report_min_chars:15},PLAN=[],LASTPOS=null,WATCH=null;
+const DAYN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const dow=s=>new Date(s+'T12:00:00').getDay();
+const dayLabel=s=>`${DAYN[dow(s)]} ${fmtD(s+'T12:00:00')}`;
+const toMin=t=>{const [h,m]=String(t||'16:00').split(':').map(Number);return h*60+(m||0)};
+const hhmm=m=>{m=Math.round(m);return `${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`};
+const fmtT=m=>{m=Math.round(m);const h=Math.floor(m/60)%24,x=m%60;return `${((h+11)%12)+1}:${String(x).padStart(2,'0')} ${h<12?'ص':'م'}`};
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const OUTCOMES=['تمت الزيارة ومقابلة المسؤول','تم البيع / طلبية','تقديم عرض سعر','متابعة تحصيل','المسؤول غير موجود','المحل مغلق','غير مهتم حاليًا'];
+const planStatus=p=>{if(p.status==='done')return ['ok','تمت ✓'];if(p.status==='skipped')return ['','تم التخطي'];
+  if(p.planned_on<today())return ['bad','فائتة'];if(p.planned_on===today()&&p.planned_time&&nowMin()>toMin(p.planned_time)+30)return ['bad','متأخرة'];return ['warn','مجدولة']};
+
+// Fill every working day in the window that has no plan yet: most overdue client first,
+// then the nearest clients of the same region, ordered for the shortest drive, with arrival times.
+async function buildPlan(repId,{rebuild=false}={}){
+  const rep=REPS.find(r=>r.id===repId)||(ME.id===repId?ME:null);const t=today();
+  const days=[];for(let i=0;days.length<SET.plan_days&&i<SET.plan_days*3;i++){const d=addDays(t,i);if((SET.work_days||[]).includes(dow(d)))days.push(d)}
+  let {data:ex,error:e0}=await sb.from('hx_plan').select('*').eq('rep_id',repId).gte('planned_on',t);if(e0)throw e0;ex=ex||[];
+  if(rebuild){const started=ex.some(p=>p.planned_on===t&&p.status!=='planned');
+    const del=ex.filter(p=>p.status==='planned'&&!(started&&p.planned_on===t));
+    if(del.length){const {error}=await sb.from('hx_plan').delete().in('id',del.map(p=>p.id));if(error)throw error}
+    ex=ex.filter(p=>!del.includes(p))}
+  const fixed=new Set(ex.map(p=>p.planned_on));
+  const mine=CL.filter(c=>c.rep_id===repId&&c.status!=='inactive'&&c.lat!=null);if(!mine.length)return 0;
+  const due={};mine.forEach(c=>due[c.id]=c.next_visit_on&&c.next_visit_on>t?c.next_visit_on:(c.next_visit_on||t));
+  REM.filter(r=>r.rep_id===repId).forEach(r=>{if(due[r.client_id]&&r.due_on<due[r.client_id])due[r.client_id]=r.due_on});
+  ex.forEach(p=>{const c=mine.find(x=>x.id===p.client_id);if(c)due[c.id]=addDays(p.planned_on,c.visit_every_days)});
+  const start=rep&&rep.start_lat!=null?[rep.start_lat,rep.start_lng]:null;const rows=[];
+  for(const d of days){if(fixed.has(d))continue;
+    let cand=mine.filter(c=>due[c.id]<=addDays(d,2));if(!cand.length)continue;
+    cand.sort((a,b)=>due[a.id].localeCompare(due[b.id])||a.id-b.id);
+    const seed=cand[0];cand=cand.filter(c=>c.region_id===seed.region_id);
+    const grp=[seed];let rest=cand.slice(1);
+    while(grp.length<SET.visits_per_day&&rest.length){let bi=0,bs=1e9;
+      rest.forEach((c,i)=>{const dist=Math.min(...grp.map(g=>hv([g.lat,g.lng],[c.lat,c.lng])));const early=Math.max(0,(new Date(due[c.id])-new Date(d))/864e5);const s=dist+early*4;if(s<bs){bs=s;bi=i}});
+      if(bs>25)break;grp.push(rest[bi]);rest.splice(bi,1)}
+    const origin=start&&hv(start,[seed.lat,seed.lng])<80?start:[seed.lat,seed.lng];
+    const o=order(grp,origin);let m=toMin(SET.work_start),prev=origin;
+    o.stops.forEach((s,i)=>{const km=hv(prev,[s.lat,s.lng])*1.35;m+=km/30*60;rows.push({rep_id:repId,client_id:s.id,planned_on:d,planned_time:hhmm(m),seq:i+1,km:Math.round(km*10)/10});m+=SET.visit_minutes;prev=[s.lat,s.lng];due[s.id]=addDays(d,s.visit_every_days)});
+  }
+  if(rows.length){const {error}=await sb.from('hx_plan').insert(rows);if(error)throw error}
+  return rows.length}
+async function autoPlans(){try{
+  const ids=ME.role==='admin'?REPS.filter(r=>r.role==='rep'&&r.active).map(r=>r.id):[ME.id];let n=0;
+  for(const id of ids)n+=await buildPlan(id);
+  if(n){const {data}=await sb.from('hx_plan').select('*').gte('planned_on',addDays(today(),-14)).lte('planned_on',addDays(today(),40)).order('planned_on').order('seq').limit(5000);PLAN=data||PLAN}
+}catch(e){console.warn('plan',e)}}
+
+// ---------- arrival and appointment prompts (rep, while the app is open) ----------
+let PROMPTED=new Set();try{PROMPTED=new Set(JSON.parse(sessionStorage.getItem('hxp')||'[]'))}catch{}
+const savePrompted=()=>{try{sessionStorage.setItem('hxp',JSON.stringify([...PROMPTED]))}catch{}};
+const myToday=()=>PLAN.filter(p=>p.rep_id===ME.id&&p.planned_on===today()).sort((a,b)=>a.seq-b.seq);
+function notify(t,b){toast(`${t} — ${b}`,6000);try{if('Notification' in window&&Notification.permission==='granted')new Notification(t,{body:b,tag:t,renotify:true})}catch{}try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch{}}
+function startWatch(){if(ME.role!=='rep'||!navigator.geolocation||WATCH!==null)return;
+  WATCH=navigator.geolocation.watchPosition(p=>{LASTPOS=[p.coords.latitude,p.coords.longitude];checkArrival()},e=>{if(e.code===1)toast('فعّل خدمة الموقع للمتصفح لتصلك تنبيهات الوصول للعملاء',5000)},{enableHighAccuracy:true,maximumAge:15000,timeout:30000});
+  setInterval(checkTime,60000);setTimeout(checkTime,4000)}
+const modalOpen=()=>!$('#modal').classList.contains('hide');
+function checkArrival(){if(!LASTPOS||modalOpen())return;
+  for(const p of myToday().filter(p=>p.status==='planned')){const c=CL.find(x=>x.id===p.client_id);if(!c)continue;const d=Math.round(hv(LASTPOS,[c.lat,c.lng])*1000);
+    if(d<=SET.geofence_m&&!PROMPTED.has('a'+p.id)){PROMPTED.add('a'+p.id);savePrompted();notify(`وصلت إلى ${c.name}`,'أكّد الزيارة واكتب تقريرًا مختصرًا');visitForm(c,{plan:p,arrived:true,dist:d,pos:LASTPOS});break}}}
+function checkTime(){if(modalOpen())return;const n=nowMin();
+  for(const p of myToday().filter(p=>p.status==='planned'&&p.planned_time)){const m=toMin(p.planned_time);
+    if(n>=m-10&&n<=m+30&&!PROMPTED.has('t'+p.id)){PROMPTED.add('t'+p.id);savePrompted();const c=CL.find(x=>x.id===p.client_id);if(!c)continue;
+      notify(`موعد زيارة ${c.name}`,`الساعة ${fmtT(m)}`);
+      modal(`<h3>⏰ حان موعد الزيارة</h3><p style="margin:4px 0 10px"><b>${esc(c.name)}</b><br><span style="color:var(--mut)">${esc(c.address||c.district||'')} — الموعد ${fmtT(m)}</span></p>
+        <div class="fl"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}">ابدأ الملاحة</a>
+        <button class="btn ok" id="tpHere">أنا عند العميل — تأكيد الزيارة</button><button class="btn g" id="tpSkip">تخطي</button><button class="btn g" id="tpLater">لاحقًا</button></div>`);
+      $('#tpHere').onclick=()=>visitForm(c,{plan:p});$('#tpSkip').onclick=()=>skipForm(p,c);$('#tpLater').onclick=closeModal;break}}}
+
+function skipForm(p,c){modal(`<h3>تخطي زيارة — ${esc(c.name)}</h3><label>السبب</label><select id="skR"><option>العميل طلب التأجيل</option><option>المحل مغلق</option><option>ضيق الوقت</option><option>ظرف طارئ</option><option>أخرى</option></select>
+  <label>ملاحظة</label><input id="skN"><div class="err" id="skE"></div><div class="fl" style="margin-top:8px"><button class="btn r" id="skS">تأكيد التخطي</button><button class="btn g" onclick="this.closest('#modal').classList.add('hide')">إلغاء</button></div>`);
+  $('#skS').onclick=async()=>{const {error}=await sb.from('hx_plan').update({status:'skipped',skip_reason:[$('#skR').value,$('#skN').value.trim()].filter(Boolean).join(' — ')}).eq('id',p.id);
+    if(error)return $('#skE').textContent=error.message;closeModal();await refresh();toast('تم تخطي الزيارة')}}
+
+async function showReport(visitId){const {data:v}=await sb.from('hx_visits').select('*').eq('id',visitId).maybeSingle();if(!v)return toast('لا يوجد تقرير');
+  const c=CL.find(x=>x.id===v.client_id)||{};
+  modal(`<h3>تقرير زيارة — ${esc(c.name||'')}</h3><table class="t"><tbody>
+  <tr><td>المندوب</td><td>${esc(repName(v.rep_id)||v.legacy_rep||'')}</td></tr><tr><td>الوقت</td><td>${new Date(v.visited_at).toLocaleString('ar-SA-u-ca-gregory')}</td></tr>
+  <tr><td>النتيجة</td><td>${esc(v.outcome||'—')}</td></tr><tr><td>التقرير</td><td style="white-space:pre-wrap">${esc(v.notes||'—')}</td></tr>
+  <tr><td>الخطوة التالية</td><td>${esc(v.next_step||'—')}${v.follow_up_on?' — '+fmtD(v.follow_up_on+'T12:00:00'):''}</td></tr>
+  <tr><td>التحقق من الموقع</td><td>${v.distance_m==null?'<span class="pill">غير متاح</span>':v.distance_m<=500?`<span class="pill ok">عند العميل (${v.distance_m} م)</span>`:`<span class="pill bad">بعيد ${v.distance_m} م</span>`}</td></tr></tbody></table>
+  <div class="fl" style="margin-top:10px"><button class="btn g" onclick="this.closest('#modal').classList.add('hide')">إغلاق</button></div>`)}
+
+// ---------- plan page (rep: my route, admin: any rep) ----------
+function pgPlan(){const admin=ME.role==='admin';const reps=REPS.filter(r=>r.role==='rep');
+  $('#main').innerHTML=`<div class="mapwrap"><div class="mp" id="mp"></div><div class="mapside" style="display:block;width:380px">
+  ${admin?`<label>المندوب</label><select id="plRep">${reps.map(r=>`<option value="${r.id}">${esc(r.full_name)}</option>`).join('')}</select>`:''}
+  <div class="fl" style="margin:10px 0"><button class="btn s" id="plRe">🔄 تحديث الخطة</button>${admin?'<button class="btn g s" id="plAll">تحديث خطط الجميع</button>':'<button class="btn g s" id="plStart">📍 اجعل موقعي نقطة الانطلاق</button>'}</div>
+  <div id="plDays" class="fl" style="gap:6px"></div><div id="plSum" style="margin:10px 0;color:var(--mut);font-size:13.5px"></div><div class="list" id="plList"></div></div></div>`;
+  MAP=mkMap('mp');const G=L.layerGroup().addTo(MAP);let sel=null;
+  const repId=()=>admin?$('#plRep').value:ME.id;
+  const draw=()=>{const rid=repId();const P=PLAN.filter(p=>p.rep_id===rid);const days=[...new Set(P.map(p=>p.planned_on))].sort();
+    if(!sel||!days.includes(sel))sel=days.find(d=>d>=today())||days[days.length-1];
+    $('#plDays').innerHTML=days.filter(d=>d>=addDays(today(),-7)).map(d=>{const ps=P.filter(p=>p.planned_on===d),dn=ps.filter(p=>p.status==='done').length;
+      return `<button class="btn ${d===sel?'':'g'} s" data-day="${d}">${d===today()?'اليوم':DAYN[dow(d)]} ${d.slice(8)}/${d.slice(5,7)} <span class="pill">${dn}/${ps.length}</span></button>`}).join('')||'<span style="color:var(--mut)">لا توجد خطة بعد — اضغط "تحديث الخطة"</span>';
+    $$('[data-day]').forEach(b=>b.onclick=()=>{sel=b.dataset.day;draw()});
+    G.clearLayers();if(!sel){$('#plList').innerHTML='';$('#plSum').textContent='';return}
+    const ps=P.filter(p=>p.planned_on===sel).sort((a,b)=>a.seq-b.seq);const stops=ps.map(p=>({p,c:CL.find(x=>x.id===p.client_id)})).filter(x=>x.c);
+    const km=ps.reduce((a,p)=>a+(+p.km||0),0),dn=ps.filter(p=>p.status==='done').length;
+    $('#plSum').innerHTML=`<b style="color:var(--ink)">${dayLabel(sel)}</b> · ${ps.length} زيارات · تمت ${dn} · ≈ ${Math.round(km)} كم`+(stops.length?` · <a target="_blank" rel="noopener" href="${gmapsDir(stops.filter(x=>x.p.status==='planned').map(x=>x.c))}">ملاحة المسار ↗</a>`:'');
+    const b=L.latLngBounds([]);const line=[];
+    stops.forEach(({p,c})=>{const [k]=planStatus(p);const col=k==='ok'?'#2f9e5b':k==='bad'?'#7a0e18':p.status==='skipped'?'#6b6b73':'#e0182d';
+      L.marker([c.lat,c.lng],{icon:numIcon(p.seq,col)}).bindPopup(()=>popHtml(c),{maxWidth:330}).addTo(G);b.extend([c.lat,c.lng]);line.push([c.lat,c.lng])});
+    if(line.length>1)L.polyline(line,{color:'#e0182d',weight:4,opacity:.8,dashArray:'8 6'}).addTo(G);if(b.isValid())MAP.fitBounds(b,{padding:[40,40],maxZoom:16});
+    $('#plList').innerHTML=stops.map(({p,c})=>{const [k,t]=planStatus(p);return `<div class="it"><b>${p.seq}. ${esc(c.name)}</b> <span class="pill ${k}">${t}</span>
+      <small>${p.planned_time?'⏰ '+fmtT(toMin(p.planned_time))+' · ':''}${esc(c.address||c.district||regName(c.region_id))}${p.skip_reason?' · '+esc(p.skip_reason):''}</small>
+      <div class="fl" style="margin-top:6px">${p.visit_id?`<button class="btn g s" data-rep="${p.visit_id}">عرض التقرير</button>`:''}
+      ${p.status==='planned'&&(!admin)?`<button class="btn s" data-pv="${p.id}">تأكيد الزيارة</button><button class="btn g s" data-ps="${p.id}">تخطي</button>`:''}
+      <a class="btn g s" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}">ملاحة</a></div></div>`}).join('');
+    $$('[data-rep]').forEach(x=>x.onclick=()=>showReport(+x.dataset.rep));
+    $$('[data-pv]').forEach(x=>x.onclick=()=>{const p=PLAN.find(q=>q.id==x.dataset.pv);visitForm(CL.find(c=>c.id===p.client_id),{plan:p})});
+    $$('[data-ps]').forEach(x=>x.onclick=()=>{const p=PLAN.find(q=>q.id==x.dataset.ps);skipForm(p,CL.find(c=>c.id===p.client_id))});
+  };
+  if(admin)$('#plRep').onchange=()=>{sel=null;draw()};
+  $('#plRe').onclick=async()=>{if(!confirm('إعادة بناء الزيارات المجدولة القادمة لهذا المندوب؟ الزيارات المنفذة لا تتغير.'))return;$('#plRe').disabled=true;
+    try{const n=await buildPlan(repId(),{rebuild:true});await loadAll();toast(`تم تحديث الخطة (${n} زيارة)`);sel=null;draw()}catch(e){toast(e.message)}finally{$('#plRe').disabled=false}};
+  if(admin){$('#plAll').onclick=async()=>{$('#plAll').disabled=true;try{let n=0;for(const r of reps.filter(r=>r.active))n+=await buildPlan(r.id,{rebuild:true});await loadAll();toast(`تم تحديث خطط ${reps.length} مندوب (${n} زيارة)`);sel=null;draw()}catch(e){toast(e.message)}finally{$('#plAll').disabled=false}}}
+  else{$('#plStart').onclick=async()=>{try{const [la,lo]=await gps();const {error}=await sb.from('hx_profiles').update({start_lat:la,start_lng:lo}).eq('id',ME.id);if(error)throw error;ME.start_lat=la;ME.start_lng=lo;toast('تم حفظ نقطة الانطلاق — حدّث الخطة لتطبيقها')}catch(e){toast(e.message)}}}
+  draw()}
+
 // ---------- pages ----------
-function pgToday(){const due=dueList(ME.id).sort((a,b)=>(a.next_visit_on||'').localeCompare(b.next_visit_on||''));
-  const up=CL.filter(c=>c.status!=='inactive'&&c.next_visit_on>today()&&c.next_visit_on<=addDays(today(),7)).sort((a,b)=>a.next_visit_on.localeCompare(b.next_visit_on));
-  const rems=REM.filter(r=>r.due_on<=addDays(today(),7));
+function pgToday(){const t=today();const st=myToday().map(p=>({p,c:CL.find(x=>x.id===p.client_id)})).filter(x=>x.c);
+  const done=st.filter(x=>x.p.status==='done').length,left=st.filter(x=>x.p.status==='planned');
+  const next=PLAN.filter(p=>p.rep_id===ME.id&&p.planned_on>t);const nd=[...new Set(next.map(p=>p.planned_on))].sort().slice(0,6);
+  const rems=REM.filter(r=>r.due_on<=addDays(t,3));const due=dueList(ME.id);
   $('#main').innerHTML=`<div class="pg">
-  <div class="kpis"><div class="kpi"><b>${CL.length}</b><span>عملائي</span></div><div class="kpi"><b style="color:var(--bad)">${due.length}</b><span>مستحق / متأخر</span></div>
-  <div class="kpi"><b>${up.length}</b><span>خلال 7 أيام</span></div><div class="kpi"><b>${rems.length}</b><span>تذكيرات قريبة</span></div></div>
-  <div class="fl" style="margin-bottom:12px"><button class="btn" id="tAdd">＋ إضافة موقع جديد</button><button class="btn g" id="tRoute">🧭 خط سير اليوم للمستحقين</button></div>
-  <div class="card"><h3>زيارات مستحقة الآن</h3><div class="list">${due.map(itemHtml).join('')||'<div style="color:var(--mut)">لا توجد زيارات متأخرة 👍</div>'}</div></div>
-  <div class="card"><h3>التذكيرات</h3><div class="list">${rems.map(r=>{const c=CL.find(x=>x.id===r.client_id);return c?`<div class="it" data-open="${c.id}"><b>⏰ ${fmtD(r.due_on)} — ${esc(c.name)}</b><small>${esc(r.note||'')}</small>
-    <button class="btn g s" data-done="${r.id}">تم</button></div>`:''}).join('')||'<div style="color:var(--mut)">لا توجد تذكيرات</div>'}</div></div>
-  <div class="card"><h3>القادمة هذا الأسبوع</h3><div class="list">${up.map(itemHtml).join('')||'<div style="color:var(--mut)">—</div>'}</div></div></div>`;
-  $('#tAdd').onclick=()=>clientForm();$('#tRoute').onclick=()=>{show('routes');setTimeout(()=>{$('#rtDue').checked=true;$('#rtGo').click()},50)};bindList();
+  <div class="kpis"><div class="kpi"><b>${st.length}</b><span>زيارات اليوم</span></div><div class="kpi"><b style="color:var(--ok)">${done}</b><span>تمت</span></div>
+   <div class="kpi"><b style="color:var(--pri)">${left.length}</b><span>متبقية</span></div><div class="kpi"><b>${due.length}</b><span>عملاء مستحقون</span></div></div>
+  <div class="card"><div class="fl" style="justify-content:space-between"><h3 style="margin:0">خط سير اليوم — ${dayLabel(t)}</h3>
+   ${left.length?`<a class="btn s" target="_blank" rel="noopener" href="${gmapsDir(left.map(x=>x.c),LASTPOS)}">🧭 ابدأ ملاحة المسار</a>`:''}</div>
+   <div style="color:var(--mut);font-size:13px;margin:6px 0 4px">عند وصولك لموقع العميل ستظهر لك رسالة لتأكيد الزيارة وكتابة التقرير. أبقِ الصفحة مفتوحة والموقع مفعّلًا.</div>
+   <div id="tdMap" style="height:260px;border-radius:12px;margin:8px 0"></div>
+   <div class="list">${st.map(({p,c})=>{const [k,tx]=planStatus(p);return `<div class="it"><b>${p.seq}. ${esc(c.name)}</b> <span class="pill ${k}">${tx}</span>
+    <small>${p.planned_time?'⏰ '+fmtT(toMin(p.planned_time))+' · ':''}${esc(c.address||c.district||'')}${c.phone?' · 📞 '+esc(c.phone):''}</small>
+    <div class="fl" style="margin-top:6px">${p.status==='planned'?`<button class="btn s" data-pv="${p.id}">تأكيد الزيارة</button><button class="btn g s" data-ps="${p.id}">تخطي</button>`:p.visit_id?`<button class="btn g s" data-rep="${p.visit_id}">تقريري</button>`:''}
+    <a class="btn g s" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}">ملاحة</a></div></div>`}).join('')||'<div style="color:var(--mut)">لا توجد زيارات مجدولة اليوم.</div>'}</div></div>
+  <div class="fl" style="margin-bottom:12px"><button class="btn" id="tAdd">＋ إضافة موقع جديد</button></div>
+  ${rems.length?`<div class="card"><h3>تذكيرات</h3><div class="list">${rems.map(r=>{const c=CL.find(x=>x.id===r.client_id);return c?`<div class="it" data-open="${c.id}"><b>⏰ ${fmtD(r.due_on+'T12:00:00')} — ${esc(c.name)}</b><small>${esc(r.note||'')}</small><button class="btn g s" data-done="${r.id}">تم</button></div>`:''}).join('')}</div></div>`:''}
+  <div class="card"><h3>الأيام القادمة</h3>${nd.map(d=>{const ps=next.filter(p=>p.planned_on===d);return `<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${dayLabel(d)}</b> — ${ps.length} زيارات<br><small style="color:var(--mut)">${ps.map(p=>esc((CL.find(c=>c.id===p.client_id)||{}).name||'')).join('، ')}</small></div>`}).join('')||'<div style="color:var(--mut)">—</div>'}</div></div>`;
+  $('#tAdd').onclick=()=>clientForm();bindList();
+  $$('[data-rep]').forEach(x=>x.onclick=()=>showReport(+x.dataset.rep));
+  $$('[data-pv]').forEach(x=>x.onclick=()=>{const p=PLAN.find(q=>q.id==x.dataset.pv);visitForm(CL.find(c=>c.id===p.client_id),{plan:p,pos:LASTPOS})});
+  $$('[data-ps]').forEach(x=>x.onclick=()=>{const p=PLAN.find(q=>q.id==x.dataset.ps);skipForm(p,CL.find(c=>c.id===p.client_id))});
+  if(st.length){MAP=mkMap('tdMap');const b=L.latLngBounds([]);st.forEach(({p,c})=>{const [k]=planStatus(p);L.marker([c.lat,c.lng],{icon:numIcon(p.seq,k==='ok'?'#2f9e5b':k==='bad'?'#7a0e18':'#e0182d')}).bindPopup(()=>popHtml(c)).addTo(MAP);b.extend([c.lat,c.lng])});
+    if(st.length>1)L.polyline(st.map(x=>[x.c.lat,x.c.lng]),{color:'#e0182d',weight:4,opacity:.8,dashArray:'8 6'}).addTo(MAP);MAP.fitBounds(b,{padding:[30,30],maxZoom:15});
+    if(LASTPOS)L.circleMarker(LASTPOS,{radius:8,color:'#fff',weight:3,fillColor:'#ff2a40',fillOpacity:1}).bindTooltip('موقعك').addTo(MAP)}else $('#tdMap').remove();
   if('Notification' in window&&Notification.permission==='default')setTimeout(()=>Notification.requestPermission(),1500)}
 const itemHtml=c=>`<div class="it" data-open="${c.id}"><b>${esc(c.name)}</b> ${dueBadge(c)}<small>${esc([c.district,c.address].filter(Boolean).join(' · ')||regName(c.region_id))}${ME.role==='admin'?' · '+esc(repName(c.rep_id)||c.legacy_rep||'غير معيّن'):''}</small></div>`;
 function bindList(){$$('[data-open]').forEach(el=>el.onclick=e=>{if(e.target.closest('button,a'))return;const c=CL.find(x=>x.id==el.dataset.open);openClient(c)});
@@ -370,58 +515,31 @@ function pgClients(){const admin=ME.role==='admin';
       await sb.from('hx_visits').update({rep_id:sel}).is('rep_id',null).eq('legacy_rep',n);await refresh();toast('تم الربط')})}
 }
 
-function pgRoutes(){const admin=ME.role==='admin';
-  $('#main').innerHTML=`<div class="mapwrap"><div class="mp" id="mp"></div><div class="mapside" style="display:block;width:360px">
-  ${admin?`<label>المندوب</label><select id="rtRep">${REPS.filter(r=>r.role==='rep').map(r=>`<option value="${r.id}">${esc(r.full_name)}</option>`).join('')}<option value="none">عملاء غير معيّنين</option></select>`:''}
-  <label>المنطقة</label><select id="rtReg"><option value="">كل المناطق</option>${REG.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select>
-  <div class="row"><div><label>زيارات في اليوم</label><input id="rtN" type="number" min="2" max="20" value="8"></div><div><label>نقطة البداية</label><select id="rtSt"><option value="">مركز العملاء</option><option value="gps">موقعي الحالي</option></select></div></div>
-  <label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="rtDue" style="width:auto"> المستحقون والمتأخرون فقط</label>
-  <button class="btn" id="rtGo" style="width:100%;margin:8px 0">إنشاء خط السير</button><div id="rtSum" style="color:var(--mut);font-size:13px"></div><div id="rtDays"></div></div></div>`;
-  MAP=mkMap('mp');const G=L.layerGroup().addTo(MAP);
-  if(admin)$('#rtRep').onchange=()=>{const r=REPS.find(x=>x.id===$('#rtRep').value);if(r?.regions?.length===1)$('#rtReg').value=r.regions[0]};
-  $('#rtGo').onclick=async()=>{const rep=admin?$('#rtRep').value:ME.id,rg=+$('#rtReg').value,n=Math.max(2,Math.min(20,+$('#rtN').value||8));
-    let start=null;if($('#rtSt').value==='gps'){try{start=(await gps()).slice(0,2)}catch(e){toast(e.message)}}
-    const t=today();const remIds=new Set(REM.filter(r=>r.due_on<=t).map(r=>r.client_id));
-    const pts=CL.filter(c=>c.status!=='inactive'&&(rep==='none'?!c.rep_id:c.rep_id===rep)&&(!rg||c.region_id===rg)&&(!$('#rtDue').checked||(c.next_visit_on&&c.next_visit_on<=t)||remIds.has(c.id)));
-    G.clearLayers();if(!pts.length){$('#rtSum').textContent='لا يوجد عملاء بهذه الشروط';$('#rtDays').innerHTML='';return}
-    // split by region so a day never mixes cities
-    const byReg={};pts.forEach(c=>(byReg[c.region_id||0]=byReg[c.region_id||0]||[]).push(c));
-    let days=[];Object.values(byReg).forEach(g=>days=days.concat(plan(g,n,start)));
-    const tk=days.reduce((a,d)=>a+d.km,0),tm=days.reduce((a,d)=>a+d.mins,0);
-    $('#rtSum').innerHTML=`${pts.length} عميل · ${days.length} أيام عمل · ≈ ${Math.round(tk)} كم · ≈ ${hm(tm)}<br><small>التقدير: مسافة مستقيمة ×1.35، 30 كم/س، 30 دقيقة لكل زيارة</small>`;
-    const layers=[];const b=L.latLngBounds([]);
-    days.forEach((d,k)=>{const col=PAL[k%PAL.length],g=L.layerGroup();const line=(start?[start]:[]).concat(d.stops.map(s=>[s.lat,s.lng]));
-      L.polyline(line,{color:col,weight:4,opacity:.85,dashArray:'8 6'}).addTo(g);
-      d.stops.forEach((s,j)=>{L.marker([s.lat,s.lng],{icon:numIcon(j+1,col)}).bindPopup(()=>popHtml(s),{maxWidth:330}).addTo(g);b.extend([s.lat,s.lng])});layers.push(g);g.addTo(G)});
-    if(start)L.circleMarker(start,{radius:8,color:'#fff',weight:3,fillColor:'#111',fillOpacity:1}).bindTooltip('البداية').addTo(G);
-    MAP.fitBounds(b,{padding:[30,30],maxZoom:15});
-    $('#rtDays').innerHTML=days.map((d,k)=>`<div class="day"><div class="dh" data-k="${k}"><span class="dot" style="background:${PAL[k%PAL.length]};width:14px;height:14px;border-radius:4px"></span>
-      <div style="flex:1"><b>اليوم ${k+1}</b> — ${d.stops.length} زيارات<br><small style="color:var(--mut)">${esc(regName(d.stops[0].region_id))} · ≈ ${d.km} كم · ≈ ${hm(d.mins)}</small></div>
-      <a class="btn g s" target="_blank" rel="noopener" href="${gmapsDir(d.stops,start)}">ملاحة ↗</a></div>
-      <ol>${d.stops.map(s=>`<li>${esc(s.name)} ${daysTo(s.next_visit_on)<=0?'<span class="pill bad">مستحق</span>':''}</li>`).join('')}</ol></div>`).join('');
-    $$('.day .dh').forEach(h=>h.onclick=e=>{if(e.target.closest('a'))return;const k=+h.dataset.k;G.clearLayers();layers[k].addTo(G);if(start)L.circleMarker(start,{radius:8,color:'#fff',weight:3,fillColor:'#111',fillOpacity:1}).addTo(G);
-      const bb=L.latLngBounds(days[k].stops.map(s=>[s.lat,s.lng]));MAP.fitBounds(bb,{padding:[40,40],maxZoom:16})});
-  };
-  if(admin)$('#rtRep').onchange();
-}
-
 async function pgDash(){const t=today();const reps=REPS.filter(r=>r.role==='rep');
   const since=addDays(t,-29);const {data:vis}=await sb.from('hx_visits').select('visited_at,rep_id,legacy_rep').gte('visited_at',since+'T00:00:00+03:00').limit(10000);
   const V=vis||[];const late=CL.filter(c=>c.status!=='inactive'&&c.next_visit_on&&c.next_visit_on<t).length;
   const wk=V.filter(v=>v.visited_at>=addDays(t,-6)).length;
   const per={};for(let i=0;i<30;i++)per[addDays(since,i)]=0;V.forEach(v=>{const d=new Date(v.visited_at);d.setMinutes(d.getMinutes()+180);const k=d.toISOString().slice(0,10);if(k in per)per[k]++});
   const mx=Math.max(1,...Object.values(per));
+  const wp=PLAN.filter(p=>p.planned_on>=addDays(t,-6)&&p.planned_on<=t);
+  const comp=id=>{const ps=wp.filter(p=>!id||p.rep_id===id).filter(p=>p.planned_on<t||p.status!=='planned');const d=ps.filter(p=>p.status==='done').length;return ps.length?`<span class="pill ${d/ps.length>=.8?'ok':d/ps.length>=.5?'warn':'bad'}">${Math.round(d/ps.length*100)}% (${d}/${ps.length})</span>`:'—'};
+  const todayP=PLAN.filter(p=>p.planned_on===t);
+  const {data:lastV}=await sb.from('hx_visits').select('id,client_id,rep_id,visited_at,outcome,notes,distance_m').not('rep_id','is',null).order('visited_at',{ascending:false}).limit(15);
   $('#main').innerHTML=`<div class="pg">
   <div class="kpis"><div class="kpi"><b>${reps.length}</b><span>مناديب</span></div><div class="kpi"><b>${CL.length}</b><span>عملاء على الخريطة</span></div>
    <div class="kpi"><b>${wk}</b><span>زيارات آخر 7 أيام</span></div><div class="kpi"><b>${V.length}</b><span>زيارات آخر 30 يومًا</span></div>
-   <div class="kpi"><b style="color:var(--bad)">${late}</b><span>عملاء متأخرة زيارتهم</span></div><div class="kpi"><b>${CL.filter(c=>!c.rep_id).length}</b><span>غير معيّنين لمندوب</span></div></div>
+   <div class="kpi"><b style="color:var(--bad)">${late}</b><span>عملاء متأخرة زيارتهم</span></div><div class="kpi"><b>${CL.filter(c=>!c.rep_id).length}</b><span>غير معيّنين لمندوب</span></div>
+   <div class="kpi"><b>${todayP.filter(p=>p.status==='done').length}/${todayP.length}</b><span>زيارات اليوم المنفذة</span></div><div class="kpi"><b>${comp()}</b><span>الالتزام بالخطة 7 أيام</span></div></div>
+  <div class="card"><h3>آخر تقارير الزيارات</h3><div class="tw"><table class="t"><thead><tr><th>الوقت</th><th>المندوب</th><th>العميل</th><th>النتيجة</th><th>التقرير</th><th>الموقع</th></tr></thead><tbody>
+  ${(lastV||[]).map(v=>`<tr data-vr="${v.id}" style="cursor:pointer"><td>${new Date(v.visited_at).toLocaleString('ar-SA-u-ca-gregory',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</td><td>${esc(repName(v.rep_id))}</td><td>${esc((CL.find(c=>c.id===v.client_id)||{}).name||'')}</td><td>${esc(v.outcome||'')}</td><td>${esc((v.notes||'').slice(0,90))}</td><td>${v.distance_m==null?'—':v.distance_m<=500?'<span class="pill ok">✓</span>':`<span class="pill bad">${v.distance_m} م</span>`}</td></tr>`).join('')||'<tr><td colspan="6">لا توجد تقارير بعد</td></tr>'}</tbody></table></div></div>
   <div class="card"><h3>الزيارات اليومية — آخر 30 يومًا</h3><div class="bars">${Object.entries(per).map(([d,n])=>`<div style="height:${n/mx*100}%" data-t="${d}: ${n}"></div>`).join('')}</div></div>
-  <div class="card"><h3>أداء المناديب</h3><div class="tw"><table class="t"><thead><tr><th>المندوب</th><th>المناطق</th><th>العملاء</th><th>زيارات 7 أيام</th><th>زيارات 30 يوم</th><th>متأخر</th><th>آخر نشاط</th></tr></thead><tbody>
+  <div class="card"><h3>أداء المناديب</h3><div class="tw"><table class="t"><thead><tr><th>المندوب</th><th>المناطق</th><th>العملاء</th><th>زيارات 7 أيام</th><th>زيارات 30 يوم</th><th>متأخر</th><th>التزام بالخطة (7 أيام)</th><th>آخر نشاط</th></tr></thead><tbody>
   ${reps.map(r=>{const vs=V.filter(v=>v.rep_id===r.id);const last=vs.map(v=>v.visited_at).sort().pop();const cs=CL.filter(c=>c.rep_id===r.id);
     return `<tr><td><span class="dot" style="background:${r.color}"></span><b>${esc(r.full_name)}</b>${r.active?'':' <span class="pill bad">موقوف</span>'}</td><td>${(r.regions||[]).map(regName).map(esc).join('، ')||'—'}</td><td>${cs.length}</td>
-    <td>${vs.filter(v=>v.visited_at>=addDays(t,-6)).length}</td><td>${vs.length}</td><td>${cs.filter(c=>c.next_visit_on&&c.next_visit_on<t).length}</td><td>${last?fmtD(last):'—'}</td></tr>`}).join('')||'<tr><td colspan="7">لا يوجد مناديب بعد — أضفهم من تبويب "المناديب والمناطق"</td></tr>'}
+    <td>${vs.filter(v=>v.visited_at>=addDays(t,-6)).length}</td><td>${vs.length}</td><td>${cs.filter(c=>c.next_visit_on&&c.next_visit_on<t).length}</td><td>${comp(r.id)}</td><td>${last?fmtD(last):'—'}</td></tr>`}).join('')||'<tr><td colspan="8">لا يوجد مناديب بعد — أضفهم من تبويب "المناديب والمناطق"</td></tr>'}
   </tbody></table></div></div>
   <div class="card"><h3>العملاء حسب المنطقة</h3><table class="t"><tbody>${REG.map(g=>`<tr><td><span class="dot" style="background:${g.color}"></span>${esc(g.name)}</td><td>${CL.filter(c=>c.region_id===g.id).length} عميل</td><td>${REPS.filter(r=>(r.regions||[]).includes(g.id)).map(r=>esc(r.full_name)).join('، ')||'<span class="pill warn">بدون مندوب</span>'}</td></tr>`).join('')}</tbody></table></div></div>`;
+  $$('[data-vr]').forEach(x=>x.onclick=()=>showReport(+x.dataset.vr));
 }
 
 function pgRem(){const t=today();
@@ -434,6 +552,12 @@ function pgRem(){const t=today();
 
 function pgReps(){
   $('#main').innerHTML=`<div class="pg">
+  <div class="card"><h3>إعدادات خطة الزيارات</h3><div class="row"><div><label>بداية الدوام</label><input id="sWs" type="time" value="${String(SET.work_start).slice(0,5)}"></div><div><label>عدد الزيارات في اليوم</label><input id="sVd" type="number" min="1" max="30" value="${SET.visits_per_day}"></div></div>
+   <div class="row"><div><label>مدة الزيارة (دقيقة)</label><input id="sVm" type="number" min="5" max="240" value="${SET.visit_minutes}"></div><div><label>عدد أيام الخطة القادمة</label><input id="sPd" type="number" min="1" max="31" value="${SET.plan_days}"></div></div>
+   <div class="row"><div><label>مسافة تنبيه الوصول (متر)</label><input id="sGf" type="number" min="30" max="2000" value="${SET.geofence_m}"></div><div><label>أقل طول لتقرير الزيارة (حرف)</label><input id="sRm" type="number" min="0" max="500" value="${SET.report_min_chars}"></div></div>
+   <label>أيام العمل</label><div class="chk" id="sWd">${[6,0,1,2,3,4,5].map(d=>`<label><input type="checkbox" value="${d}" ${(SET.work_days||[]).includes(d)?'checked':''}>${DAYN[d]}</label>`).join('')}</div>
+   <small style="color:var(--mut);display:block;margin-top:6px">تكرار زيارة كل عميل يُضبط من نافذة تعديل العميل (الافتراضي كل 14 يومًا). النظام يملأ الأيام القادمة تلقائيًا عند فتحه.</small>
+   <div class="fl" style="margin-top:10px"><button class="btn" id="sSave">حفظ الإعدادات</button></div></div>
   <div class="card"><h3>إضافة حساب</h3><div class="row"><div><label>الاسم الكامل</label><input id="aN"></div><div><label>اسم المستخدم (إنجليزي)</label><input id="aU" dir="ltr" autocapitalize="none"></div></div>
    <div class="row"><div><label>كلمة المرور (8 أحرف على الأقل)</label><input id="aP" dir="ltr" autocomplete="new-password"></div><div><label>الجوال</label><input id="aPh" dir="ltr"></div></div>
    <div class="row"><div><label>الصلاحية</label><select id="aR"><option value="rep">مندوب</option><option value="admin">مدير</option></select></div><div><label>لون المندوب على الخريطة</label><input id="aC" type="color" value="${PAL[REPS.length%PAL.length]}" style="height:42px"></div></div>
@@ -447,6 +571,8 @@ function pgReps(){
   <div class="card"><h3>المناطق</h3><table class="t"><tbody>${REG.map(g=>`<tr><td><input type="color" value="${g.color||'#4363d8'}" data-gc="${g.id}" style="width:44px;height:32px;padding:2px"></td><td><input value="${esc(g.name)}" data-gn="${g.id}"></td><td>${CL.filter(c=>c.region_id===g.id).length} عميل</td><td><button class="btn r s" data-gdel="${g.id}">حذف</button></td></tr>`).join('')}</tbody></table>
    <div class="fl" style="margin-top:8px"><input id="gN" placeholder="اسم منطقة جديدة" style="flex:1"><button class="btn" id="gAdd">إضافة منطقة</button></div>
    <small style="color:var(--mut)">مركز المنطقة الجديدة يُحسب من أول عميل يُضاف لها، ويُستخدم لاقتراح المنطقة تلقائيًا عند إضافة موقع.</small></div></div>`;
+  $('#sSave').onclick=async()=>{const row={work_start:$('#sWs').value||'16:00',visits_per_day:+$('#sVd').value||8,visit_minutes:+$('#sVm').value||30,plan_days:+$('#sPd').value||7,geofence_m:+$('#sGf').value||150,report_min_chars:+$('#sRm').value||0,work_days:$$('#sWd input:checked').map(i=>+i.value),updated_at:new Date().toISOString()};
+    const {error}=await sb.from('hx_settings').update(row).eq('id',1);if(error)return toast(error.message);SET={...SET,...row};toast('تم حفظ الإعدادات — حدّث الخطط من تبويب "خطة الزيارات" لتطبيقها على الأيام المجدولة')};
   const call=async body=>{const {data,error}=await sb.functions.invoke('hx-admin',{body});if(error)throw new Error(data?.error||await errMsg(error));if(data?.error)throw new Error(data.error);return data};
   $('#aSave').onclick=async()=>{$('#aErr').textContent='';$('#aSave').disabled=true;
     try{const d=await call({action:'create',full_name:$('#aN').value,username:$('#aU').value.trim().toLowerCase(),password:$('#aP').value,phone:$('#aPh').value,role:$('#aR').value,color:$('#aC').value});
