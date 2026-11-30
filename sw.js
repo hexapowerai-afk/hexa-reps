@@ -1,11 +1,11 @@
-// Hexa Power reps — service worker: shows push notifications even when the app is closed.
+// Hexa Power reps \u2014 service worker: shows push notifications even when the app is closed.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', () => {});
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'هيكسا باور', {
+  e.waitUntil(self.registration.showNotification(d.title || '\u0647\u064a\u0643\u0633\u0627 \u0628\u0627\u0648\u0631', {
     body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag, renotify: !!d.tag,
     requireInteraction: true, dir: 'rtl', lang: 'ar', vibrate: [250, 120, 250], data: { url: d.url || '/' }
   }));
