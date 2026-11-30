@@ -105,7 +105,7 @@ a{color:#ff6b78}
 </section>
 
 <section id="app" class="hide">
-  <header class="top"><div><b id="hName"></b><br><small id="hRole"></small><br><small id="hTrack" style="color:#ff8a95"></small></div><div class="sp"></div>
+  <header class="top"><div><b id="hName"></b><br><small id="hRole"></small></div><div class="sp"></div>
     <button class="btn g s" id="btnOut">خروج</button></header>
   <nav class="tabs" id="tabs"></nav>
   <main id="main"></main>
@@ -458,10 +458,9 @@ async function sendLive(p,force){if(!ME||ME.role!=='rep'||!inHours())return;cons
 function liveHeartbeat(){if(ME.role!=='rep'||!navigator.geolocation)return;
   const beat=()=>{if(!inHours())return;navigator.geolocation.getCurrentPosition(p=>{LASTPOS=[p.coords.latitude,p.coords.longitude];sendLive(p,true)},()=>{},{enableHighAccuracy:true,maximumAge:30000,timeout:20000})};
   setInterval(beat,60000);beat();
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){beat();if(WAKE===false)keepAwake(true)}});
-  const upd=()=>{const el=$('#hTrack');if(el)el.innerHTML=inHours()?`📡 مشاركة موقعك مع الإدارة مفعّلة (${fmtT(toMin(SET.track_start))}–${fmtT(toMin(SET.track_end))}) · <a href="#" id="hWake">${WAKE?'🔆 الشاشة ستبقى شغالة':'إبقاء الشاشة شغالة'}</a>`:'خارج وقت الدوام — لا تتم مشاركة موقعك';const w=$('#hWake');if(w)w.onclick=e=>{e.preventDefault();keepAwake(!WAKE)}};
-  upd();setInterval(upd,60000);window._updTrack=upd}
-async function keepAwake(on){try{if(on){if(!('wakeLock' in navigator))return toast('المتصفح لا يدعم إبقاء الشاشة شغالة');WAKE=await navigator.wakeLock.request('screen');WAKE.addEventListener('release',()=>{if(document.visibilityState!=='visible')WAKE=false;window._updTrack&&window._updTrack()})}else{if(WAKE)await WAKE.release();WAKE=null}}catch(e){toast(e.message)}window._updTrack&&window._updTrack()}
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){beat();if(WAKE===false&&inHours())keepAwake(true,true)}});
+  if(inHours())keepAwake(true,true)}
+async function keepAwake(on,quiet){try{if(on){if(!('wakeLock' in navigator))return;WAKE=await navigator.wakeLock.request('screen');WAKE.addEventListener('release',()=>{if(document.visibilityState!=='visible')WAKE=false})}else{if(WAKE)await WAKE.release();WAKE=null}}catch(e){if(!quiet)console.warn(e)}}
 
 function pgLive(){const reps=REPS.filter(r=>r.role==='rep'&&r.active);
   $('#main').innerHTML=`<div class="mapwrap"><div class="mp" id="mp"></div><div class="mapside" style="display:block;width:360px">
