@@ -248,48 +248,68 @@ function popHtml(c){const rems=REM.filter(r=>r.client_id===c.id);
   return `<div class="pop"><h4>${esc(c.name)}</h4>${c.address?`<div>${esc(c.address)}</div>`:''}${c.district?`<div>الحي: ${esc(c.district)}</div>`:''}
   ${c.phone?`<div>📞 <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a> ${esc(c.contact_name||'')}</div>`:''}
   ${ME.role==='admin'?`<div>المندوب: ${esc(repName(c.rep_id)||c.legacy_rep||'غير معيّن')}</div>`:''}
-  <div>المنطقة: ${esc(regName(c.region_id))}</div><div>آخر زيارة: ${c.last_visit_at?fmtD(c.last_visit_at):'—'}</div><div>الزيارة القادمة: ${dueBadge(c)}</div>
+  <div>المدينة: ${esc(c.city||regName(c.region_id))}</div><div>آخر زيارة: ${c.last_visit_at?fmtD(c.last_visit_at):'—'}</div><div>الزيارة القادمة: ${dueBadge(c)}</div>
   ${rems.map(r=>`<div>⏰ ${fmtD(r.due_on)} ${esc(r.note||'')}</div>`).join('')}
   <div class="fl"><button class="btn s" data-act="visit" data-id="${c.id}">تسجيل زيارة</button><button class="btn g s" data-act="rem" data-id="${c.id}">تذكير</button>
   <button class="btn g s" data-act="edit" data-id="${c.id}">تعديل</button><a class="btn g s" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}">ملاحة</a></div></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const c=CL.find(x=>x.id==b.dataset.id);
   if(b.dataset.act==='visit')visitForm(c);if(b.dataset.act==='rem')remForm(c);if(b.dataset.act==='edit')clientForm(c);if(b.dataset.act==='del')delClient(c)});
 
-function clientForm(c,preset){const isNew=!c;c=c||{visit_every_days:14,status:'active',rep_id:ME.role==='admin'?null:ME.id,...(preset||{})};
+// reverse geocoding (OpenStreetMap Nominatim): coordinates -> street, district, city
+let GEO_T=null,GEO_SEQ=0;
+const CITY_KEYS=[['الرياض',['رياض','riyadh']],['جدة',['جدة','جده','jeddah','jiddah']],['مكة المكرمة',['مكة','مكه','makkah','mecca']],['الدمام / الخبر',['دمام','خبر','ظهران','سيهات','قطيف','dammam','khobar','dhahran']],['الأحساء',['أحساء','احساء','هفوف','مبرز','ahsa','hofuf','mubarraz']],['الخرج',['خرج','kharj']]];
+function regionFor(city,la,lo){const t=(city||'').toLowerCase();for(const [name,keys] of CITY_KEYS)if(keys.some(k=>t.includes(k))){const r=REG.find(g=>g.name===name);if(r)return r}
+  const r2=REG.find(g=>t&&(t.includes(g.name.toLowerCase())||g.name.toLowerCase().includes(t)));return r2||nearestRegion(la,lo)}
+async function reverseGeo(la,lo){const u=`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${la}&lon=${lo}&zoom=18&addressdetails=1&accept-language=ar`;
+  const r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('geo '+r.status);const j=await r.json();const a=j.address||{};
+  const district=a.suburb||a.neighbourhood||a.quarter||a.city_district||a.residential||a.hamlet||'';
+  const city=a.city||a.town||a.village||a.municipality||a.county||a.state_district||'';
+  const street=[a.road,a.house_number].filter(Boolean).join(' ');
+  return {district:district.replace(/^حي\s+/,''),city,street,address:[street,district,city].filter(Boolean).join('، ')}}
+
+function clientForm(c,preset){const isNew=!c;const admin=ME.role==='admin';c=c||{visit_every_days:14,status:'active',rep_id:admin?null:ME.id,...(preset||{})};
   const box=modal(`<h3>${isNew?'إضافة موقع / عميل':'تعديل العميل'}</h3>
-  <label>اسم المحل / العميل *</label><input id="fName" value="${esc(c.name||'')}">
-  <div class="row"><div><label>الشخص المسؤول</label><input id="fCon" value="${esc(c.contact_name||'')}"></div><div><label>الجوال</label><input id="fPh" dir="ltr" value="${esc(c.phone||'')}"></div></div>
+  <label>اسم المحل *</label><input id="fName" value="${esc(c.name||'')}" placeholder="مثال: مركز جيو شيلد">
+  <div class="row"><div><label>اسم الشخص المسؤول</label><input id="fCon" value="${esc(c.contact_name||'')}" placeholder="مثال: أ/ محمد"></div><div><label>رقم الجوال</label><input id="fPh" dir="ltr" inputmode="tel" value="${esc(c.phone||'')}" placeholder="05xxxxxxxx"></div></div>
   <label>الموقع *</label>
-  <div class="fl"><button class="btn s" id="bGps" type="button">📍 موقعي الحالي</button><input id="fCo" dir="ltr" placeholder="24.7136, 46.6753 أو رابط خرائط جوجل" style="flex:1;min-width:200px" value="${c.lat!=null?c.lat+', '+c.lng:''}"></div>
-  <small style="color:var(--mut)">أو اضغط على الخريطة لتحديد الموقع</small><div id="pickmap"></div>
-  <div class="row"><div><label>العنوان</label><input id="fAd" value="${esc(c.address||'')}"></div><div><label>الحي</label><input id="fDi" value="${esc(c.district||'')}"></div></div>
-  <div class="row"><div><label>المنطقة</label><select id="fRg"><option value="">—</option>${REG.map(r=>`<option value="${r.id}" ${r.id===c.region_id?'selected':''}>${esc(r.name)}</option>`).join('')}</select></div>
-  <div><label>تكرار الزيارة (أيام)</label><input id="fEv" type="number" min="1" max="365" value="${c.visit_every_days}"></div></div>
-  ${ME.role==='admin'?`<div class="row"><div><label>المندوب</label><select id="fRep"><option value="">غير معيّن</option>${REPS.filter(r=>r.role==='rep').map(r=>`<option value="${r.id}" ${r.id===c.rep_id?'selected':''}>${esc(r.full_name)}</option>`).join('')}</select></div>
-  <div><label>الحالة</label><select id="fSt">${[['active','عميل'],['prospect','عميل محتمل'],['inactive','متوقف']].map(([k,v])=>`<option value="${k}" ${k===c.status?'selected':''}>${v}</option>`).join('')}</select></div></div>`
-  :`<label>الحالة</label><select id="fSt">${[['active','عميل'],['prospect','عميل محتمل'],['inactive','متوقف']].map(([k,v])=>`<option value="${k}" ${k===c.status?'selected':''}>${v}</option>`).join('')}</select>`}
-  <label>ملاحظات</label><textarea id="fNo">${esc(c.notes||'')}</textarea>
+  <div class="fl"><button class="btn s" id="bGps" type="button">📍 موقعي الحالي</button><input id="fCo" dir="ltr" placeholder="أو الصق إحداثيات / رابط خرائط جوجل" style="flex:1;min-width:180px" value="${c.lat!=null?c.lat+', '+c.lng:''}"></div>
+  <small style="color:var(--mut)">أو اضغط على الخريطة / اسحب الدبوس لتعديل الموقع</small><div id="pickmap"></div>
+  <div id="geoBox" style="margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card2);font-size:14px">
+   <div style="color:var(--mut);font-size:12.5px;margin-bottom:4px">تُعبّأ تلقائيًا من الموقع <span id="geoSt"></span></div>
+   <div class="row"><div><label style="margin-top:0">الحي</label><input id="fDi" value="${esc(c.district||'')}"></div><div><label style="margin-top:0">المدينة</label><input id="fCity" value="${esc(c.city||'')}"></div></div>
+   <label>العنوان</label><input id="fAd" value="${esc(c.address||'')}">
+   <input type="hidden" id="fRg" value="${c.region_id||''}"></div>
+  ${admin?`<div class="row"><div><label>المنطقة</label><select id="fRgS"><option value="">—</option>${REG.map(r=>`<option value="${r.id}" ${r.id===c.region_id?'selected':''}>${esc(r.name)}</option>`).join('')}</select></div>
+   <div><label>تكرار الزيارة (أيام)</label><input id="fEv" type="number" min="1" max="365" value="${c.visit_every_days}"></div></div>
+   <div class="row"><div><label>المندوب</label><select id="fRep"><option value="">غير معيّن</option>${REPS.filter(r=>r.role==='rep').map(r=>`<option value="${r.id}" ${r.id===c.rep_id?'selected':''}>${esc(r.full_name)}</option>`).join('')}</select></div>
+   <div><label>الحالة</label><select id="fSt">${[['active','عميل'],['prospect','عميل محتمل'],['inactive','متوقف']].map(([k,v])=>`<option value="${k}" ${k===c.status?'selected':''}>${v}</option>`).join('')}</select></div></div>
+   <label>ملاحظات</label><textarea id="fNo">${esc(c.notes||'')}</textarea>`:''}
   ${isNew?'<label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="fVis" style="width:auto" checked> تسجيل زيارة الآن</label>':''}
   <div class="err" id="fErr"></div><div class="fl" style="margin-top:8px"><button class="btn" id="fSave">حفظ</button><button class="btn g" onclick="this.closest('#modal').classList.add('hide')">إلغاء</button>
-  ${!isNew&&ME.role==='admin'?`<button class="btn r" data-act="del" data-id="${c.id}">حذف</button>`:''}</div>`);
+  ${!isNew&&admin?`<button class="btn r" data-act="del" data-id="${c.id}">حذف</button>`:''}</div>`);
   const pm=mkMap(box.querySelector('#pickmap'),c.lat!=null?[c.lat,c.lng]:[24.2,45.1],c.lat!=null?16:5);let mk=null;
-  const setPt=(la,lo,zoom)=>{$('#fCo').value=`${la.toFixed(7)}, ${lo.toFixed(7)}`;if(mk)mk.setLatLng([la,lo]);else mk=L.marker([la,lo],{draggable:true}).addTo(pm).on('dragend',e=>{const p=e.target.getLatLng();setPt(p.lat,p.lng)});if(zoom)pm.setView([la,lo],17);
-    if(!$('#fRg').value){const r=nearestRegion(la,lo);if(r)$('#fRg').value=r.id}};
-  if(c.lat!=null)setPt(c.lat,c.lng);
+  const fillGeo=(la,lo)=>{clearTimeout(GEO_T);const seq=++GEO_SEQ;$('#geoSt').textContent='… جارِ تحديد الحي والمدينة';
+    GEO_T=setTimeout(async()=>{try{const g=await reverseGeo(la,lo);if(seq!==GEO_SEQ||!$('#fDi'))return;
+      $('#fDi').value=g.district||'';$('#fCity').value=g.city||'';$('#fAd').value=g.address||'';
+      const r=regionFor(g.city,la,lo);$('#fRg').value=r?r.id:'';if($('#fRgS'))$('#fRgS').value=r?r.id:'';
+      $('#geoSt').textContent=g.district||g.city?'✓':'— لم يُعثر على اسم الحي، اكتبه يدويًا'}catch{if(seq===GEO_SEQ&&$('#geoSt')){$('#geoSt').textContent='— تعذر الجلب، اكتبها يدويًا';const r=nearestRegion(la,lo);if(r)$('#fRg').value=r.id}}},700)};
+  const setPt=(la,lo,zoom,geo=true)=>{$('#fCo').value=`${la.toFixed(7)}, ${lo.toFixed(7)}`;if(mk)mk.setLatLng([la,lo]);else mk=L.marker([la,lo],{draggable:true}).addTo(pm).on('dragend',e=>{const p=e.target.getLatLng();setPt(p.lat,p.lng)});if(zoom)pm.setView([la,lo],17);if(geo)fillGeo(la,lo)};
+  if(c.lat!=null)setPt(c.lat,c.lng,false,isNew&&!c.district);
   pm.on('click',e=>setPt(e.latlng.lat,e.latlng.lng));
   $('#fCo').onchange=()=>{const p=parseCoords($('#fCo').value);if(p)setPt(p[0],p[1],true);else $('#fErr').textContent='صيغة الإحداثيات غير مفهومة'};
   $('#bGps').onclick=async()=>{try{$('#bGps').disabled=true;const [la,lo,acc]=await gps();setPt(la,lo,true);toast(`تم تحديد موقعك (دقة ±${Math.round(acc)} م)`)}catch(e){$('#fErr').textContent=e.message}finally{$('#bGps').disabled=false}};
-  if(isNew&&!preset&&ME.role!=='admin')$('#bGps').click();
+  if(isNew&&!preset&&!admin)$('#bGps').click();
   $('#fSave').onclick=async()=>{const p=parseCoords($('#fCo').value);const name=$('#fName').value.trim();
-    if(!name)return $('#fErr').textContent='اكتب اسم العميل';if(!p)return $('#fErr').textContent='حدد الموقع';
-    const row={name,contact_name:$('#fCon').value.trim()||null,phone:$('#fPh').value.trim()||null,lat:p[0],lng:p[1],address:$('#fAd').value.trim()||null,district:$('#fDi').value.trim()||null,
-      region_id:+$('#fRg').value||null,visit_every_days:Math.min(365,Math.max(1,+$('#fEv').value||14)),status:$('#fSt').value,notes:$('#fNo').value.trim()||null};
-    if(ME.role==='admin'){row.rep_id=$('#fRep').value||null}else row.rep_id=ME.id;
+    if(!name)return $('#fErr').textContent='اكتب اسم المحل';if(!p)return $('#fErr').textContent='حدد الموقع';
+    const ph=$('#fPh').value.trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    let regionId=admin?(+$('#fRgS').value||null):(+$('#fRg').value||null);if(!regionId){const r=regionFor($('#fCity').value,p[0],p[1]);regionId=r?r.id:null}
+    const row={name,contact_name:$('#fCon').value.trim()||null,phone:ph||null,lat:p[0],lng:p[1],address:$('#fAd').value.trim()||null,district:$('#fDi').value.trim()||null,city:$('#fCity').value.trim()||null,region_id:regionId};
+    if(admin){Object.assign(row,{visit_every_days:Math.min(365,Math.max(1,+$('#fEv').value||14)),status:$('#fSt').value,notes:$('#fNo').value.trim()||null,rep_id:$('#fRep').value||null})}else if(isNew)row.rep_id=ME.id;
     $('#fSave').disabled=true;
     let res;if(isNew){row.created_by=ME.id;res=await sb.from('hx_clients').insert(row).select().single()}else res=await sb.from('hx_clients').update(row).eq('id',c.id).select().single();
     if(res.error){$('#fSave').disabled=false;return $('#fErr').textContent=res.error.message}
-    if(isNew&&$('#fVis')?.checked&&res.data.rep_id){await sb.from('hx_visits').insert({client_id:res.data.id,rep_id:res.data.rep_id,lat:p[0],lng:p[1],notes:row.notes});}
-    const rg=REG.find(r=>r.id===row.region_id);if(ME.role==='admin'&&rg&&rg.center_lat==null)await sb.from('hx_regions').update({center_lat:p[0],center_lng:p[1]}).eq('id',rg.id);
+    if(isNew&&$('#fVis')?.checked&&res.data.rep_id){await sb.from('hx_visits').insert({client_id:res.data.id,rep_id:res.data.rep_id,lat:p[0],lng:p[1],outcome:'زيارة أولى — إضافة العميل'});}
+    const rg=REG.find(r=>r.id===row.region_id);if(admin&&rg&&rg.center_lat==null)await sb.from('hx_regions').update({center_lat:p[0],center_lng:p[1]}).eq('id',rg.id);
     closeModal();await refresh();toast('تم الحفظ')};
 }
 function nearestRegion(la,lo){let b=null,bd=1e9;REG.forEach(r=>{if(r.center_lat==null)return;const d=hv([la,lo],[r.center_lat,r.center_lng]);if(d<bd){bd=d;b=r}});return bd<150?b:null}
