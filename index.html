@@ -208,7 +208,7 @@ async function boot(){
   $('#hName').textContent=me.full_name;$('#hRole').textContent=me.role==='admin'?'مدير النظام':'مندوب مبيعات';
   if(me.must_change_pw)await forcePw();
   await loadAll();await autoPlans();
-  const T=me.role==='admin'?[['dash','لوحة التحكم'],['live','📡 المتابعة المباشرة'],['map','الخريطة'],['clients','العملاء'],['routes','خطة الزيارات'],['rem','التذكيرات'],['reps','المناديب والإعدادات']]
+  const T=me.role==='admin'?[['dash','لوحة التحكم'],['live','📡 المتابعة المباشرة'],['cities','🗺️ خريطة المدن المباشرة'],['map','الخريطة'],['clients','العملاء'],['routes','خطة الزيارات'],['rem','التذكيرات'],['reps','المناديب والإعدادات']]
     :[['today','اليوم'],['routes','خطتي الأسبوعية'],['map','خريطتي'],['clients','عملائي']];
   $('#tabs').innerHTML=T.map(([k,v])=>`<button data-t="${k}">${v}</button>`).join('');
   $$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));await geoPerm();show(T[0][0]);notifyDue();startWatch();liveHeartbeat();enablePush(false);
@@ -240,7 +240,7 @@ async function loadAll(){
 }
 async function fetchAll(t){let out=[],from=0;for(;;){const {data,error}=await sb.from(t).select('*').order('id').range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break;from+=1000}return out}
 function show(t){TAB=t;CLEANUP.splice(0).forEach(f=>{try{f()}catch{}});$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(MAP){MAP.remove();MAP=null}
-  ({dash:pgDash,map:pgMap,clients:pgClients,routes:pgPlan,live:pgLive,rem:pgRem,reps:pgReps,today:pgToday})[t]()}
+  ({dash:pgDash,map:pgMap,clients:pgClients,routes:pgPlan,live:pgLive,cities:pgCities,rem:pgRem,reps:pgReps,today:pgToday})[t]()}
 function notifyDue(){const due=dueList();if(!due.length)return;toast(`لديك ${due.length} زيارة مستحقة أو متأخرة`,4000);
   if('Notification' in window&&Notification.permission==='granted')try{new Notification('تذكير زيارات',{body:`${due.length} عميل مستحق للزيارة`})}catch{}}
 function dueList(repId){const t=today();const ids=new Set();
@@ -523,6 +523,60 @@ function pgLive(){const reps=REPS.filter(r=>r.role==='rep'&&r.active);
   const ch=sb.channel('hx-live').on('postgres_changes',{event:'*',schema:'public',table:'hx_live'},pl=>{const l=pl.new;if(l&&l.rep_id){LV[l.rep_id]=l;const T=TR[l.rep_id]=TR[l.rep_id]||[];const last=T[T.length-1];if(!last||hv([last.lat,last.lng],[l.lat,l.lng])>0.05)T.push({lat:l.lat,lng:l.lng,at:l.updated_at});draw();drawTrail()}}).subscribe();
   const i1=setInterval(loadLive,30000),i2=setInterval(loadTrail,300000);
   CLEANUP.push(()=>{sb.removeChannel(ch);clearInterval(i1);clearInterval(i2)});
+}
+
+// ---------- all-cities live wall: one fixed map per city, every rep live at once ----------
+const CITY_VIEWS=[
+ {k:'ksa',n:'المملكة كاملة',b:[[16.3,34.6],[32.1,55.6]],big:1},
+ {k:'ruh',n:'الرياض',b:[[24.48,46.48],[25.02,47.05]]},
+ {k:'east',n:'المنطقة الشرقية كاملة',b:[[24.3,45.7],[28.6,50.5]]},
+ {k:'dmm',n:'الدمام والخبر والظهران',b:[[26.18,49.92],[26.52,50.24]]},
+ {k:'hsa',n:'الأحساء',b:[[25.22,49.42],[25.52,49.78]]},
+ {k:'jed',n:'جدة',b:[[21.30,39.08],[21.82,39.32]]},
+ {k:'mak',n:'مكة المكرمة',b:[[21.32,39.72],[21.53,39.97]]},
+ {k:'med',n:'المدينة المنورة',b:[[24.37,39.47],[24.58,39.74]]},
+ {k:'taf',n:'الطائف',b:[[21.17,40.32],[21.38,40.53]]}];
+function pgCities(){const reps=REPS.filter(r=>r.role==='rep'&&r.active);
+  $('#main').innerHTML=`<div style="position:absolute;inset:0;overflow:auto;padding:10px">
+   <div class="fl" style="justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+    <h3 style="margin:0">🗺️ خريطة المدن المباشرة <span class="pill" id="cwClock"></span></h3>
+    <div class="fl" style="gap:6px;flex-wrap:wrap;align-items:center">
+     <label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="cwSat" style="width:auto"> قمر صناعي</label>
+     <label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="cwTrail" style="width:auto" checked> مسار اليوم</label>
+     <button class="btn g s" id="cwFit">إعادة ضبط كل الخرائط</button></div></div>
+   <div id="cwLeg" class="fl" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>
+   <div id="cwGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px"></div></div>`;
+  $('#cwGrid').innerHTML=CITY_VIEWS.map(v=>`<div class="card" style="padding:0;overflow:hidden;margin:0;${v.big?'grid-column:1/-1':''}">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px"><b>${v.n}</b><span class="pill" id="cwN_${v.k}"></span></div>
+    <div id="cwM_${v.k}" style="height:${v.big?420:330}px"></div></div>`).join('');
+  const age=t=>Math.round((Date.now()-new Date(t))/60000);
+  const MS=CITY_VIEWS.map(v=>{const t=tiles();const m=L.map('cwM_'+v.k,{layers:[t.osm],zoomSnap:0.25,attributionControl:false,scrollWheelZoom:false});
+    const fit=()=>{m.invalidateSize();m.fitBounds(v.b,{padding:[6,6]})};fit();[200,700,1500].forEach(x=>setTimeout(fit,x));
+    return {v,m,t,fit,GM:L.layerGroup().addTo(m),GT:L.layerGroup().addTo(m)}});
+  const onRs=()=>MS.forEach(o=>o.fit());addEventListener('resize',onRs);
+  let LV={},TR={};
+  const icon=(r,l,small)=>{const on=age(l.updated_at)<=5,c=on?r.color:'#6b6b73',s=small?18:24;return L.divIcon({className:'',html:`<div style="display:flex;flex-direction:column;align-items:center"><div class="pulse" style="width:${s}px;height:${s}px">${on?`<div class="ring" style="background:${c}"></div>`:''}<div class="c" style="background:${c};inset:3px"></div></div><div style="background:rgba(20,20,22,.9);color:#fff;font:700 ${small?10:12}px Tajawal,sans-serif;padding:1px 6px;border-radius:8px;border:1px solid ${c};white-space:nowrap;margin-top:2px">${esc(r.full_name)}</div></div>`,iconSize:[90,s+20],iconAnchor:[45,s/2]})};
+  const st=l=>age(l.updated_at)<=5?['ok','متصل الآن']:age(l.updated_at)<=60?['warn',`قبل ${age(l.updated_at)} د`]:['bad','غير متصل'];
+  const inB=(b,l)=>l.lat>=b[0][0]&&l.lat<=b[1][0]&&l.lng>=b[0][1]&&l.lng<=b[1][1];
+  const draw=()=>{MS.forEach(o=>{o.GM.clearLayers();let on=0,all=0;
+      reps.forEach(r=>{const l=LV[r.id];if(!l||!inB(o.v.b,l))return;all++;if(age(l.updated_at)<=5)on++;const [k,t]=st(l);
+        L.marker([l.lat,l.lng],{icon:icon(r,l,o.v.big),zIndexOffset:age(l.updated_at)<=5?1000:0}).bindPopup(`<div class="pop"><h4>${esc(r.full_name)}</h4><span class="pill ${k}">${t}</span>
+          ${l.speed_kmh!=null?`<div>السرعة: ${l.speed_kmh} كم/س</div>`:''}${l.battery!=null?`<div>البطارية: ${l.battery}%</div>`:''}
+          <div>آخر تحديث: ${new Date(l.updated_at).toLocaleString('ar-SA-u-ca-gregory',{weekday:'short',hour:'numeric',minute:'2-digit'})}</div>
+          <div class="fl"><a class="btn g s" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${l.lat},${l.lng}">خرائط جوجل</a></div></div>`).addTo(o.GM)});
+      $('#cwN_'+o.v.k).textContent=all?`${on} متصل / ${all}`:'لا يوجد مناديب';$('#cwN_'+o.v.k).className='pill'+(on?' ok':'')});
+    $('#cwLeg').innerHTML=reps.map(r=>{const l=LV[r.id];const [k,t]=l?st(l):['','لا يوجد موقع'];return `<span class="pill ${k}" style="cursor:pointer" data-cw="${r.id}"><span class="dot" style="background:${r.color}"></span>${esc(r.full_name)} · ${t}</span>`}).join('');
+    $$('[data-cw]').forEach(x=>x.onclick=()=>{const l=LV[x.dataset.cw];if(!l)return toast('لا يوجد موقع لهذا المندوب بعد');const o=MS.find(o=>!o.v.big&&inB(o.v.b,l))||MS[0];o.m.getContainer().scrollIntoView({behavior:'smooth',block:'center'})});
+    $('#cwClock').textContent=new Date().toLocaleTimeString('ar-SA',{hour:'numeric',minute:'2-digit'})};
+  const drawTrail=()=>MS.forEach(o=>{o.GT.clearLayers();if(!$('#cwTrail').checked||o.v.big)return;reps.forEach(r=>{const pts=(TR[r.id]||[]).map(p=>[p.lat,p.lng]);if(pts.length>1)L.polyline(pts,{color:r.color,weight:3,opacity:.7}).addTo(o.GT)})});
+  const loadLive=async()=>{const {data}=await sb.from('hx_live').select('*');LV={};(data||[]).forEach(l=>LV[l.rep_id]=l);draw()};
+  const loadTrail=async()=>{const {data}=await sb.from('hx_track').select('rep_id,lat,lng,at').gte('at',today()+'T00:00:00+03:00').order('at').limit(20000);TR={};(data||[]).forEach(p=>(TR[p.rep_id]=TR[p.rep_id]||[]).push(p));drawTrail()};
+  $('#cwSat').onchange=e=>MS.forEach(o=>{const [a,b]=e.target.checked?[o.t.osm,o.t.sat]:[o.t.sat,o.t.osm];o.m.removeLayer(a);o.m.addLayer(b)});
+  $('#cwTrail').onchange=drawTrail;$('#cwFit').onclick=onRs;
+  loadLive();loadTrail();
+  const ch=sb.channel('hx-live-cities').on('postgres_changes',{event:'*',schema:'public',table:'hx_live'},pl=>{const l=pl.new;if(l&&l.rep_id){LV[l.rep_id]=l;const T=TR[l.rep_id]=TR[l.rep_id]||[];const last=T[T.length-1];if(!last||hv([last.lat,last.lng],[l.lat,l.lng])>0.05)T.push({lat:l.lat,lng:l.lng});draw();drawTrail()}}).subscribe();
+  const i1=setInterval(loadLive,30000),i2=setInterval(loadTrail,300000),i3=setInterval(()=>$('#cwClock')&&draw(),60000);
+  CLEANUP.push(()=>{sb.removeChannel(ch);clearInterval(i1);clearInterval(i2);clearInterval(i3);removeEventListener('resize',onRs);MS.forEach(o=>o.m.remove())});
 }
 
 
