@@ -208,7 +208,7 @@ async function boot(){
   $('#hName').textContent=me.full_name;$('#hRole').textContent=me.role==='admin'?'مدير النظام':'مندوب مبيعات';
   if(me.must_change_pw)await forcePw();
   await loadAll();await autoPlans();
-  const T=me.role==='admin'?[['dash','لوحة التحكم'],['live','📡 المتابعة المباشرة'],['cities','🗺️ خريطة المدن المباشرة'],['map','الخريطة'],['clients','العملاء'],['routes','خطة الزيارات'],['rem','التذكيرات'],['reps','المناديب والإعدادات']]
+  const T=me.role==='admin'?[['dash','لوحة التحكم'],['live','📡 المتابعة المباشرة'],['cities','🗺️ خريطة المدن المباشرة'],['perf','📊 تحليل الأداء'],['map','الخريطة'],['clients','العملاء'],['routes','خطة الزيارات'],['rem','التذكيرات'],['reps','المناديب والإعدادات']]
     :[['today','اليوم'],['routes','خطتي الأسبوعية'],['map','خريطتي'],['clients','عملائي']];
   $('#tabs').innerHTML=T.map(([k,v])=>`<button data-t="${k}">${v}</button>`).join('');
   $$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));await geoPerm();show(T[0][0]);notifyDue();startWatch();liveHeartbeat();enablePush(false);
@@ -240,7 +240,7 @@ async function loadAll(){
 }
 async function fetchAll(t){let out=[],from=0;for(;;){const {data,error}=await sb.from(t).select('*').order('id').range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break;from+=1000}return out}
 function show(t){TAB=t;CLEANUP.splice(0).forEach(f=>{try{f()}catch{}});$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(MAP){MAP.remove();MAP=null}
-  ({dash:pgDash,map:pgMap,clients:pgClients,routes:pgPlan,live:pgLive,cities:pgCities,rem:pgRem,reps:pgReps,today:pgToday})[t]()}
+  ({dash:pgDash,map:pgMap,clients:pgClients,routes:pgPlan,live:pgLive,cities:pgCities,perf:pgPerf,rem:pgRem,reps:pgReps,today:pgToday})[t]()}
 function notifyDue(){const due=dueList();if(!due.length)return;toast(`لديك ${due.length} زيارة مستحقة أو متأخرة`,4000);
   if('Notification' in window&&Notification.permission==='granted')try{new Notification('تذكير زيارات',{body:`${due.length} عميل مستحق للزيارة`})}catch{}}
 function dueList(repId){const t=today();const ids=new Set();
@@ -577,6 +577,130 @@ function pgCities(){const reps=REPS.filter(r=>r.role==='rep'&&r.active);
   const ch=sb.channel('hx-live-cities').on('postgres_changes',{event:'*',schema:'public',table:'hx_live'},pl=>{const l=pl.new;if(l&&l.rep_id){LV[l.rep_id]=l;const T=TR[l.rep_id]=TR[l.rep_id]||[];const last=T[T.length-1];if(!last||hv([last.lat,last.lng],[l.lat,l.lng])>0.05)T.push({lat:l.lat,lng:l.lng});draw();drawTrail()}}).subscribe();
   const i1=setInterval(loadLive,30000),i2=setInterval(loadTrail,300000),i3=setInterval(()=>$('#cwClock')&&draw(),60000);
   CLEANUP.push(()=>{sb.removeChannel(ch);clearInterval(i1);clearInterval(i2);clearInterval(i3);removeEventListener('resize',onRs);MS.forEach(o=>o.m.remove())});
+}
+
+// ---------- performance analytics per rep ----------
+const rDay=ts=>new Date(new Date(ts).getTime()+3*3600e3).toISOString().slice(0,10);
+const rHour=ts=>new Date(new Date(ts).getTime()+3*3600e3).getUTCHours();
+function svgLines(series,labels,h=230){const W=900,P={l:34,r:10,t:10,b:28},iw=W-P.l-P.r,ih=h-P.t-P.b;const mx=Math.ceil(Math.max(1,...series.flatMap(s=>s.vals))/4)*4;const n=labels.length;
+  const x=i=>P.l+(n<2?iw/2:i*iw/(n-1)),y=v=>P.t+ih-v/mx*ih;const step=Math.max(1,Math.ceil(n/12));
+  const grid=[0,.25,.5,.75,1].map(f=>`<line x1="${P.l}" x2="${W-P.r}" y1="${y(mx*f)}" y2="${y(mx*f)}" stroke="rgba(255,255,255,.08)"/><text x="${P.l-6}" y="${y(mx*f)+4}" fill="#9a9aa3" font-size="11" text-anchor="end">${Math.round(mx*f)}</text>`).join('');
+  const xl=labels.map((l,i)=>i%step?'':`<text x="${x(i)}" y="${h-8}" fill="#9a9aa3" font-size="11" text-anchor="middle">${l}</text>`).join('');
+  const ls=series.map(s=>`<polyline fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round" points="${s.vals.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>${s.vals.map((v,i)=>v?`<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${s.color}"><title>${esc(s.name)} — ${labels[i]}: ${v}</title></circle>`:'').join('')}`).join('');
+  return `<svg viewBox="0 0 ${W} ${h}" style="width:100%;height:auto;direction:ltr">${grid}${xl}${ls}</svg>`}
+const hbar=(parts,tot)=>`<div style="display:flex;height:18px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.06);min-width:140px">${parts.filter(p=>p.v).map(p=>`<div title="${esc(p.l)}: ${p.v}" style="width:${p.v/Math.max(1,tot)*100}%;background:${p.c}"></div>`).join('')}</div>`;
+const pc=(a,b)=>b?Math.round(a/b*100):null;
+const pcPill=(v,g=80,w=50)=>v==null?'<span class="pill">—</span>':`<span class="pill ${v>=g?'ok':v>=w?'warn':'bad'}">${v}%</span>`;
+
+async function pgPerf(){const reps=REPS.filter(r=>r.role==='rep');const t=today();
+  $('#main').innerHTML=`<div class="pg">
+   <div class="card"><div class="fl" style="gap:8px;flex-wrap:wrap;align-items:flex-end">
+    <div><label>الفترة</label><select id="pfP"><option value="7">آخر 7 أيام</option><option value="30" selected>آخر 30 يومًا</option><option value="90">آخر 90 يومًا</option><option value="m">هذا الشهر</option><option value="c">فترة مخصصة</option></select></div>
+    <div id="pfC" class="fl hide" style="gap:6px"><div><label>من</label><input type="date" id="pfF"></div><div><label>إلى</label><input type="date" id="pfT"></div></div>
+    <div><label>المندوب</label><select id="pfR"><option value="">كل المناديب</option>${reps.map(r=>`<option value="${r.id}">${esc(r.full_name)}</option>`).join('')}</select></div>
+    <button class="btn" id="pfGo">عرض</button><button class="btn g" id="pfCsv">تصدير Excel (CSV)</button></div></div>
+   <div id="pfOut"><div class="card">جاري التحليل…</div></div></div>`;
+  $('#pfP').onchange=()=>$('#pfC').classList.toggle('hide',$('#pfP').value!=='c');
+  $('#pfF').value=addDays(t,-29);$('#pfT').value=t;
+  let ROWS=[];
+  const run=async()=>{const pv=$('#pfP').value;let from,to=t;
+    if(pv==='c'){from=$('#pfF').value;to=$('#pfT').value||t}else if(pv==='m')from=t.slice(0,8)+'01';else from=addDays(t,-(+pv-1));
+    if(!from||from>to)return toast('اختر فترة صحيحة');
+    const sel=$('#pfR').value,RS=sel?reps.filter(r=>r.id===sel):reps;
+    $('#pfOut').innerHTML='<div class="card">جاري التحليل…</div>';
+    const [vq,pq,tq]=await Promise.all([
+      sb.from('hx_visits').select('id,client_id,rep_id,visited_at,outcome,notes,distance_m,plan_id,follow_up_on').not('rep_id','is',null).gte('visited_at',from+'T00:00:00+03:00').lte('visited_at',to+'T23:59:59+03:00').order('visited_at').limit(20000),
+      sb.from('hx_plan').select('id,rep_id,client_id,planned_on,planned_time,status,skip_reason,visit_id,km').gte('planned_on',from).lte('planned_on',to).limit(20000),
+      sb.from('hx_track').select('rep_id,lat,lng,at').gte('at',from+'T00:00:00+03:00').lte('at',to+'T23:59:59+03:00').order('at').limit(50000)]);
+    const V=vq.data||[],P=pq.data||[],TK=tq.data||[];
+    const days=[];for(let d=from;d<=to;d=addDays(d,1))days.push(d);
+    const wdays=days.filter(d=>(SET.work_days||[0,1,2,3,4,6]).includes(new Date(d+'T12:00:00').getDay())).length;
+    const target=(SET.visits_per_day||8)*wdays,geo=SET.geofence_m||150,minR=SET.report_min_chars||15;
+    // field km & hours from the GPS trail
+    const KM={},HRS={};const byRD={};TK.forEach(p=>{const k=p.rep_id+'|'+rDay(p.at);(byRD[k]=byRD[k]||[]).push(p)});
+    Object.entries(byRD).forEach(([k,ps])=>{const rid=k.split('|')[0];let km=0;for(let i=1;i<ps.length;i++){const d=hv([ps[i-1].lat,ps[i-1].lng],[ps[i].lat,ps[i].lng]);if(d<30)km+=d}
+      KM[rid]=(KM[rid]||0)+km;HRS[rid]=(HRS[rid]||0)+(new Date(ps[ps.length-1].at)-new Date(ps[0].at))/36e5});
+    ROWS=RS.map(r=>{const vs=V.filter(v=>v.rep_id===r.id),ps=P.filter(p=>p.rep_id===r.id);
+      const past=ps.filter(p=>p.planned_on<t||p.status!=='planned');const done=past.filter(p=>p.status==='done').length,skip=past.filter(p=>p.status==='skipped').length,miss=past.length-done-skip;
+      const onTime=vs.filter(v=>{if(!v.plan_id)return false;const p=P.find(x=>x.id===v.plan_id);if(!p||!p.planned_time)return false;const m=rHour(v.visited_at)*60+new Date(new Date(v.visited_at).getTime()+3*3600e3).getUTCMinutes();return Math.abs(m-toMin(p.planned_time))<=60}).length;
+      const withDist=vs.filter(v=>v.distance_m!=null),atLoc=withDist.filter(v=>v.distance_m<=geo).length;
+      const cs=CL.filter(c=>c.rep_id===r.id),visitedC=new Set(vs.map(v=>v.client_id));
+      const newC=CL.filter(c=>(c.created_by===r.id||(c.rep_id===r.id&&vs.some(v=>v.client_id===c.id&&/زيارة أولى/.test(v.outcome||''))))&&c.created_at&&rDay(c.created_at)>=from&&rDay(c.created_at)<=to);
+      const sales=vs.filter(v=>/البيع|طلبية/.test(v.outcome||'')).length,quotes=vs.filter(v=>/عرض سعر/.test(v.outcome||'')).length,met=vs.filter(v=>/مقابلة/.test(v.outcome||'')).length;
+      const fails=vs.filter(v=>/غير موجود|مغلق|غير مهتم/.test(v.outcome||'')).length;
+      const good=vs.filter(v=>(v.notes||'').trim().length>=minR).length,avgLen=vs.length?Math.round(vs.reduce((a,v)=>a+(v.notes||'').trim().length,0)/vs.length):0;
+      const actDays=new Set(vs.map(v=>rDay(v.visited_at))).size;
+      const overdue=cs.filter(c=>c.status!=='inactive'&&c.next_visit_on&&c.next_visit_on<t).length;
+      const k={adh:pc(done,past.length),tgt:pc(vs.length,target),cov:pc([...visitedC].filter(id=>cs.some(c=>c.id===id)).length,cs.length),loc:pc(atLoc,withDist.length),rep:pc(good,vs.length)};
+      const sc=(v,cap=100)=>Math.min(cap,v??0)/cap;
+      const score=Math.round(30*sc(k.adh)+25*sc(k.tgt)+15*sc(k.cov)+15*(k.loc==null?sc(k.adh):sc(k.loc))+10*sc(k.rep)+5*Math.min(1,newC.length/Math.max(1,Math.ceil(wdays/5))));
+      return {r,vs,visits:vs.length,uniq:visitedC.size,perDay:wdays?+(vs.length/wdays).toFixed(1):0,actDays,newC:newC.length,newList:newC,planned:past.length,done,skip,miss,onTime,atLoc,withDist:withDist.length,
+        assigned:cs.length,overdue,sales,quotes,met,fails,conv:pc(sales,vs.length),avgLen,good,km:Math.round(KM[r.id]||0),hrs:+(HRS[r.id]||0).toFixed(1),follow:vs.filter(v=>v.follow_up_on).length,k,score,
+        skipR:ps.filter(p=>p.status==='skipped'&&p.skip_reason).reduce((a,p)=>(a[p.skip_reason]=(a[p.skip_reason]||0)+1,a),{})}});
+    const S=a=>ROWS.reduce((x,r)=>x+r[a],0);const lbl=days.map(d=>{const x=new Date(d+'T12:00:00');return x.getDate()+'/'+(x.getMonth()+1)});
+    const daily=ROWS.map(o=>({name:o.r.full_name,color:o.r.color,vals:days.map(d=>o.vs.filter(v=>rDay(v.visited_at)===d).length)}));
+    const totDaily=[{name:'الإجمالي',color:'#e11d2e',vals:days.map((d,i)=>daily.reduce((a,s)=>a+s.vals[i],0))}];
+    const hours=[...Array(17)].map((_,i)=>i+6);const HM=ROWS.map(o=>hours.map(h=>o.vs.filter(v=>rHour(v.visited_at)===h).length));const hmx=Math.max(1,...HM.flat());
+    const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+    const rank=[...ROWS].sort((a,b)=>b.score-a.score);
+    $('#pfOut').innerHTML=`
+    <div class="kpis">
+     <div class="kpi"><b>${S('visits')}</b><span>زيارات منفذة</span></div>
+     <div class="kpi"><b>${target*ROWS.length?pc(S('visits'),target*ROWS.length)+'%':'—'}</b><span>من المستهدف (${target*ROWS.length})</span></div>
+     <div class="kpi"><b>${S('newC')}</b><span>عملاء جدد</span></div>
+     <div class="kpi"><b>${pc(S('done'),S('planned'))??'—'}${S('planned')?'%':''}</b><span>الالتزام بخط السير (${S('done')}/${S('planned')})</span></div>
+     <div class="kpi"><b>${S('sales')}</b><span>مبيعات / طلبيات</span></div>
+     <div class="kpi"><b>${pc(S('atLoc'),S('withDist'))??'—'}${S('withDist')?'%':''}</b><span>زيارات مؤكدة بالموقع</span></div>
+     <div class="kpi"><b style="color:var(--bad)">${S('overdue')}</b><span>عملاء متأخرة زيارتهم الآن</span></div>
+     <div class="kpi"><b>${S('km')}</b><span>كم مقطوعة (حسب التتبع)</span></div></div>
+
+    <div class="card"><h3>🏆 ترتيب المناديب — مؤشر الأداء العام</h3>
+     <div style="font-size:12px;color:var(--mut);margin-bottom:8px">من 100: الالتزام بخط السير 30 · تحقيق المستهدف 25 · تغطية العملاء 15 · التواجد الفعلي بموقع العميل 15 · جودة التقارير 10 · العملاء الجدد 5</div>
+     ${rank.map((o,i)=>`<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><b style="width:22px">${i+1}</b><span style="width:130px"><span class="dot" style="background:${o.r.color}"></span>${esc(o.r.full_name)}</span>
+       <div style="flex:1;background:rgba(255,255,255,.06);border-radius:8px;height:22px;overflow:hidden"><div style="width:${o.score}%;height:100%;background:${o.score>=75?'#2f9e5b':o.score>=50?'#d4a017':'#e11d2e'}"></div></div><b style="width:44px">${o.score}</b></div>`).join('')}</div>
+
+    <div class="card"><h3>📋 جدول الأداء التفصيلي</h3><div class="tw"><table class="t"><thead><tr>
+     <th>المندوب</th><th>الزيارات</th><th>المستهدف</th><th>معدل/يوم</th><th>أيام نشطة</th><th>عملاء مختلفين</th><th>عملاء جدد</th><th>خط السير: منفذ/مخطط</th><th>الالتزام</th><th>بالموعد (±ساعة)</th><th>بموقع العميل</th><th>تغطية عملائه</th><th>متأخر</th><th>مبيعات</th><th>تحويل</th><th>جودة التقرير</th><th>كم</th><th>ساعات ميدان</th></tr></thead><tbody>
+     ${ROWS.map(o=>`<tr data-pr="${o.r.id}" style="cursor:pointer"><td><span class="dot" style="background:${o.r.color}"></span><b>${esc(o.r.full_name)}</b>${o.r.active?'':' <span class="pill bad">موقوف</span>'}</td>
+      <td><b>${o.visits}</b></td><td>${pcPill(o.k.tgt)}</td><td>${o.perDay}</td><td>${o.actDays}/${wdays}</td><td>${o.uniq}</td><td>${o.newC}</td><td>${o.done}/${o.planned}${o.skip?` <small>(${o.skip} اعتذار)</small>`:''}</td><td>${pcPill(o.k.adh)}</td>
+      <td>${pcPill(pc(o.onTime,o.done))}</td><td>${pcPill(o.k.loc)}</td><td>${pcPill(o.k.cov,60,30)} <small>${o.assigned}</small></td><td>${o.overdue?`<span class="pill bad">${o.overdue}</span>`:'0'}</td><td>${o.sales}</td><td>${o.conv==null?'—':o.conv+'%'}</td><td>${pcPill(o.k.rep)} <small>${o.avgLen} حرف</small></td><td>${o.km}</td><td>${o.hrs}</td></tr>`).join('')||'<tr><td colspan="18">لا يوجد مناديب</td></tr>'}
+     </tbody></table></div><div style="font-size:12px;color:var(--mut);margin-top:6px">المستهدف = ${SET.visits_per_day||8} زيارات × ${wdays} يوم عمل في الفترة. اضغط على أي مندوب لعرض تفاصيله.</div></div>
+
+    <div class="card"><h3>📈 الزيارات اليومية لكل مندوب</h3>${svgLines(ROWS.length>1?daily:daily.concat([]),lbl)}
+     <div class="fl" style="gap:10px;flex-wrap:wrap;font-size:13px">${daily.map(s=>`<span><span class="dot" style="background:${s.color}"></span>${esc(s.name)}</span>`).join('')}</div></div>
+    ${ROWS.length>1?`<div class="card"><h3>📊 إجمالي الزيارات اليومية</h3>${svgLines(totDaily,lbl,180)}</div>`:''}
+
+    <div class="card"><h3>🧭 الالتزام بخط السير</h3>
+     ${ROWS.map(o=>`<div style="display:flex;gap:10px;align-items:center;margin:8px 0"><span style="width:130px"><span class="dot" style="background:${o.r.color}"></span>${esc(o.r.full_name)}</span><div style="flex:1">${hbar([{l:'منفذة',v:o.done,c:'#2f9e5b'},{l:'اعتذار',v:o.skip,c:'#d4a017'},{l:'فائتة',v:o.miss,c:'#e11d2e'}],o.planned)}</div><small style="width:170px">✔ ${o.done} · اعتذار ${o.skip} · فائتة ${o.miss}</small></div>`).join('')}
+     <div class="fl" style="gap:12px;font-size:12px;color:var(--mut)"><span><span class="dot" style="background:#2f9e5b"></span>منفذة</span><span><span class="dot" style="background:#d4a017"></span>اعتذار بسبب</span><span><span class="dot" style="background:#e11d2e"></span>فائتة بدون سبب</span></div></div>
+
+    <div class="card"><h3>🎯 نتائج الزيارات</h3>
+     ${ROWS.map(o=>{const other=o.visits-o.sales-o.quotes-o.met-o.fails;return `<div style="display:flex;gap:10px;align-items:center;margin:8px 0"><span style="width:130px"><span class="dot" style="background:${o.r.color}"></span>${esc(o.r.full_name)}</span><div style="flex:1">${hbar([{l:'بيع / طلبية',v:o.sales,c:'#2f9e5b'},{l:'عرض سعر',v:o.quotes,c:'#3b82f6'},{l:'مقابلة المسؤول',v:o.met,c:'#8b5cf6'},{l:'لم تنجح',v:o.fails,c:'#e11d2e'},{l:'أخرى / بدون نتيجة',v:other,c:'#6b6b73'}],o.visits)}</div><small style="width:170px">بيع ${o.sales} · عروض ${o.quotes} · متابعات ${o.follow}</small></div>`}).join('')}
+     <div class="fl" style="gap:12px;font-size:12px;color:var(--mut);flex-wrap:wrap"><span><span class="dot" style="background:#2f9e5b"></span>بيع / طلبية</span><span><span class="dot" style="background:#3b82f6"></span>عرض سعر</span><span><span class="dot" style="background:#8b5cf6"></span>مقابلة المسؤول</span><span><span class="dot" style="background:#e11d2e"></span>غير موجود / مغلق / غير مهتم</span><span><span class="dot" style="background:#6b6b73"></span>أخرى</span></div></div>
+
+    <div class="card"><h3>🕒 أوقات الزيارات خلال اليوم</h3><div class="tw"><table class="t" style="text-align:center"><thead><tr><th>المندوب</th>${hours.map(h=>`<th style="padding:4px">${h>12?h-12:h}${h>=12?'م':'ص'}</th>`).join('')}</tr></thead><tbody>
+     ${ROWS.map((o,i)=>`<tr><td style="white-space:nowrap"><span class="dot" style="background:${o.r.color}"></span>${esc(o.r.full_name)}</td>${HM[i].map(n=>`<td title="${n} زيارة" style="padding:4px;background:rgba(225,29,46,${n?0.15+0.85*n/hmx:0});color:${n?'#fff':'var(--mut)'}">${n||''}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
+
+    <div class="card"><h3>📅 الزيارات حسب أيام الأسبوع</h3><div class="tw"><table class="t" style="text-align:center"><thead><tr><th>المندوب</th>${WD.map(w=>`<th>${w}</th>`).join('')}</tr></thead><tbody>
+     ${ROWS.map(o=>{const c=WD.map((_,i)=>o.vs.filter(v=>new Date(rDay(v.visited_at)+'T12:00:00').getDay()===i).length);const m=Math.max(1,...c);return `<tr><td style="white-space:nowrap"><span class="dot" style="background:${o.r.color}"></span>${esc(o.r.full_name)}</td>${c.map(n=>`<td style="background:rgba(225,29,46,${n?0.15+0.85*n/m:0})">${n||''}</td>`).join('')}</tr>`}).join('')}</tbody></table></div></div>
+
+    <div id="pfDet"></div>
+    <div class="card" style="font-size:12px;color:var(--mut)">ملاحظات: «بموقع العميل» تُحسب من الزيارات المسجلة عبر الجوال والمسافة ≤ ${geo} م. الكيلومترات وساعات الميدان من بيانات التتبع (تطبيق Traccar أو التطبيق المفتوح). الزيارات القديمة المستوردة من واتساب محسوبة ضمن عدد الزيارات فقط.</div>`;
+    const det=id=>{const o=ROWS.find(x=>x.r.id===id);if(!o)return;const late=CL.filter(c=>c.rep_id===id&&c.status!=='inactive'&&c.next_visit_on&&c.next_visit_on<t).sort((a,b)=>a.next_visit_on<b.next_visit_on?-1:1);
+      $('#pfDet').innerHTML=`<div class="card" style="border-color:${o.r.color}"><div class="fl" style="justify-content:space-between"><h3 style="margin:0"><span class="dot" style="background:${o.r.color}"></span>تفاصيل ${esc(o.r.full_name)} — مؤشر ${o.score}/100</h3><button class="btn g s" id="pfX">إغلاق</button></div>
+       <div class="kpis" style="margin-top:10px"><div class="kpi"><b>${o.visits}</b><span>زيارات</span></div><div class="kpi"><b>${o.newC}</b><span>عملاء جدد</span></div><div class="kpi"><b>${o.done}/${o.planned}</b><span>خط السير</span></div><div class="kpi"><b>${o.sales}</b><span>مبيعات</span></div><div class="kpi"><b>${o.km} كم</b><span>مسافة</span></div><div class="kpi"><b>${o.hrs}</b><span>ساعات ميدان</span></div></div>
+       ${Object.keys(o.skipR).length?`<h4>أسباب الاعتذار عن الزيارات</h4>${Object.entries(o.skipR).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<div>${esc(k)} — <b>${n}</b></div>`).join('')}`:''}
+       <h4>العملاء الجدد في الفترة (${o.newList.length})</h4>${o.newList.map(c=>`<span class="pill" style="margin:2px">${esc(c.name)}${c.city?' — '+esc(c.city):''}</span>`).join('')||'<div style="color:var(--mut)">لا يوجد</div>'}
+       <h4>عملاء متأخرة زيارتهم (${late.length})</h4><div class="tw"><table class="t"><tbody>${late.slice(0,30).map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.district||c.city||'')}</td><td>${dueBadge(c)}</td></tr>`).join('')||'<tr><td>لا يوجد 👍</td></tr>'}</tbody></table></div>
+       <h4>آخر الزيارات في الفترة</h4><div class="tw"><table class="t"><tbody>${o.vs.slice(-15).reverse().map(v=>`<tr data-vr2="${v.id}" style="cursor:pointer"><td>${new Date(v.visited_at).toLocaleString('ar-SA-u-ca-gregory',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</td><td>${esc((CL.find(c=>c.id===v.client_id)||{}).name||'')}</td><td>${esc(v.outcome||'—')}</td><td>${v.distance_m!=null?(v.distance_m<=geo?'<span class="pill ok">بالموقع</span>':`<span class="pill bad">${v.distance_m} م</span>`):''}</td></tr>`).join('')||'<tr><td>لا يوجد</td></tr>'}</tbody></table></div></div>`;
+      $('#pfX').onclick=()=>$('#pfDet').innerHTML='';$$('[data-vr2]').forEach(x=>x.onclick=()=>showReport(+x.dataset.vr2));$('#pfDet').scrollIntoView({behavior:'smooth'})};
+    $$('[data-pr]').forEach(x=>x.onclick=()=>det(x.dataset.pr));if(sel)det(sel);
+    ROWS.period=[from,to]};
+  $('#pfGo').onclick=run;$('#pfR').onchange=run;$('#pfP').onchange=()=>{$('#pfC').classList.toggle('hide',$('#pfP').value!=='c');if($('#pfP').value!=='c')run()};
+  $('#pfCsv').onclick=()=>{if(!ROWS.length)return;const H=['المندوب','الزيارات','المستهدف %','معدل يومي','أيام نشطة','عملاء مختلفين','عملاء جدد','مخطط','منفذ','اعتذار','فائت','الالتزام %','بالموعد','بموقع العميل %','عملاء معينين','تغطية %','متأخر','مبيعات','عروض سعر','تحويل %','متوسط طول التقرير','كم','ساعات ميدان','المؤشر'];
+    const L=ROWS.map(o=>[o.r.full_name,o.visits,o.k.tgt??'',o.perDay,o.actDays,o.uniq,o.newC,o.planned,o.done,o.skip,o.miss,o.k.adh??'',o.onTime,o.k.loc??'',o.assigned,o.k.cov??'',o.overdue,o.sales,o.quotes,o.conv??'',o.avgLen,o.km,o.hrs,o.score]);
+    const csv='﻿'+[H,...L].map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`أداء_المناديب_${ROWS.period[0]}_${ROWS.period[1]}.csv`;a.click()};
+  run();
 }
 
 
