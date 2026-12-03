@@ -800,7 +800,9 @@ function trackSetup(r){modal(`<h3>📡 التتبع بالخلفية — ${esc(r
    <li>في إعدادات التطبيق ضع:<br>• <b>Device identifier</b>: <code id="tsId" style="user-select:all">${esc(r.track_token)}</code> <button class="btn g s" data-cp="tsId">نسخ</button>
      <br>• <b>Server URL</b>: <code id="tsUrl" style="user-select:all;direction:ltr;display:inline-block">${esc(TRACK_URL)}</code> <button class="btn g s" data-cp="tsUrl">نسخ</button>
      <br>• <b>Location accuracy</b>: High · <b>Frequency</b>: 60 · <b>Distance</b>: 50</li>
-   <li>شغّل <b>Service status / Tracking</b>، واسمح للتطبيق بالموقع <b>"طوال الوقت" (Allow all the time)</b>، وألغِ تحسين البطارية له في أندرويد.</li></ol>
+   <li>شغّل <b>Service status / Tracking</b>.</li>
+   <li><b>مهم جدًا حتى ما يفصل:</b> من إعدادات الجوال ← التطبيقات ← Traccar Client:<br>• الموقع/الأذونات ← <b>السماح طوال الوقت (Allow all the time)</b><br>• البطارية ← <b>غير مقيّد (Unrestricted)</b> أو «بدون تحسين»<br>• سامسونج: البطارية ← التطبيقات غير الخاملة أبدًا ← أضف Traccar Client<br>• شاومي/ريدمي: تشغيل تلقائي ✓ وتوفير البطارية «بلا قيود»<br>• آيفون: الموقع «دائمًا» وتحديث التطبيقات في الخلفية ✓</li></ol>
+  <div style="font-size:13px;margin:6px 0">بعد الإعداد افتح «المناديب والإعدادات»: بجانب اسم المندوب يظهر <span class="pill ok">الخلفية تعمل ✓</span> عند وصول أول إشارة.</div>
   <div style="font-size:13px;color:var(--mut)">رقم الجهاز سري لكل مندوب، لا ترسله لغيره. عند وصوله لموقع عميل مخطط له اليوم تصله رسالة لتأكيد الزيارة.</div>
   <div class="fl" style="margin-top:10px"><button class="btn g" onclick="this.closest('#modal').classList.add('hide')">إغلاق</button></div>`);
   $$('[data-cp]').forEach(b=>b.onclick=()=>{navigator.clipboard?.writeText($('#'+b.dataset.cp).textContent).then(()=>toast('تم النسخ'))})}
@@ -982,7 +984,7 @@ function pgReps(){
   ${REPS.map(r=>`<tr><td><span class="dot" style="background:${r.color}"></span><b>${esc(r.full_name)}</b><br><small dir="ltr">${esc(r.phone||'')}</small></td><td dir="ltr">${esc(r.username)}</td><td>${r.role==='admin'?'مدير':'مندوب'}</td>
    <td><div class="chk">${REG.map(g=>`<label><input type="checkbox" data-rr="${r.id}" value="${g.id}" ${(r.regions||[]).includes(g.id)?'checked':''}>${esc(g.name)}</label>`).join('')}</div></td>
    <td>${r.active?'<span class="pill ok">مفعّل</span>':'<span class="pill bad">موقوف</span>'}</td>
-   <td class="fl">${r.id===ME.id?'<span class="pill">أنت</span>':`${r.role==='rep'?`<button class="btn g s" data-trk="${r.id}">📡 تتبع بالخلفية</button>`:''}<button class="btn g s" data-pw="${r.id}">كلمة مرور</button><button class="btn g s" data-act2="${r.active?'off':'on'}" data-id="${r.id}">${r.active?'إيقاف':'تفعيل'}</button><button class="btn r s" data-udel="${r.id}">حذف</button>`}</td></tr>`).join('')}</tbody></table></div></div>
+   <td class="fl">${r.id===ME.id?'<span class="pill">أنت</span>':`${r.role==='rep'?`<button class="btn g s" data-trk="${r.id}">📡 تتبع بالخلفية</button><span class="pill" data-bg="${r.id}">…</span>`:''}<button class="btn g s" data-pw="${r.id}">كلمة مرور</button><button class="btn g s" data-act2="${r.active?'off':'on'}" data-id="${r.id}">${r.active?'إيقاف':'تفعيل'}</button><button class="btn r s" data-udel="${r.id}">حذف</button>`}</td></tr>`).join('')}</tbody></table></div></div>
   <div class="card"><h3>المناطق</h3><table class="t"><tbody>${REG.map(g=>`<tr><td><input type="color" value="${g.color||'#4363d8'}" data-gc="${g.id}" style="width:44px;height:32px;padding:2px"></td><td><input value="${esc(g.name)}" data-gn="${g.id}"></td><td>${CL.filter(c=>c.region_id===g.id).length} عميل</td><td><button class="btn r s" data-gdel="${g.id}">حذف</button></td></tr>`).join('')}</tbody></table>
    <div class="fl" style="margin-top:8px"><input id="gN" placeholder="اسم منطقة جديدة" style="flex:1"><button class="btn" id="gAdd">إضافة منطقة</button></div>
    <small style="color:var(--mut)">مركز المنطقة الجديدة يُحسب من أول عميل يُضاف لها، ويُستخدم لاقتراح المنطقة تلقائيًا عند إضافة موقع.</small></div></div>`;
@@ -996,6 +998,10 @@ function pgReps(){
   $$('[data-rr]').forEach(cb=>cb.onchange=async()=>{const row={rep_id:cb.dataset.rr,region_id:+cb.value};
     const {error}=cb.checked?await sb.from('hx_rep_regions').insert(row):await sb.from('hx_rep_regions').delete().match(row);if(error)toast(error.message);else{await loadAll();toast('تم تحديث المناطق')}});
   $$('[data-trk]').forEach(b=>b.onclick=()=>trackSetup(REPS.find(x=>x.id===b.dataset.trk)));
+  (async()=>{const {data}=await sb.from('hx_profiles').select('id,bg_seen_at');const app={};(data||[]).forEach(l=>{if(l.bg_seen_at)app[l.id]=l.bg_seen_at});
+    $$('[data-bg]').forEach(x=>{const t=app[x.dataset.bg];const m=t?Math.round((Date.now()-new Date(t))/60000):null;
+      if(t&&m<=24*60){x.className='pill ok';x.textContent='الخلفية تعمل ✓ · آخر إشارة قبل '+(m<60?m+' د':Math.round(m/60)+' س')}
+      else{x.className='pill bad';x.textContent=t?'تطبيق الخلفية متوقف منذ '+Math.round(m/1440)+' يوم':'الخلفية غير مفعّلة — يتتبع فقط والتطبيق مفتوح'}})})();
   $$('[data-pw]').forEach(b=>b.onclick=async()=>{const p=prompt('كلمة المرور الجديدة (8 أحرف على الأقل):');if(!p)return;try{await call({action:'reset_password',id:b.dataset.pw,password:p});toast('تم تغيير كلمة المرور')}catch(e){toast(e.message)}});
   $$('[data-act2]').forEach(b=>b.onclick=async()=>{try{await call({action:'set_active',id:b.dataset.id,active:b.dataset.act2==='on'});await refresh()}catch(e){toast(e.message)}});
   $$('[data-udel]').forEach(b=>b.onclick=async()=>{const r=REPS.find(x=>x.id===b.dataset.udel);if(!confirm(`حذف حساب ${r.full_name}؟ عملاؤه يبقون في النظام بدون مندوب.`))return;try{await call({action:'delete',id:r.id});await refresh();toast('تم حذف الحساب')}catch(e){toast(e.message)}});
