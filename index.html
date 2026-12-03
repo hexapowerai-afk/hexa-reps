@@ -100,8 +100,8 @@ a{color:#ff6b78}
   <div class="box">
     <h1>هيكسا باور</h1><p id="lgSub">تسجيل دخول المناديب والإدارة</p>
     <form id="lgForm">
-      <label>اسم المستخدم</label><input id="lgU" autocomplete="username" autocapitalize="none" dir="ltr" required>
-      <label>كلمة المرور</label><input id="lgP" type="password" autocomplete="current-password" dir="ltr" required>
+      <label>اسم المستخدم</label><input id="lgU" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" required>
+      <label>كلمة المرور</label><div style="position:relative"><input id="lgP" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" required style="padding-left:44px"><button type="button" id="lgEye" aria-label="إظهار كلمة المرور" style="position:absolute;left:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--mut);font-size:18px;cursor:pointer;padding:6px">👁</button></div>
       <div id="bsExtra" class="hide"><label>الاسم الكامل للمدير</label><input id="bsName"></div>
       <div class="err" id="lgErr"></div>
       <button class="btn" style="width:100%;margin-top:6px" id="lgBtn">دخول</button>
@@ -188,13 +188,20 @@ async function initLogin(){
   const {data}=await sb.rpc('hx_admin_exists');BOOT=data===false;
   if(BOOT){$('#lgSub').textContent='أول تشغيل: أنشئ حساب المدير';$('#bsExtra').classList.remove('hide');$('#lgBtn').textContent='إنشاء حساب المدير';$('#lgP').autocomplete='new-password'}
 }
+// login input clean-up: Arabic keyboard layout, Arabic digits, stray spaces, pasted e-mail suffix
+const AR2EN=(()=>{const a='ضصثقفغعهخحجدشسيبلاتنمكطئءؤرىةوزظذ',e="qwertyuiop[]asdfghjkl;'zxcvnm,./`";const m={};[...a].forEach((c,i)=>m[c]=e[i]);m['لا']='b';m['أ']='H';m['إ']='Y';m['آ']='N';m['ـ']='J';return m})();
+const deDigits=x=>x.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+const deArabic=x=>deDigits(x.replace(/لا/g,'b')).replace(/./g,c=>AR2EN[c]??c);
+function normUser(v){let u=deArabic(String(v||'').normalize('NFKC')).replace(/\s+/g,'').toLowerCase();return u.replace(/@.*$/,'')}
+function pwVariants(p){const v=[p,p.trim(),deDigits(p.trim()),deArabic(p.trim())];const t=p.trim();if(t)v.push(t[0].toLowerCase()===t[0]?t[0].toUpperCase()+t.slice(1):t[0].toLowerCase()+t.slice(1));return [...new Set(v)].filter(Boolean).slice(0,4)}
+$('#lgEye').onclick=()=>{const i=$('#lgP');i.type=i.type==='password'?'text':'password'};
 $('#lgForm').onsubmit=async e=>{e.preventDefault();$('#lgErr').textContent='';$('#lgBtn').disabled=true;
-  const u=$('#lgU').value.trim().toLowerCase(),p=$('#lgP').value;
+  const u=normUser($('#lgU').value),p=$('#lgP').value;
   try{
     if(BOOT){const {data,error}=await sb.functions.invoke('hx-admin',{body:{action:'bootstrap',username:u,password:p,full_name:$('#bsName').value}});
       if(error||data?.error)throw new Error(data?.error||await errMsg(error));}
-    const {error}=await sb.auth.signInWithPassword({email:`${u}@${DOMAIN}`,password:p});
-    if(error)throw new Error('اسم المستخدم أو كلمة المرور غير صحيحة');
+    let error;for(const pw of pwVariants(p)){({error}=await sb.auth.signInWithPassword({email:`${u}@${DOMAIN}`,password:pw}));if(!error||!/invalid/i.test(error.message))break}
+    if(error)throw new Error(/invalid/i.test(error.message)?'اسم المستخدم أو كلمة المرور غير صحيحة — تأكد أن لوحة المفاتيح إنجليزية وأن الحروف الكبيرة والصغيرة صحيحة (مثل: Hexa)':'تعذر الاتصال، تأكد من الإنترنت وحاول مرة أخرى');
     await boot();
   }catch(err){$('#lgErr').textContent=err.message}finally{$('#lgBtn').disabled=false}};
 async function errMsg(e){try{const j=await e.context.json();return j.error||e.message}catch{return e.message}}
