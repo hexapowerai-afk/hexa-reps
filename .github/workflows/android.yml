@@ -1,0 +1,77 @@
+name: Android app
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Restore signing key
+        id: kscache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.hexa-signing
+          key: hexa-signing-v1
+      - name: Prepare signing key
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_SECRET_PASS: ${{ secrets.ANDROID_KS_PASS }}
+        run: |
+          mkdir -p ~/.hexa-signing
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > ~/.hexa-signing/release.jks
+            printf '%s' "$KS_SECRET_PASS" > ~/.hexa-signing/pass
+          elif [ ! -f ~/.hexa-signing/release.jks ]; then
+            openssl rand -hex 16 > ~/.hexa-signing/pass
+            keytool -genkeypair -keystore ~/.hexa-signing/release.jks -storepass "$(cat ~/.hexa-signing/pass)" -keypass "$(cat ~/.hexa-signing/pass)" \
+              -alias hexa -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Hexa Power, O=Hexa Power, C=SA"
+          fi
+          echo "KS_FILE=$HOME/.hexa-signing/release.jks" >> "$GITHUB_ENV"
+          echo "::add-mask::$(cat ~/.hexa-signing/pass)"
+          echo "KS_PASS=$(cat ~/.hexa-signing/pass)" >> "$GITHUB_ENV"
+      - name: Keep signing key for next builds
+        if: steps.kscache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.hexa-signing
+          key: hexa-signing-v1
+      - name: Build APK
+        env:
+          APP_BUILD: ${{ github.run_number }}
+        run: |
+          set -o pipefail
+          gradle -p android assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
+          cp android/app/build/outputs/apk/release/app-release.apk HexaPower.apk
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-v${{ github.run_number }}
+          name: Hexa Power app v1.0.${{ github.run_number }}
+          make_latest: true
+          files: HexaPower.apk
+      - name: Save build log on failure
+        if: failure()
+        run: |
+          git config user.name "build-bot"
+          git config user.email "build-bot@users.noreply.github.com"
+          git checkout --orphan build-logs
+          git rm -rf --cached . > /dev/null
+          tail -c 60000 build.log > last-build.log || echo "no log" > last-build.log
+          git add -f last-build.log
+          git commit -m "build log ${{ github.run_number }}"
+          git push -f origin build-logs

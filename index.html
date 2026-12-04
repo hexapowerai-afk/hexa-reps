@@ -205,8 +205,9 @@ $('#lgForm').onsubmit=async e=>{e.preventDefault();$('#lgErr').textContent='';$(
     await boot();
   }catch(err){$('#lgErr').textContent=err.message}finally{$('#lgBtn').disabled=false}};
 async function errMsg(e){try{const j=await e.context.json();return j.error||e.message}catch{return e.message}}
-$('#btnOut').onclick=async()=>{await sb.auth.signOut();location.reload()};
+$('#btnOut').onclick=async()=>{if(IN_APP)try{HexaApp.stopTracking()}catch{}await sb.auth.signOut();location.reload()};
 
+const IN_APP=typeof window.HexaApp!=='undefined';
 async function boot(){
   const {data:{user}}=await sb.auth.getUser();if(!user){$('#login').classList.remove('hide');$('#app').classList.add('hide');return initLogin()}
   const {data:me}=await sb.from('hx_profiles').select('*').eq('id',user.id).maybeSingle();
@@ -218,7 +219,7 @@ async function boot(){
   const T=me.role==='admin'?[['dash','لوحة التحكم'],['live','📡 المتابعة المباشرة'],['cities','🗺️ خريطة المدن المباشرة'],['perf','📊 تحليل الأداء'],['map','الخريطة'],['clients','العملاء'],['routes','خطة الزيارات'],['rem','التذكيرات'],['reps','المناديب والإعدادات']]
     :[['today','اليوم'],['routes','خطتي الأسبوعية'],['map','خريطتي'],['clients','عملائي']];
   $('#tabs').innerHTML=T.map(([k,v])=>`<button data-t="${k}">${v}</button>`).join('');
-  $$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));await geoPerm();show(T[0][0]);notifyDue();startWatch();liveHeartbeat();enablePush(false);
+  $$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));await geoPerm();show(T[0][0]);notifyDue();startWatch();liveHeartbeat();if(IN_APP)appTrack();else enablePush(false);
   {const qs=new URLSearchParams(location.search),pq=qs.get('plan');if(pq){history.replaceState(null,'','/');setTimeout(()=>openDeepLink(pq),300)}else if(qs.get('myplan')){history.replaceState(null,'','/');setTimeout(myPlanForm,300)}else setTimeout(planAskCheck,1500)}
   if(me.role==='rep')setInterval(planAskCheck,60000);
 }
@@ -415,7 +416,7 @@ async function autoPlans(){try{if(selfMode())return;
 let PROMPTED=new Set();try{PROMPTED=new Set(JSON.parse(sessionStorage.getItem('hxp')||'[]'))}catch{}
 const savePrompted=()=>{try{sessionStorage.setItem('hxp',JSON.stringify([...PROMPTED]))}catch{}};
 const myToday=()=>PLAN.filter(p=>p.rep_id===ME.id&&p.planned_on===today()).sort((a,b)=>a.seq-b.seq);
-function notify(t,b){toast(`${t} — ${b}`,6000);try{if('Notification' in window&&Notification.permission==='granted')new Notification(t,{body:b,tag:t,renotify:true})}catch{}try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch{}}
+function notify(t,b){toast(`${t} — ${b}`,6000);if(IN_APP){try{HexaApp.notify(t,b,'/')}catch{}return}try{if('Notification' in window&&Notification.permission==='granted')new Notification(t,{body:b,tag:t,renotify:true})}catch{}try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch{}}
 function startWatch(){if(ME.role!=='rep'||!navigator.geolocation||WATCH!==null||GEO_PERM!=='granted')return;
   WATCH=navigator.geolocation.watchPosition(p=>{LASTPOS=[p.coords.latitude,p.coords.longitude];sendLive(p);checkArrival()},e=>{if(e.code===1){GEO_PERM='denied';if(WATCH!==null){navigator.geolocation.clearWatch(WATCH);WATCH=null}}},{enableHighAccuracy:true,maximumAge:15000,timeout:30000});
   setInterval(checkTime,60000);setTimeout(checkTime,4000)}
@@ -768,6 +769,8 @@ function bindSelfPlan(){if($('#mpOpen'))$('#mpOpen').onclick=myPlanForm;
 // ---------- installable app + push notifications when the app is closed ----------
 const VAPID_PUBLIC='BPACYORZVHoL9M5RnMcv1bZWbob8tG8ZVwYQUI4z0orM0srJijvJaqUb633RZ2MA8Q6ukbNzYj0o1YmTOtUCQuo';
 const TRACK_URL=SB_URL+'/functions/v1/hx-track';
+const APK_URL='https://github.com/hexapowerai-afk/hexa-reps/releases/latest/download/HexaPower.apk';
+function appTrack(){if(!IN_APP||ME?.role!=='rep'||!ME.track_token)return;try{HexaApp.startTracking(JSON.stringify({token:ME.track_token,url:TRACK_URL,start:String(SET.track_start||'08:00').slice(0,5),end:String(SET.track_end||'22:00').slice(0,5),remind:selfMode()?String(SET.plan_remind_at||'10:00').slice(0,5):'',days:(SET.work_days||[0,1,2,3,4,6]).join(',')}))}catch(e){console.warn(e)}}
 let SWREG=null;
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').then(r=>{SWREG=r}).catch(()=>{});
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='open'){const u=new URL(e.data.url);if(u.searchParams.get('myplan'))myPlanForm();else openDeepLink(u.searchParams.get('plan'))}});
@@ -787,14 +790,15 @@ async function enablePush(interactive){try{
   if(error)console.warn(error);return !error}catch(e){console.warn('push',e);if(interactive)toast('تعذر تفعيل التنبيهات: '+e.message);return false}}
 function openDeepLink(planId){if(!planId||!ME)return;const p=PLAN.find(x=>String(x.id)===String(planId));if(!p)return;const c=CL.find(x=>x.id===p.client_id);if(!c)return;
   if(p.status==='planned')visitForm(c,{plan:p,pos:LASTPOS});else if(p.visit_id)showReport(p.visit_id)}
-function pushCard(){if(ME.role!=='rep')return '';
+function pushCard(){if(ME.role!=='rep'||IN_APP)return '';
   if(isIOS()&&!isStandalone())return `<div class="card" style="border-color:var(--pri)"><h3>📲 ثبّت التطبيق لتصلك التنبيهات</h3><div style="font-size:14px;line-height:1.9">في الآيفون: اضغط زر المشاركة <b>⎋</b> في Safari ← <b>إضافة إلى الشاشة الرئيسية</b>، ثم افتح التطبيق من الأيقونة وسجّل الدخول.</div></div>`;
   if(!pushSupported())return '';
   if(Notification.permission==='granted')return '';
   if(Notification.permission==='denied')return `<div class="card"><h3>🔕 التنبيهات متوقفة</h3><div style="font-size:14px">فعّل الإشعارات لهذا الموقع من إعدادات المتصفح حتى تصلك مواعيد الزيارات حتى والتطبيق مغلق.</div></div>`;
   return `<div class="card" style="border-color:var(--pri)"><h3>🔔 فعّل تنبيهات الزيارات</h3><div style="font-size:14px;margin-bottom:8px">تصلك رسالة بموعد كل زيارة وعند وصولك للعميل، حتى والتطبيق مغلق.</div><button class="btn" id="pushOn">تفعيل التنبيهات</button></div>`}
 function trackSetup(r){modal(`<h3>📡 التتبع بالخلفية — ${esc(r.full_name)}</h3>
-  <div style="font-size:14px;line-height:1.9">يعمل حتى والجوال مقفول والتطبيق مغلق، من ${fmtT(toMin(SET.track_start))} إلى ${fmtT(toMin(SET.track_end))} فقط.</div>
+  <div class="card" style="margin:0 0 8px;padding:10px;border-color:var(--pri)"><b>الأسهل لأندرويد:</b> تطبيق هيكسا باور — يسجّل المندوب دخوله فيه ويشتغل التتبع لحاله بدون أي إعداد. <a href="${APK_URL}" target="_blank" rel="noopener">رابط التحميل</a></div>
+  <div style="font-size:14px;line-height:1.9"><b>أو Traccar Client (أندرويد وآيفون):</b> يعمل حتى والجوال مقفول والتطبيق مغلق، من ${fmtT(toMin(SET.track_start))} إلى ${fmtT(toMin(SET.track_end))} فقط.</div>
   <ol style="font-size:14px;line-height:2;padding-inline-start:18px;margin:8px 0">
    <li>ثبّت تطبيق <b>Traccar Client</b> المجاني على جوال المندوب: <a target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=org.traccar.client">أندرويد</a> · <a target="_blank" rel="noopener" href="https://apps.apple.com/app/traccar-client/id843156974">آيفون</a></li>
    <li>في إعدادات التطبيق ضع:<br>• <b>Device identifier</b>: <code id="tsId" style="user-select:all">${esc(r.track_token)}</code> <button class="btn g s" data-cp="tsId">نسخ</button>
@@ -809,7 +813,7 @@ function trackSetup(r){modal(`<h3>📡 التتبع بالخلفية — ${esc(r
 
 
 // ---------- "install the app" banner (home-screen icon) ----------
-(()=>{let deferred=null;const bar=document.getElementById('instBar');
+(()=>{if(typeof window.HexaApp!=='undefined')return;let deferred=null;const bar=document.getElementById('instBar');
   const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),mobile=/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent);
   const snoozed=()=>{try{return Date.now()<+(localStorage.getItem('hxInstSnooze')||0)}catch{return false}};
@@ -975,6 +979,11 @@ function pgReps(){
    <label>أيام العمل</label><div class="chk" id="sWd">${[6,0,1,2,3,4,5].map(d=>`<label><input type="checkbox" value="${d}" ${(SET.work_days||[]).includes(d)?'checked':''}>${DAYN[d]}</label>`).join('')}</div>
    <small style="color:var(--mut);display:block;margin-top:6px">تكرار زيارة كل عميل يُضبط من نافذة تعديل العميل (الافتراضي كل 14 يومًا). النظام يملأ الأيام القادمة تلقائيًا عند فتحه.</small>
    <div class="fl" style="margin-top:10px"><button class="btn" id="sSave">حفظ الإعدادات</button></div></div>
+  <div class="card" style="border-color:var(--pri)"><h3>📱 تطبيق هيكسا باور للمناديب (أندرويد)</h3>
+   <div style="font-size:14px;line-height:1.9">تطبيق خاص بالشركة: فيه النظام كامل، ويتتبع المندوب بالخلفية حتى والجوال مقفول (من ${fmtT(toMin(SET.track_start||'08:00'))} إلى ${fmtT(toMin(SET.track_end||'22:00'))})، ويرسل تنبيه الوصول للعميل وتذكير خطة اليوم. لا يحتاج Traccar.</div>
+   <ol style="font-size:14px;line-height:1.9;padding-inline-start:18px;margin:6px 0"><li>أرسل للمندوب رابط التحميل، أو افتحه من جواله ونزّل الملف.</li><li>افتح الملف واسمح بـ«تثبيت التطبيقات من هذا المصدر» إذا طلب الجوال.</li><li>يسجّل المندوب دخوله مرة وحدة، ويوافق على: الموقع ← «السماح طوال الوقت»، الإشعارات، وتجاهل تحسين البطارية.</li></ol>
+   <div class="fl" style="gap:6px;flex-wrap:wrap"><a class="btn" href="${APK_URL}" target="_blank" rel="noopener">⬇️ تحميل التطبيق</a><button class="btn g" id="apkCp">نسخ رابط التحميل</button><a class="btn g" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('تطبيق هيكسا باور للمناديب — نزّله من هنا: '+APK_URL)}">إرسال واتساب</a></div>
+   <small style="color:var(--mut);display:block;margin-top:6px">آيفون: يستخدم الموقع من Safari أو تطبيق Traccar Client (زر 📡 بجانب المندوب).</small></div>
   <div class="card"><h3>إضافة حساب</h3><div class="row"><div><label>الاسم الكامل</label><input id="aN"></div><div><label>اسم المستخدم (إنجليزي)</label><input id="aU" dir="ltr" autocapitalize="none"></div></div>
    <div class="row"><div><label>كلمة المرور (8 أحرف على الأقل)</label><input id="aP" dir="ltr" autocomplete="new-password"></div><div><label>الجوال</label><input id="aPh" dir="ltr"></div></div>
    <div class="row"><div><label>الصلاحية</label><select id="aR"><option value="rep">مندوب</option><option value="admin">مدير</option></select></div><div><label>لون المندوب على الخريطة</label><input id="aC" type="color" value="${PAL[REPS.length%PAL.length]}" style="height:42px"></div></div>
@@ -998,6 +1007,7 @@ function pgReps(){
   $$('[data-rr]').forEach(cb=>cb.onchange=async()=>{const row={rep_id:cb.dataset.rr,region_id:+cb.value};
     const {error}=cb.checked?await sb.from('hx_rep_regions').insert(row):await sb.from('hx_rep_regions').delete().match(row);if(error)toast(error.message);else{await loadAll();toast('تم تحديث المناطق')}});
   $$('[data-trk]').forEach(b=>b.onclick=()=>trackSetup(REPS.find(x=>x.id===b.dataset.trk)));
+  $('#apkCp').onclick=()=>navigator.clipboard?.writeText(APK_URL).then(()=>toast('تم نسخ الرابط'));
   (async()=>{const {data}=await sb.from('hx_profiles').select('id,bg_seen_at');const app={};(data||[]).forEach(l=>{if(l.bg_seen_at)app[l.id]=l.bg_seen_at});
     $$('[data-bg]').forEach(x=>{const t=app[x.dataset.bg];const m=t?Math.round((Date.now()-new Date(t))/60000):null;
       if(t&&m<=24*60){x.className='pill ok';x.textContent='الخلفية تعمل ✓ · آخر إشارة قبل '+(m<60?m+' د':Math.round(m/60)+' س')}

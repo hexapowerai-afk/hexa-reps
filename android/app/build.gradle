@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'net.hexapower.reps'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'net.hexapower.reps'
+        minSdk 24
+        targetSdk 34
+        versionCode Integer.parseInt(System.getenv('APP_BUILD') ?: '1')
+        versionName "1.0." + (System.getenv('APP_BUILD') ?: '1')
+    }
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('KS_FILE') ?: 'release.jks')
+            storePassword System.getenv('KS_PASS') ?: ''
+            keyAlias 'hexa'
+            keyPassword System.getenv('KS_PASS') ?: ''
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.release }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
