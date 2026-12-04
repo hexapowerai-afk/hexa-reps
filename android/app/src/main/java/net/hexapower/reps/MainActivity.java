@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         TrackService.ensureChannels(this);
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#141416"));
+        web.setBackgroundColor(Color.TRANSPARENT); // splash logo shows until the page paints
         setContentView(web);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);

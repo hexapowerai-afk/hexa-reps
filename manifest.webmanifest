@@ -6,7 +6,7 @@
  "display": "standalone",
  "dir": "rtl",
  "lang": "ar",
- "background_color": "#1c1c1f",
+ "background_color": "#000000",
  "theme_color": "#18181a",
  "icons": [
   {
@@ -22,13 +22,13 @@
    "purpose": "any"
   },
   {
-   "src": "/icon-192.png",
+   "src": "/icon-192-maskable.png",
    "sizes": "192x192",
    "type": "image/png",
    "purpose": "maskable"
   },
   {
-   "src": "/icon-512.png",
+   "src": "/icon-512-maskable.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
