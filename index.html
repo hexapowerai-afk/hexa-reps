@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>هيكسا باور | جديدنا وعروضنا</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: showroom launch night — dramatic, glossy, confident
+   IDEA: a covered car on a lit stage; the reveal is the offer
+   PICTURE: red-silk car on a glowing platform + three hexagon-framed offer cards
+   COLOUR and TYPE: black ground, signal red #ff1a1a, chrome silver; Cairo 900 chrome titles, Tajawal body
+   LAYOUT: nav, hero with countdown, three cards, QR stand, footer */
+:root{color-scheme:dark;--bg:#050506;--panel:#0d0d10;--ink:#f4f4f6;--mut:#b9b9c2;--red:#ff1a1a;--red2:#b00000;--line:rgba(255,40,40,.55)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Tajawal,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.chrome{font-family:Cairo,sans-serif;font-weight:900;line-height:1.05;background:linear-gradient(180deg,#fff 0%,#e9e9ee 35%,#8d8d96 52%,#f7f7fa 60%,#b6b6bf 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #2a0000) drop-shadow(0 0 18px rgba(255,26,26,.45))}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 34px;border:1.5px solid var(--red);background:linear-gradient(180deg,#2a0505,#0b0000);color:#fff;font:700 17px Cairo,sans-serif;cursor:pointer;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%);transition:.25s;text-decoration:none;box-shadow:inset 0 0 18px rgba(255,26,26,.35)}
+.btn:hover,.btn:focus-visible{background:linear-gradient(180deg,#ff2a2a,#a10000);outline:none}
+.btn .ar{color:var(--red);font-size:20px;letter-spacing:-6px;transition:.25s}.btn:hover .ar{color:#fff;transform:translateX(-4px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<style>
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main,nav,footer{position:relative;z-index:1}
+nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:10px max(4vw,14px);background:linear-gradient(180deg,rgba(0,0,0,.95),rgba(8,0,0,.85));border-bottom:1px solid var(--line);box-shadow:0 4px 30px rgba(255,0,0,.18);backdrop-filter:blur(8px)}
+nav img{height:36px;display:block}
+nav ul{list-style:none;display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0}
+nav li a{display:block;padding:10px 16px;text-decoration:none;font:700 15px Cairo,sans-serif;color:#ddd;border-bottom:2px solid transparent;transition:.2s}
+nav li a:hover,nav li a.on{color:#fff;border-color:var(--red);text-shadow:0 0 12px var(--red)}
+@media(max-width:700px){nav{justify-content:center}nav img{height:30px}nav li a{padding:8px 10px;font-size:14px}}
+</style>
+<nav>
+  <a href="#top" aria-label="هيكسا باور"><img src="img/logo_nav.jpg" alt="HEXA POWER"></a>
+  <ul>
+    <li><a href="#top" class="on">الرئيسية</a></li>
+    <li><a href="#new">جديدنا</a></li>
+    <li><a href="#offers">عروضنا</a></li>
+    <li><a href="#once">عرض لمرة واحدة</a></li>
+    <li><a href="#qr">امسح الكود</a></li>
+  </ul>
+</nav>
+
+<main id="top">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:20px;padding:clamp(28px,4vw,56px) max(4vw,16px) 10px;max-width:1320px;margin:auto}
+.hero h1{font-size:clamp(56px,9vw,120px);margin:6px 0 4px}
+.hero .sub{font:700 clamp(19px,2.2vw,26px)/1.4 Cairo,sans-serif;margin:0}
+.hero .sub b{color:var(--red)}
+.tag{display:flex;align-items:center;gap:12px;color:var(--mut);margin:10px 0 18px}
+.tag::before,.tag::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--red))}.tag::after{transform:scaleX(-1)}
+.cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:460px;margin-bottom:22px}
+.cd div{text-align:center;padding:10px 4px;border:1.5px solid var(--red);background:radial-gradient(circle at 50% 0,rgba(255,26,26,.25),#080000 70%);clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px);box-shadow:inset 0 0 20px rgba(255,0,0,.3)}
+.cd b{display:block;font:900 clamp(28px,4vw,44px)/1.1 Cairo,sans-serif;font-variant-numeric:tabular-nums}
+.cd span{font-size:14px;color:var(--mut)}
+.stage{position:relative;perspective:900px}
+.stage img{width:100%;display:block;border-radius:6px;-webkit-mask:radial-gradient(ellipse 62% 70% at 50% 52%,#000 62%,transparent 100%);mask:radial-gradient(ellipse 62% 70% at 50% 52%,#000 62%,transparent 100%);transition:transform .2s ease-out;animation:float 6s ease-in-out infinite}
+@keyframes float{50%{translate:0 -8px}}
+.stage::after{content:"";position:absolute;inset:auto 12% 6% 12%;height:22px;border-radius:50%;background:var(--red);filter:blur(26px);opacity:.55;animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{opacity:.9}}
+.feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:1100px;margin:12px auto 0;padding:0 16px}
+.feat div{text-align:center;padding:12px 6px;border-inline-start:1px solid var(--line);font:700 15px Cairo,sans-serif}
+.feat div:first-child{border:0}
+.feat svg{width:40px;height:40px;display:block;margin:0 auto 6px;stroke:#e8e8ee;fill:none;stroke-width:1.6;filter:drop-shadow(0 0 6px rgba(255,26,26,.6))}
+@media(max-width:860px){.hero{grid-template-columns:1fr;text-align:center}.cd{margin-inline:auto}.stage{order:-1}}
+@media(max-width:520px){.feat{grid-template-columns:repeat(2,minmax(0,1fr))}.feat div:nth-child(3){border:0}}
+</style>
+<section class="hero">
+  <div>
+    <h1 class="chrome">جديدنا</h1>
+    <p class="sub"><b>اكتشف</b> أحدث ما نقدمه من <b>عروض</b> وخصومات حصرية</p>
+    <div class="tag">تقنيات متطورة .. أداء أعلى .. حماية تدوم</div>
+    <div class="cd" data-end="2026-12-16T23:59:59+03:00" aria-live="off">
+      <div><b data-u="d">00</b><span>أيام</span></div><div><b data-u="h">00</b><span>ساعات</span></div><div><b data-u="m">00</b><span>دقائق</span></div><div><b data-u="s">00</b><span>ثواني</span></div>
+    </div>
+    <a class="btn" href="#cards"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.8V3a1.5 1.5 0 0 0-3 0v1.2A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg> تابعونا لاكتشاف الجديد <span class="ar">«</span></a>
+  </div>
+  <div class="stage" id="stage"><img src="img/car.jpg" alt="سيارة مغطاة بشعار هيكسا باور على منصة مضيئة"></div>
+</section>
+<div class="feat">
+  <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="3.5" r="1.5"/><circle cx="20" cy="9" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/><circle cx="7" cy="19.5" r="1.5"/><circle cx="4" cy="9" r="1.5"/><path d="M12 5v4.5M18.6 9.6l-4.3 1.6M16.2 18.2l-2.7-4.2M7.8 18.2l2.7-4.2M5.4 9.6l4.3 1.6"/></svg>تقنيات متطورة</div>
+  <div><svg viewBox="0 0 24 24"><path d="M3 15l2-5c.4-1 1.2-1.6 2.3-1.6h9.4c1.1 0 1.9.6 2.3 1.6l2 5v3H3z"/><circle cx="7" cy="15" r="1.3"/><circle cx="17" cy="15" r="1.3"/><path d="M5 18v2M19 18v2"/></svg>عناية شاملة</div>
+  <div><svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9zM2 9h20M9 3l3 18 3-18"/></svg>حماية فائقة</div>
+  <div><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M8 12l3 3 5-6"/></svg>جودة مضمونة</div>
+</div>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,30px);max-width:1260px;margin:auto;padding:clamp(40px,6vw,80px) max(4vw,16px) 40px}
+.card{position:relative;padding:64px 22px 26px;text-align:center;background:linear-gradient(180deg,#130304,#070708 40%,#0a0000);clip-path:polygon(28px 0,calc(100% - 28px) 0,100% 28px,100% calc(100% - 28px),calc(100% - 28px) 100%,28px 100%,0 calc(100% - 28px),0 28px);transform-style:preserve-3d;transition:transform .15s ease-out;isolation:isolate}
+.card::before{content:"";position:absolute;inset:0;z-index:-1;padding:2px;background:conic-gradient(from var(--a,0deg),#ff1a1a,#400,#fff 12%,#ff1a1a 20%,#300 50%,#ff1a1a 70%,#ff1a1a);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;clip-path:inherit;animation:spin 6s linear infinite}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+.card::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%),rgba(255,30,30,.22),transparent 60%);pointer-events:none}
+.hex{position:absolute;top:12px;left:50%;translate:-50% 0;width:72px;height:62px;display:grid;place-items:center;background:linear-gradient(180deg,#5a0000,#1a0000);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);box-shadow:0 0 30px red}
+.hex svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:2}
+.card h2{font-size:clamp(44px,5.4vw,70px);margin:20px 0 8px}
+.card .lead{font:700 19px Cairo,sans-serif;margin:0}.card .lead+p{color:var(--mut);margin:0 0 6px}
+.ribbon{display:inline-block;margin:-4px 0 10px;padding:4px 24px;font:900 clamp(26px,3vw,36px) Cairo,sans-serif;color:#fff;background:linear-gradient(180deg,#ff2b2b,#a00000);transform:skewX(-12deg);box-shadow:0 0 24px rgba(255,0,0,.6)}
+.ribbon span{display:inline-block;transform:skewX(12deg)}
+.pic{position:relative;margin:12px -6px 6px;aspect-ratio:16/10}
+.pic img{width:100%;height:100%;object-fit:cover;display:block;-webkit-mask:radial-gradient(ellipse 60% 64% at 50% 50%,#000 55%,transparent 100%);mask:radial-gradient(ellipse 60% 64% at 50% 50%,#000 55%,transparent 100%);transition:transform .4s}
+.card:hover .pic img{transform:scale(1.07)}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 22px}
+.mini div{font:700 14px/1.3 Cairo,sans-serif;padding:4px;border-inline-start:1px solid var(--line)}.mini div:first-child{border:0}
+.mini svg{width:30px;height:30px;display:block;margin:0 auto 6px;stroke:#eee;fill:none;stroke-width:1.6}
+.lim{display:inline-flex;gap:8px;align-items:center;padding:4px 18px;margin:0 0 10px;border:1px solid var(--red);font:700 15px Cairo,sans-serif;background:#120000}
+.card .cd{gap:6px;margin:0 auto 22px}.card .cd b{font-size:clamp(24px,2.6vw,32px)}.card .cd span{font-size:13px}
+@media(max-width:980px){.cards{grid-template-columns:minmax(0,1fr);max-width:520px}}
+</style>
+<section class="cards" id="cards">
+  <article class="card" id="offers" data-k="offers">
+    <div class="hex"><svg viewBox="0 0 24 24"><path d="M5 19L19 5"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></div>
+    <h2 class="chrome">عروضنا</h2>
+    <p class="lead">عروض وخصومات مميزة</p><p>لفترة محدودة</p>
+    <div class="pic"><img src="img/gift.jpg" alt="صناديق هدايا مع بطاقة خصم"></div>
+    <div class="mini">
+      <div><svg viewBox="0 0 24 24"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/></svg>باقات<br>متنوعة</div>
+      <div><svg viewBox="0 0 24 24"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>خصومات<br>مميزة</div>
+      <div><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/></svg>عروض<br>حصرية</div>
+    </div>
+    <button class="btn" data-open="offers">استفد من العروض <span class="ar">«</span></button>
+  </article>
+
+  <article class="card" id="new" data-k="new">
+    <div class="hex"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#fff"/></svg></div>
+    <h2 class="chrome">جديدنا</h2>
+    <p class="lead">منتجات وخدمات جديدة</p><p>بأعلى معايير الجودة</p>
+    <div class="pic"><img src="img/car_small.jpg" alt="سيارة مغطاة بقماش أحمر على منصة"></div>
+    <div class="mini">
+      <div><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M8 12l3 3 5-6"/></svg>أداء<br>أفضل</div>
+      <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>تقنيات<br>متطورة</div>
+      <div><svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9zM2 9h20M9 3l3 18 3-18"/></svg>جودة<br>أعلى</div>
+    </div>
+    <button class="btn" data-open="new">اكتشف الجديد <span class="ar">«</span></button>
+  </article>
+
+  <article class="card" id="once" data-k="once">
+    <div class="hex"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9M9.5 2.5h5M12 2.5V6M18.5 6.5l1.5-1.5"/></svg></div>
+    <h2 class="chrome" style="margin-bottom:4px">عرض</h2>
+    <div class="ribbon"><span>لمرة واحدة</span></div>
+    <p class="lead">فرصة حصرية لا تتكرر</p>
+    <div class="pic"><img src="img/watch.jpg" alt="ساعة توقيت مضيئة"></div>
+    <div class="lim"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff1a1a" stroke-width="2"><path d="M6 2h12M6 22h12M7 2c0 6 10 6 10 10S7 16 7 22M17 2c0 6-10 6-10 10s10 4 10 10"/></svg> الوقت محدود</div>
+    <div class="cd" data-end="2026-12-16T23:59:59+03:00">
+      <div><b data-u="d">00</b><span>أيام</span></div><div><b data-u="h">00</b><span>ساعة</span></div><div><b data-u="m">00</b><span>دقيقة</span></div><div><b data-u="s">00</b><span>ثانية</span></div>
+    </div>
+    <button class="btn" data-open="once">اغتنم الفرصة <span class="ar">«</span></button>
+  </article>
+</section>
+
+<style>
+.qr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;max-width:1000px;margin:20px auto 60px;padding:clamp(22px,4vw,44px);background:radial-gradient(circle at 15% 50%,rgba(255,26,26,.22),transparent 55%),#0a0a0c;border:1px solid var(--line);box-shadow:0 0 60px rgba(255,0,0,.15)}
+.qrbox{position:relative;padding:16px;background:#fff;width:232px;height:232px;box-shadow:0 0 0 3px var(--red),0 0 40px rgba(255,26,26,.7)}
+.qrbox canvas,.qrbox img{width:200px!important;height:200px!important;display:block}
+.qrbox::after{content:"";position:absolute;inset:16px;height:3px;background:linear-gradient(90deg,transparent,var(--red),transparent);box-shadow:0 0 12px var(--red);animation:scan 2.6s ease-in-out infinite alternate}
+@keyframes scan{to{transform:translateY(197px)}}
+.qr h2{font-size:clamp(34px,4.4vw,52px);margin:0 0 8px}
+.qr p{color:var(--mut);margin:0 0 18px;max-width:46ch}
+.url{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.url code{direction:ltr;font-size:13px;color:#ccc;overflow-wrap:anywhere;flex:1 1 220px}
+@media(max-width:700px){.qr{grid-template-columns:1fr;text-align:center;margin-inline:16px}.qrbox{margin:auto}.qr p{margin-inline:auto}.url{justify-content:center}}
+</style>
+<section class="qr" id="qr">
+  <div class="qrbox" id="qrc" role="img" aria-label="رمز QR يفتح هذه الصفحة"></div>
+  <div>
+    <h2 class="chrome">امسح .. واكتشف</h2>
+    <p>امسح الكود بكاميرا جوالك للوصول مباشرة إلى باقات العروض وكل ما هو جديد وحصري لدى هيكسا باور. شاركه مع أصدقائك أو اطبعه في المعرض.</p>
+    <div class="url"><code id="u"></code><button class="btn" id="cp">نسخ الرابط <span class="ar">«</span></button></div>
+  </div>
+</section>
+</main>
+
+<style>
+footer{text-align:center;padding:30px 16px 40px;border-top:1px solid var(--line);background:linear-gradient(0deg,#1a0000,transparent)}
+footer p{margin:0;font:700 clamp(20px,3vw,30px) Cairo,sans-serif}footer p+p{font-size:22px;color:var(--mut)}
+footer small{display:block;margin-top:14px;color:#888;font-size:13px}
+dialog{max-width:min(560px,92vw);width:100%;padding:0;border:0;background:transparent;color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.75);backdrop-filter:blur(4px)}
+.dlg{position:relative;padding:30px 26px 26px;background:linear-gradient(180deg,#1a0304,#060607);border:1.5px solid var(--red);box-shadow:0 0 50px rgba(255,0,0,.4);text-align:center;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.dlg h3{font-size:44px;margin:0 0 10px}.dlg ul{text-align:start;padding-inline-start:20px;color:#ddd}.dlg li{margin:6px 0}
+.dlg .x{position:absolute;top:8px;left:8px;width:44px;height:44px;background:none;border:0;color:#fff;font-size:28px;cursor:pointer}
+.toast{position:fixed;bottom:22px;left:50%;translate:-50% 0;z-index:50;padding:10px 22px;background:var(--red);font:700 15px Cairo,sans-serif;opacity:0;transition:.3s;pointer-events:none}.toast.on{opacity:1}
+</style>
+<footer>
+  <p>مع هيكسا باور ..</p>
+  <p>سيارتك دائماً في أفضل حال</p>
+  <small>© هيكسا باور · العروض سارية حتى نفاد الكمية أو انتهاء المدة</small>
+</footer>
+<dialog id="dlg"><div class="dlg"><button class="x" aria-label="إغلاق">×</button><h3 class="chrome" id="dt"></h3><p id="dd"></p><ul id="dl"></ul><button class="btn" id="share">شارك العرض <span class="ar">«</span></button></div></dialog>
+<div class="toast" id="toast">تم نسخ الرابط ✓</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const PAGE_URL = "https://offer.hexa-power.net/";
+const url = PAGE_URL || location.href.split('#')[0];
+const $ = s => document.querySelector(s);
+
+/* countdowns */
+const cds=[...document.querySelectorAll('.cd')];
+const tick=()=>{for(const c of cds){let t=Math.max(0,new Date(c.dataset.end)-Date.now())/1000;
+  const v={d:Math.floor(t/86400),h:Math.floor(t%86400/3600),m:Math.floor(t%3600/60),s:Math.floor(t%60)};
+  for(const b of c.querySelectorAll('b')){const n=String(v[b.dataset.u]).padStart(2,'0');if(b.textContent!==n){b.textContent=n;b.animate?.([{transform:'scale(1.25)',color:'#ff1a1a'},{transform:'none'}],{duration:350})}}}};
+tick();setInterval(tick,1000);
+
+/* card tilt + spotlight */
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+for(const c of document.querySelectorAll('.card')){
+  c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%');
+    if(!still&&e.pointerType==='mouse')c.style.transform=`rotateY(${(x-.5)*10}deg) rotateX(${(.5-y)*8}deg)`});
+  c.addEventListener('pointerleave',()=>c.style.transform='');
+}
+const st=$('#stage'),si=st.querySelector('img');
+st.addEventListener('pointermove',e=>{if(still)return;const r=st.getBoundingClientRect();si.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*8}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*6}deg)`});
+st.addEventListener('pointerleave',()=>si.style.transform='');
+
+/* active nav link */
+const links=[...document.querySelectorAll('nav li a')];
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}},{rootMargin:'-45% 0px -50% 0px'});
+['top','offers','new','once','qr'].forEach(id=>io.observe(document.getElementById(id)));
+
+/* dialogs */
+const info={
+  offers:['عروضنا','باقات وخصومات مختارة لفترة محدودة على خدمات العناية والحماية.',['باقات متنوعة تناسب كل سيارة','خصومات مميزة على خدمات الحماية','عروض حصرية لعملاء هيكسا باور']],
+  new:['جديدنا','أحدث المنتجات والخدمات لدينا بأعلى معايير الجودة.',['أداء أفضل وحماية تدوم','تقنيات متطورة في العناية بالسيارات','جودة أعلى مضمونة']],
+  once:['لمرة واحدة','فرصة حصرية لا تتكرر — تنتهي مع انتهاء العدّاد.',['عرض خاص لفترة محدودة جداً','الكمية محدودة','بادر قبل انتهاء الوقت']]
+};
+const dlg=$('#dlg');
+for(const b of document.querySelectorAll('[data-open]'))b.addEventListener('click',()=>{const [t,d,l]=info[b.dataset.open];
+  $('#dt').textContent=t;$('#dd').textContent=d;$('#dl').innerHTML=l.map(x=>'<li>'+x+'</li>').join('');
+  try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}});
+dlg.querySelector('.x').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+
+/* copy link */
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)};
+const copy=async()=>{try{await navigator.clipboard.writeText(url);toast('تم نسخ الرابط ✓')}catch(e){toast('انسخ الرابط من الأسفل')}};
+$('#cp').addEventListener('click',copy);$('#share').addEventListener('click',copy);
+$('#u').textContent=url;
+
+/* QR */
+try{new QRCode($('#qrc'),{text:url,width:200,height:200,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H})}
+catch(e){$('#qrc').textContent='تعذّر تحميل الكود'}
+
+/* sparks background */
+const cv=$('#fx'),cx=cv.getContext('2d');let W,H,P=[];
+const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};rs();addEventListener('resize',rs);
+const mk=()=>({x:Math.random()*W,y:H+10,v:.4+Math.random()*1.4,r:.6+Math.random()*1.8,a:.3+Math.random()*.7,w:Math.random()*6.28});
+for(let i=0;i<70;i++){const p=mk();p.y=Math.random()*H;P.push(p)}
+const loop=()=>{cx.clearRect(0,0,W,H);for(const p of P){p.y-=p.v;p.w+=.02;p.x+=Math.sin(p.w)*.4;if(p.y<-10)Object.assign(p,mk());
+  cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.28);cx.fillStyle=`rgba(255,${40+p.r*20|0},30,${p.a})`;cx.shadowColor='#ff1a1a';cx.shadowBlur=8;cx.fill()}
+  requestAnimationFrame(loop)};
+if(!still)loop();
+}
+</script>
+</body>
+</html>
