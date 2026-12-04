@@ -49,7 +49,8 @@ nav li a:hover,nav li a.on{color:#fff;border-color:var(--red);text-shadow:0 0 12
 
 <main id="top">
 <style>
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:20px;padding:clamp(28px,4vw,56px) max(4vw,16px) 10px;max-width:1320px;margin:auto}
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(540px,82vh,780px);display:flex;align-items:center;padding:clamp(40px,6vw,90px) max(5vw,16px)}
+.hero>div:not(.stage){position:relative;z-index:1;max-width:560px}
 .hero h1{font-size:clamp(56px,9vw,120px);margin:6px 0 4px}
 .hero .sub{font:700 clamp(19px,2.2vw,26px)/1.4 Cairo,sans-serif;margin:0}
 .hero .sub b{color:var(--red)}
@@ -59,16 +60,18 @@ nav li a:hover,nav li a.on{color:#fff;border-color:var(--red);text-shadow:0 0 12
 .cd div{text-align:center;padding:10px 4px;border:1.5px solid var(--red);background:radial-gradient(circle at 50% 0,rgba(255,26,26,.25),#080000 70%);clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px);box-shadow:inset 0 0 20px rgba(255,0,0,.3)}
 .cd b{display:block;font:900 clamp(28px,4vw,44px)/1.1 Cairo,sans-serif;font-variant-numeric:tabular-nums}
 .cd span{font-size:14px;color:var(--mut)}
-.stage{position:relative;perspective:900px}
-.stage img{width:100%;display:block;border-radius:6px;-webkit-mask:radial-gradient(ellipse 62% 70% at 50% 52%,#000 62%,transparent 100%);mask:radial-gradient(ellipse 62% 70% at 50% 52%,#000 62%,transparent 100%);transition:transform .2s ease-out;animation:float 6s ease-in-out infinite}
-@keyframes float{50%{translate:0 -8px}}
-.stage::after{content:"";position:absolute;inset:auto 12% 6% 12%;height:22px;border-radius:50%;background:var(--red);filter:blur(26px);opacity:.55;animation:glow 2.4s ease-in-out infinite}
+.stage{position:absolute;inset:0;z-index:-1}
+.stage img{width:100%;height:100%;object-fit:cover;object-position:35% 62%;display:block;transform:scale(1.04);transition:transform .4s ease-out;animation:kb 18s ease-in-out infinite alternate}
+@keyframes kb{to{scale:1.07}}
+.stage::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to left,rgba(5,5,6,.95) 0%,rgba(5,5,6,.75) 34%,rgba(5,5,6,.15) 62%,transparent 80%),linear-gradient(0deg,var(--bg) 0%,transparent 22%),linear-gradient(180deg,rgba(5,5,6,.6),transparent 18%)}
+
+.stage::after{content:"";position:absolute;z-index:1;inset:auto 5% 10% 15%;width:45%;height:26px;border-radius:50%;background:var(--red);filter:blur(34px);opacity:.45;animation:glow 2.4s ease-in-out infinite}
 @keyframes glow{50%{opacity:.9}}
 .feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:1100px;margin:12px auto 0;padding:0 16px}
 .feat div{text-align:center;padding:12px 6px;border-inline-start:1px solid var(--line);font:700 15px Cairo,sans-serif}
 .feat div:first-child{border:0}
 .feat svg{width:40px;height:40px;display:block;margin:0 auto 6px;stroke:#e8e8ee;fill:none;stroke-width:1.6;filter:drop-shadow(0 0 6px rgba(255,26,26,.6))}
-@media(max-width:860px){.hero{grid-template-columns:1fr;text-align:center}.cd{margin-inline:auto}.stage{order:-1}}
+@media(max-width:860px){.hero{text-align:center;justify-content:center;align-items:flex-end;min-height:clamp(600px,92vh,820px)}.hero>div:not(.stage){max-width:none}.cd{margin-inline:auto}.stage img{object-position:42% 40%}.stage::before{background:linear-gradient(0deg,var(--bg) 0%,rgba(5,5,6,.85) 45%,rgba(5,5,6,.2) 75%,rgba(5,5,6,.5) 100%)}}
 @media(max-width:520px){.feat{grid-template-columns:repeat(2,minmax(0,1fr))}.feat div:nth-child(3){border:0}}
 </style>
 <section class="hero">
@@ -81,7 +84,7 @@ nav li a:hover,nav li a.on{color:#fff;border-color:var(--red);text-shadow:0 0 12
     </div>
     <a class="btn" href="#cards"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.8V3a1.5 1.5 0 0 0-3 0v1.2A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg> تابعونا لاكتشاف الجديد <span class="ar">«</span></a>
   </div>
-  <div class="stage" id="stage"><img src="img/car.jpg" alt="سيارة مغطاة بشعار هيكسا باور على منصة مضيئة"></div>
+  <div class="stage" id="stage"><img src="img/car.jpg" alt=""></div>
 </section>
 <div class="feat">
   <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="3.5" r="1.5"/><circle cx="20" cy="9" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/><circle cx="7" cy="19.5" r="1.5"/><circle cx="4" cy="9" r="1.5"/><path d="M12 5v4.5M18.6 9.6l-4.3 1.6M16.2 18.2l-2.7-4.2M7.8 18.2l2.7-4.2M5.4 9.6l4.3 1.6"/></svg>تقنيات متطورة</div>
@@ -219,8 +222,8 @@ for(const c of document.querySelectorAll('.card')){
   c.addEventListener('pointerleave',()=>c.style.transform='');
 }
 const st=$('#stage'),si=st.querySelector('img');
-st.addEventListener('pointermove',e=>{if(still)return;const r=st.getBoundingClientRect();si.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*8}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*6}deg)`});
-st.addEventListener('pointerleave',()=>si.style.transform='');
+document.querySelector('.hero').addEventListener('pointermove',e=>{if(still)return;const r=st.getBoundingClientRect();si.style.transform=`scale(1.04) translate(${((e.clientX-r.left)/r.width-.5)*-14}px,${((e.clientY-r.top)/r.height-.5)*-10}px)`});
+document.querySelector('.hero').addEventListener('pointerleave',()=>si.style.transform='scale(1.04)');
 
 /* active nav link */
 const links=[...document.querySelectorAll('nav li a')];
