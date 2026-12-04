@@ -224,7 +224,8 @@ async function boot(){
     :[['today','اليوم'],['routes','خطتي الأسبوعية'],['map','خريطتي'],['clients','عملائي']];
   $('#tabs').innerHTML=T.map(([k,v])=>`<button data-t="${k}">${v}</button>`).join('');
   $$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));await geoPerm();show(T[0][0]);notifyDue();startWatch();liveHeartbeat();if(IN_APP)appTrack();else enablePush(false);
-  {const qs=new URLSearchParams(location.search),pq=qs.get('plan');if(pq){history.replaceState(null,'','/');setTimeout(()=>openDeepLink(pq),300)}else if(qs.get('myplan')){history.replaceState(null,'','/');setTimeout(myPlanForm,300)}else setTimeout(planAskCheck,1500)}
+  startInbox();
+  {const qs=new URLSearchParams(location.search),pq=qs.get('plan');if(pq){history.replaceState(null,'','/');setTimeout(()=>openDeepLink(pq),300)}else if(qs.get('client')){const ci=+qs.get('client');history.replaceState(null,'','/');setTimeout(()=>openClientLink(ci),300)}else if(qs.get('myplan')){history.replaceState(null,'','/');setTimeout(myPlanForm,300)}else setTimeout(planAskCheck,1500)}
   if(me.role==='rep')setInterval(planAskCheck,60000);
 }
 
@@ -332,28 +333,78 @@ function clientForm(c,preset){const isNew=!c;const admin=ME.role==='admin';c=c||
 }
 function nearestRegion(la,lo){let b=null,bd=1e9;REG.forEach(r=>{if(r.center_lat==null)return;const d=hv([la,lo],[r.center_lat,r.center_lng]);if(d<bd){bd=d;b=r}});return bd<150?b:null}
 async function delClient(c){if(!confirm(`حذف "${c.name}" وكل زياراته نهائيًا؟`))return;const {error}=await sb.from('hx_clients').delete().eq('id',c.id);if(error)return toast(error.message);closeModal();await refresh();toast('تم الحذف')}
+// Arabic follow-up time detection from a visit note. Returns {at:Date,label,match} or null.
+function parseFollow(text,now=new Date(),workStart='16:00',workDays=null){
+  if(!text)return null;
+  let t=' '+String(text).replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+    .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,' ')+' ';
+  const NUM={'واحد':1,'واحده':1,'اثنين':2,'اتنين':2,'ثنين':2,'ثلاث':3,'ثلاثه':3,'تلات':3,'تلاته':3,'اربع':4,'اربعه':4,'خمس':5,'خمسه':5,'ست':6,'سته':6,'سبع':7,'سبعه':7,'ثمان':8,'ثمانيه':8,'تمن':8,'تسع':9,'تسعه':9,'عشر':10,'عشره':10,'نص':0.5,'نصف':0.5,'ربع':0.25};
+  const R=6e4,H=36e5,D=864e5;
+  // Riyadh wall-clock helpers
+  const rz=d=>new Date(d.getTime()+3*H), fromRz=(y,mo,da,h,mi)=>new Date(Date.UTC(y,mo,da,h-3,mi));
+  const dayAt=(addDays,h,mi)=>{const z=rz(now);return fromRz(z.getUTCFullYear(),z.getUTCMonth(),z.getUTCDate()+addDays,h,mi)};
+  const ws=String(workStart||'16:00').split(':').map(Number);
+  // explicit clock time: الساعه 5 / الساعه 5:30 العصر / 7 مساء
+  let clock=null;const cm=t.match(/(?:الساعه|ساعه)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(الصبح|صباحا|ص|الظهر|ظهرا|العصر|عصرا|المغرب|مساء|مساءا|المسا|بالليل|الليل|م)?\s/)||t.match(/\s(\d{1,2})(?:[:.](\d{2}))?\s*(الصبح|صباحا|الظهر|ظهرا|العصر|عصرا|المغرب|مساء|مساءا|المسا|بالليل)\s/);
+  if(cm){let h=+cm[1],mi=+(cm[2]||0);const ap=cm[3]||'';if(/صب|^ص$/.test(ap)){if(h==12)h=0}else if(ap){if(h<12)h+=12}else if(h<8)h+=12;if(h<24&&mi<60)clock=[h,mi]}
+  const n=w=>w==null||w===''?1:(/^\d+(\.\d+)?$/.test(w)?+w:(NUM[w]??1));
+  const NW='(\\d+(?:\\.\\d+)?|'+Object.keys(NUM).join('|')+')?';
+  let m,at=null,label='';
+  const u=(re)=>t.match(new RegExp('(?:بعد|خلال|كمان|في خلال)\\s+'+NW+'\\s*'+re));
+  if((m=u('(دقيقه|دقايق|دقائق|دقيقتين)'))){const k=/تين$/.test(m[2])?2:n(m[1]);at=new Date(now.getTime()+k*R);label=`بعد ${k} دقيقة`}
+  else if((m=u('(ساعتين|ساعات|ساعه)'))){const k=m[2]==='ساعتين'?2:n(m[1]);at=new Date(now.getTime()+k*H);label=k===0.5?'بعد نصف ساعة':k===0.25?'بعد ربع ساعة':`بعد ${k===2?'ساعتين':k===1?'ساعة':k+' ساعات'}`}
+  else if((m=u('(يومين|ايام|يوم)'))){const k=m[2]==='يومين'?2:n(m[1]);at=dayAt(k,...(clock||ws));label=`بعد ${k===2?'يومين':k===1?'يوم':k+' أيام'}`}
+  else if((m=u('(اسبوعين|اسابيع|اسبوع|جمعتين|جمعه)'))){const k=/ين$/.test(m[2])?2:n(m[1]);at=dayAt(7*k,...(clock||ws));label=`بعد ${k===2?'أسبوعين':k===1?'أسبوع':k+' أسابيع'}`}
+  else if((m=u('(شهرين|اشهر|شهور|شهر)'))){const k=m[2]==='شهرين'?2:n(m[1]);const z=rz(now);at=fromRz(z.getUTCFullYear(),z.getUTCMonth()+k,z.getUTCDate(),...(clock||ws));label=`بعد ${k===2?'شهرين':k===1?'شهر':k+' أشهر'}`}
+  else if(/\s(بعد بكره|بعد بكرا|بعد غد|بعد الغد)\s/.test(t)){at=dayAt(2,...(clock||ws));label='بعد بكرة'}
+  else if(/\s(بكره|بكرا|غدا|الغد|باكر)\s/.test(t)){at=dayAt(1,...(clock||ws));label='بكرة'}
+  else if(/(الاسبوع|الجمعه)\s+(الجاي|القادم|المقبل|الياي|اللي جاي)/.test(t)){at=dayAt(7,...(clock||ws));label='الأسبوع الجاي'}
+  else if(/الشهر\s+(الجاي|القادم|المقبل|الياي|اللي جاي)/.test(t)){const z=rz(now);at=fromRz(z.getUTCFullYear(),z.getUTCMonth()+1,z.getUTCDate(),...(clock||ws));label='الشهر الجاي'}
+  else if(/(اخر|نهايه|نهايت)\s+(الاسبوع|الاسبوع ده|هالاسبوع)/.test(t)){const z=rz(now);let k=(4-z.getUTCDay()+7)%7;if(!k)k=7;at=dayAt(k,...(clock||ws));label='آخر الأسبوع'}
+  else if((m=t.match(/(?:يوم\s+)?(الاحد|الاثنين|الاتنين|الثلاثاء|الثلاثا|التلات|الاربعاء|الاربع|الخميس|الجمعه|السبت)\s/))&&/(يوم|تواصل|يتواصل|اتصل|يكلم|راجع|ارجع|زور|موعد|يرد|القادم|الجاي)/.test(t)){
+    const idx={'الاحد':0,'الاثنين':1,'الاتنين':1,'الثلاثاء':2,'الثلاثا':2,'التلات':2,'الاربعاء':3,'الاربع':3,'الخميس':4,'الجمعه':5,'السبت':6}[m[1]];
+    const z=rz(now);let k=(idx-z.getUTCDay()+7)%7;if(!k)k=7;at=dayAt(k,...(clock||ws));label='يوم '+['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][idx]}
+  else if(/\s(الليله|اليوم المسا|اليوم مساء|اخر اليوم|المسا|بالليل)\s/.test(t)||clock){const z=rz(now);const [h,mi]=clock||[19,0];at=dayAt(0,h,mi);if(at<=now)at=dayAt(1,h,mi);label=clock?'الساعة المحددة':'الليلة'}
+  if(!at||isNaN(at))return null;
+  // day-based follow-ups that land on a day off move to the next working day
+  if(workDays&&workDays.length&&at-now>=20*H){let g=0;while(!workDays.includes(rz(at).getUTCDay())&&g++<7)at=new Date(at.getTime()+D)}
+  if(at-now<5*R)at=new Date(now.getTime()+5*R);
+  return {at,label}}
+
+const fmtAt=d=>d.toLocaleString('ar-SA-u-ca-gregory',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit',timeZone:'Asia/Riyadh'});
+const toLocalInput=d=>new Date(d.getTime()+3*36e5).toISOString().slice(0,16);
 function visitForm(c,o={}){const p=o.plan;const admin=ME.role==='admin';
   const box=modal(`${o.arrived?`<div class="pill ok" style="margin-bottom:8px">📍 أنت عند العميل الآن (${o.dist} م)</div>`:''}
   <h3>${o.arrived?'تأكيد الزيارة':'تسجيل زيارة'} — ${esc(c.name)}</h3>
   ${p?`<div style="color:var(--mut);font-size:13px">ضمن خطة ${dayLabel(p.planned_on)}${p.planned_time?' — الموعد '+fmtT(toMin(p.planned_time)):''}</div>`:''}
   <label>نتيجة الزيارة *</label><select id="vOut"><option value="">اختر…</option>${OUTCOMES.map(x=>`<option>${x}</option>`).join('')}</select>
   <label>تقرير الزيارة: ماذا حصل؟ *</label><textarea id="vNo" placeholder="مثال: قابلت المسؤول أ/ أحمد، عرضت أسعار الحماية والتظليل، طلب عينة نانو وسيرد خلال أسبوع"></textarea>
+  <div id="vFuBox" class="hide" style="margin:6px 0;padding:8px 10px;border:1px solid var(--pri);border-radius:10px;background:rgba(225,29,46,.08)">
+   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>🔔 تذكير متابعة تلقائي:</b><span id="vFuTxt"></span><button type="button" class="btn g s" id="vFuEd">تعديل</button><button type="button" class="btn g s" id="vFuNo">إلغاء التذكير</button></div>
+   <input id="vFuAt" type="datetime-local" class="hide" style="margin-top:6px"></div>
   <div class="row"><div><label>الخطوة التالية</label><input id="vNx" placeholder="مثال: إرسال عرض سعر"></div><div><label>موعد متابعة (يضيف تذكيرًا)</label><input id="vFu" type="date"></div></div>
+  <div style="font-size:12px;color:var(--mut)">💡 اكتب بالتقرير متى ترجع للعميل (مثل: «بعد ساعة»، «بكرة الساعة 5»، «بعد أسبوع») ويذكّرك النظام لحاله بالموعد.</div>
   ${admin?`<label>تاريخ الزيارة</label><input id="vDt" type="date" value="${today()}">`:''}
   <div class="err" id="vErr"></div><div class="fl"><button class="btn ok" id="vSave">حفظ وتأكيد الزيارة</button>
   ${p&&p.status==='planned'?'<button class="btn g" id="vSkip">لم تتم — تخطي</button>':''}<button class="btn g" onclick="this.closest('#modal').classList.add('hide')">لاحقًا</button></div>
   <div style="margin-top:12px;font-size:13px;color:var(--mut)" id="vHist">جارِ تحميل الزيارات السابقة…</div>`);
   sb.from('hx_visits').select('*').eq('client_id',c.id).order('visited_at',{ascending:false}).limit(8).then(({data})=>{const h=$('#vHist');if(h)h.innerHTML=data?.length?'<b>آخر الزيارات</b>'+data.map(v=>`<div style="border-top:1px solid var(--line);padding:5px 0">${fmtD(v.visited_at)} — ${esc(v.outcome||'')} ${esc((v.notes||'').slice(0,160))}</div>`).join(''):'لا توجد زيارات سابقة'});
   if($('#vSkip'))$('#vSkip').onclick=()=>skipForm(p,c);
+  let FU=null,fuOff=false,fuManual=false;
+  const fuShow=()=>{const b=$('#vFuBox');if(!b)return;if(FU&&!fuOff){b.classList.remove('hide');$('#vFuTxt').textContent=fmtAt(FU.at)+(FU.label&&!fuManual?` (من «${FU.label}»)`:'')}else b.classList.add('hide')};
+  $('#vNo').addEventListener('input',()=>{if(fuManual)return;const r=parseFollow($('#vNo').value,new Date(),SET.work_start,SET.work_days);if(r&&(!FU||+r.at!==+FU.at))fuOff=false;FU=r;fuShow()});
+  $('#vFuNo').onclick=()=>{fuOff=true;fuShow()};
+  $('#vFuEd').onclick=()=>{const i=$('#vFuAt');i.classList.toggle('hide');if(FU)i.value=toLocalInput(FU.at)};
+  $('#vFuAt').onchange=e=>{const v=e.target.value;if(!v)return;FU={at:new Date(v+':00+03:00'),label:''};fuManual=true;fuShow()};
   $('#vSave').onclick=async()=>{const out=$('#vOut').value,notes=$('#vNo').value.trim(),min=SET.report_min_chars||0;
     if(!out)return $('#vErr').textContent='اختر نتيجة الزيارة';if(notes.length<min)return $('#vErr').textContent=`اكتب تقريرًا مختصرًا عن الزيارة (${min} حرفًا على الأقل)`;
     $('#vSave').disabled=true;let pos=o.pos||LASTPOS||null;if(!pos&&GEO_PERM==='granted')try{pos=await gps()}catch{}
     const dist=pos?Math.round(hv(pos,[c.lat,c.lng])*1000):null;
     const dt=admin&&$('#vDt').value!==today()?$('#vDt').value+'T12:00:00+03:00':new Date().toISOString();
     const rep=admin?c.rep_id:ME.id;
-    const {error}=await sb.from('hx_visits').insert({client_id:c.id,rep_id:rep,visited_at:dt,outcome:out,notes,next_step:$('#vNx').value.trim()||null,follow_up_on:$('#vFu').value||null,lat:pos?.[0],lng:pos?.[1],distance_m:admin?null:dist,plan_id:p?.id||null});
+    const {error}=await sb.from('hx_visits').insert({client_id:c.id,rep_id:rep,visited_at:dt,outcome:out,notes,next_step:$('#vNx').value.trim()||null,follow_up_on:FU&&!fuOff?new Date(FU.at.getTime()+3*36e5).toISOString().slice(0,10):($('#vFu').value||null),follow_up_at:FU&&!fuOff?FU.at.toISOString():null,lat:pos?.[0],lng:pos?.[1],distance_m:admin?null:dist,plan_id:p?.id||null});
     if(error){$('#vSave').disabled=false;return $('#vErr').textContent=error.message}
-    if(!admin&&dist!=null&&dist>500)toast(`تم الحفظ — تنبيه: موقعك يبعد ${dist} م عن العميل`,5000);else toast('تم تأكيد الزيارة وحفظ التقرير ✓');
+    if(!admin&&dist!=null&&dist>500)toast(`تم الحفظ — تنبيه: موقعك يبعد ${dist} م عن العميل`,5000);else toast(FU&&!fuOff?'تم الحفظ ✓ — سنذكّرك '+fmtAt(FU.at):'تم تأكيد الزيارة وحفظ التقرير ✓',FU&&!fuOff?5000:undefined);
     closeModal();await refresh()};
 }
 function remForm(c){const box=modal(`<h3>تذكير زيارة — ${esc(c.name)}</h3>
@@ -777,7 +828,7 @@ const APK_URL='https://github.com/hexapowerai-afk/hexa-reps/releases/latest/down
 function appTrack(){if(!IN_APP||ME?.role!=='rep'||!ME.track_token)return;try{HexaApp.startTracking(JSON.stringify({token:ME.track_token,url:TRACK_URL,start:String(SET.track_start||'08:00').slice(0,5),end:String(SET.track_end||'22:00').slice(0,5),remind:selfMode()?String(SET.plan_remind_at||'10:00').slice(0,5):'',days:(SET.work_days||[0,1,2,3,4,6]).join(',')}))}catch(e){console.warn(e)}}
 let SWREG=null;
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').then(r=>{SWREG=r}).catch(()=>{});
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='open'){const u=new URL(e.data.url);if(u.searchParams.get('myplan'))myPlanForm();else openDeepLink(u.searchParams.get('plan'))}});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='open'){const u=new URL(e.data.url);if(u.searchParams.get('myplan'))myPlanForm();else if(u.searchParams.get('client'))openClientLink(+u.searchParams.get('client'));else openDeepLink(u.searchParams.get('plan'))}});
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
 const pushSupported=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
@@ -964,9 +1015,22 @@ async function pgDash(){const t=today();const reps=REPS.filter(r=>r.role==='rep'
   $$('[data-vr]').forEach(x=>x.onclick=()=>showReport(+x.dataset.vr));
 }
 
+// ---------- inbox: follow-ups, praise and sales messages (hx_notify) ----------
+function openClientLink(id){const c=CL.find(x=>x.id===id);if(!c)return toast('العميل غير موجود');visitForm(c)}
+let INBOX_CH=null;
+function startInbox(){if(!ME||INBOX_CH)return;
+  const show1=async m=>{if(m.seen_at)return;const patch={seen_at:new Date().toISOString()};
+    if(IN_APP&&!m.app_at){try{HexaApp.notify(m.title,m.body||'',m.url||'/')}catch{}patch.app_at=patch.seen_at}
+    const praise=/praise|sale/.test(m.kind);
+    toast(`${m.title}${m.body?' — '+m.body:''}`,praise?7000:9000);
+    if(m.kind==='followup'&&m.url){const ci=+(new URLSearchParams(m.url.split('?')[1]||'').get('client'));if(ci&&ME.role==='rep')setTimeout(()=>{if($('#modal')?.classList.contains('hide'))openClientLink(ci)},1500)}
+    await sb.from('hx_notify').update(patch).eq('id',m.id)};
+  const poll=async()=>{const {data}=await sb.from('hx_notify').select('*').eq('user_id',ME.id).is('seen_at',null).gte('created_at',new Date(Date.now()-864e5).toISOString()).order('id').limit(5);for(const m of data||[])await show1(m)};
+  poll();setInterval(poll,60000);
+  INBOX_CH=sb.channel('hx-inbox').on('postgres_changes',{event:'INSERT',schema:'public',table:'hx_notify',filter:`user_id=eq.${ME.id}`},pl=>show1(pl.new)).subscribe()}
 function pgRem(){const t=today();
   $('#main').innerHTML=`<div class="pg"><div class="card"><h3>التذكيرات المفتوحة</h3><div class="tw"><table class="t"><thead><tr><th>التاريخ</th><th>العميل</th><th>المندوب</th><th>ملاحظة</th><th></th></tr></thead><tbody>
-  ${REM.map(r=>{const c=CL.find(x=>x.id===r.client_id);return `<tr><td>${r.due_on<t?'<span class="pill bad">':r.due_on===t?'<span class="pill warn">':'<span class="pill">'}${fmtD(r.due_on)}</span></td><td>${esc(c?.name||'')}</td><td>${esc(repName(r.rep_id))}</td><td>${esc(r.note||'')}</td>
+  ${REM.map(r=>{const c=CL.find(x=>x.id===r.client_id);return `<tr><td>${r.due_on<t?'<span class="pill bad">':r.due_on===t?'<span class="pill warn">':'<span class="pill">'}${fmtD(r.due_on)}${r.due_at?' · '+new Date(r.due_at).toLocaleTimeString('ar-SA',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Riyadh'}):''}</span></td><td>${esc(c?.name||'')}</td><td>${esc(repName(r.rep_id))}</td><td>${r.source==='feedback'?'<span class="pill ok">من تقرير الزيارة</span> ':r.source==='auto'?'<span class="pill warn">تلقائي</span> ':''}${esc(r.note||'')}</td>
    <td class="fl"><button class="btn g s" data-done="${r.id}">تم</button><button class="btn r s" data-rdel="${r.id}">حذف</button></td></tr>`}).join('')||'<tr><td colspan="5">لا توجد تذكيرات</td></tr>'}</tbody></table></div></div>
   <div class="card"><h3>عملاء متأخرة زيارتهم (حسب تكرار الزيارة)</h3><div class="list">${dueList().filter(c=>c.next_visit_on).sort((a,b)=>a.next_visit_on.localeCompare(b.next_visit_on)).map(itemHtml).join('')||'—'}</div></div></div>`;
   bindList();$$('[data-rdel]').forEach(b=>b.onclick=async()=>{await sb.from('hx_reminders').delete().eq('id',b.dataset.rdel);await refresh()});

@@ -260,6 +260,12 @@ public class TrackService extends Service implements LocationListener {
                         while ((line = r.readLine()) != null) sb.append(line);
                     }
                     JSONObject j = new JSONObject(sb.toString());
+                    org.json.JSONArray al = j.optJSONArray("alerts");
+                    if (al != null) for (int k = 0; k < al.length(); k++) {
+                        JSONObject m = al.optJSONObject(k);
+                        if (m == null) continue;
+                        alert(this, m.optString("title"), m.optString("body"), m.optString("url", "/"), 2000 + (int) (m.optLong("id") % 100000));
+                    }
                     JSONObject a = j.optJSONObject("arrived");
                     if (a != null) {
                         long plan = a.optLong("plan");
