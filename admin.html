@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>HEXA POWER | لوحة التحكم</title>
+<link rel="icon" href="img/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08080a;--side:#0d0d10;--card:#121216;--line:#25252c;--ink:#f2f2f4;--mut:#9b9ba6;--red:#e5161d;--ok:#22c55e;--warn:#f5a524}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Tajawal,system-ui,sans-serif}
+h1,h2,h3{font-family:Cairo,sans-serif;margin:0;line-height:1.25}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:7px 14px;border-radius:10px;border:1px solid var(--line);background:#18181d;cursor:pointer;font:700 14px Cairo,sans-serif;text-decoration:none;color:#fff;white-space:nowrap}
+.btn:hover{background:#202026}.btn.p{background:var(--red);border-color:var(--red)}.btn.d{color:#ff8a8a}.btn.s{min-height:32px;padding:4px 10px;font-size:13px}
+input,select,textarea{width:100%;background:#0a0a0c;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:15px}
+textarea{min-height:84px}
+label{display:block;font:700 13px Cairo,sans-serif;color:#cfcfd6;margin-bottom:4px}
+.ltr{direction:ltr;unicode-bidi:isolate}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+#login form{width:min(380px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;display:grid;gap:12px}
+#login img{height:44px;margin:0 auto 6px;display:block}
+#app{display:none;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+#app.on{display:grid}
+aside{background:var(--side);border-inline-end:1px solid var(--line);padding:16px 10px;position:sticky;top:0;height:100vh;overflow:auto}
+aside img{height:36px;margin:4px 8px 16px}
+aside button{display:flex;width:100%;align-items:center;gap:8px;padding:9px 12px;border:0;background:none;border-radius:10px;cursor:pointer;font:700 14px Cairo,sans-serif;color:#cfcfd6;text-align:start}
+aside button.on,aside button:hover{background:#1b1b21;color:#fff}
+aside .grp{font-size:11px;color:#6d6d78;margin:14px 12px 4px}
+main{padding:22px clamp(14px,3vw,30px) 60px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.hd h2{font-size:24px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi b{display:block;font:900 28px Cairo,sans-serif}.kpi span{color:var(--mut);font-size:13px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid #1e1e24;text-align:start;vertical-align:top}
+th{color:var(--mut);font-weight:700;background:#0f0f13;position:sticky;top:0}
+td.n{text-align:end;font-variant-numeric:tabular-nums}
+tr:hover td{background:#16161b}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;border:1px solid #33333c;background:#18181d}
+.pill.g{color:#4ade80;border-color:#1f6b3b}.pill.r{color:#ff8a8a;border-color:#6b1f1f}.pill.y{color:#fbbf24;border-color:#6b5a1f}
+.bar{height:8px;border-radius:9px;background:#22222a;overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form .full{grid-column:1/-1}
+.chk{display:flex;align-items:center;gap:8px}.chk input{width:20px;height:20px;accent-color:var(--red)}
+dialog{width:min(860px,96vw);max-height:92vh;padding:0;border:1px solid #2c2c34;border-radius:18px;background:#0f0f12;color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0f0f12;z-index:2}
+.db{padding:16px 18px}
+.df{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line);position:sticky;bottom:0;background:#0f0f12}
+.specrow{display:grid;grid-template-columns:1.2fr 1.2fr .9fr .6fr 1fr auto;gap:6px;margin-bottom:6px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;border:1px solid #444;padding:10px 18px;border-radius:12px;z-index:99;display:none}
+.toast.on{display:block}
+.qr{background:#fff;padding:10px;border-radius:12px;display:inline-block}
+.mut{color:var(--mut)}.small{font-size:12px}
+.daily{display:flex;align-items:flex-end;gap:3px;height:120px;padding-top:6px}
+.daily div{flex:1;background:linear-gradient(180deg,#ff4a4a,#7a0b0f);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+@media(max-width:820px){#app.on{grid-template-columns:1fr}aside{position:static;height:auto;display:flex;flex-wrap:wrap;gap:4px}aside button{width:auto}aside .grp,aside img{display:none}.form,.grid2{grid-template-columns:1fr}.specrow{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<section id="login">
+  <form id="lf">
+    <img src="img/logo.png" alt="HEXA POWER">
+    <h2 style="text-align:center;font-size:20px">لوحة تحكم منصة الثقة والتحقق</h2>
+    <div><label for="le">البريد الإلكتروني</label><input id="le" type="email" class="ltr" autocomplete="username" required></div>
+    <div><label for="lp">كلمة المرور</label><input id="lp" type="password" class="ltr" autocomplete="current-password" required></div>
+    <button class="btn p" style="justify-content:center">دخول</button>
+    <p id="lmsg" class="mut small" style="margin:0;text-align:center"></p>
+    <a href="./" class="mut small" style="text-align:center">العودة للمنصة</a>
+  </form>
+</section>
+
+<div id="app">
+  <aside id="nav">
+    <img src="img/logo.png" alt="HEXA POWER">
+    <button data-v="dash" class="on">لوحة المؤشرات</button>
+    <div class="grp">المحتوى</div>
+    <button data-v="tv_certificates">الشهادات والوثائق</button>
+    <button data-v="tv_products">المنتجات والمواصفات</button>
+    <button data-v="tv_categories">فئات المنتجات</button>
+    <button data-v="tv_news">جديدنا</button>
+    <div class="grp">الشركاء</div>
+    <button data-v="tv_centers">مراكز العناية</button>
+    <button data-v="tv_stands">الاستاندات والبنرات</button>
+    <div class="grp">التحقق والضمان</div>
+    <button data-v="rolls">الأرقام التسلسلية</button>
+    <button data-v="alerts">تنبيهات الاشتباه</button>
+    <button data-v="warranties">الضمانات المسجلة</button>
+    <button data-v="tv_reports">البلاغات</button>
+    <div class="grp">النظام</div>
+    <button data-v="settings">الإعدادات</button>
+    <button data-v="tv_admins">المستخدمون والصلاحيات</button>
+    <button data-v="audit">سجل التعديلات</button>
+    <button id="out" style="color:#ff8a8a">تسجيل الخروج</button>
+  </aside>
+  <main id="main"></main>
+</div>
+<dialog id="dlg"><div class="dh"><h3 id="dT"></h3><button class="btn s" id="dX">✕</button></div><div class="db" id="dB"></div><div class="df" id="dF"></div></dialog>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const SITE='https://offer.hexa-power.net/';
+const sb=supabase.createClient('https://yleyedckqryiptmkmxoe.supabase.co','sb_publishable_uRivSZFugDstrqgY1Fzs1A_vK4wBMes');
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)};
+const dlg=$('#dlg');$('#dX').onclick=()=>dlg.close();
+const openD=(t,b,f)=>{$('#dT').textContent=t;$('#dB').innerHTML=b;$('#dF').innerHTML=f||'';dlg.showModal()};
+let ME={},CERTS=[],PRODS=[],CATS=[],CENTERS=[];
+const REL={authorized_dealer:'وكيل معتمد',distributor:'موزّع',partner_center:'مركز عناية شريك',center:'مركز يستخدم منتجاتنا'};
+const DT={certificate:'شهادة',registration:'تسجيل',test_report:'تقرير اختبار',origin:'شهادة منشأ',conformity:'شهادة مطابقة',other:'وثيقة'};
+const NK={product:'منتج جديد',tech:'تقنية',certificate:'اعتماد',spec:'تحديث مواصفات',warranty:'الضمان',innovation:'ابتكار',news:'خبر',tip:'إرشادات'};
+const RS={in_stock:'في المستودع',shipped:'مشحون',received:'مستلم',in_use:'قيد الاستخدام',finished:'منتهي',blocked:'موقوف'};
+
+/* ---------- table configs ---------- */
+const CFG={
+ tv_certificates:{title:'الشهادات والوثائق',key:'id',order:'sort',cols:['sort','title_ar','doc_type','issuer','valid_until','published'],fields:[
+  ['title_ar','العنوان (عربي)','text',1],['title_en','العنوان (إنجليزي)','text',1],['short_ar','اسم مختصر للشارة (عربي)'],['short_en','اسم مختصر (إنجليزي)'],
+  ['doc_type','نوع الوثيقة','select',0,DT],['issuer','الجهة المصدرة'],['number','رقم الوثيقة'],['sort','الترتيب','number'],
+  ['issued_on','تاريخ الإصدار','date'],['valid_until','صالحة حتى','date'],['scope_ar','النطاق (عربي)','textarea'],['scope_en','النطاق (إنجليزي)','textarea'],
+  ['file_url','ملف الوثيقة (صورة أو PDF)','file'],['thumb_url','صورة مصغرة','file'],['show_in_hero','إظهار كشارة في أعلى الصفحة','bool'],['published','منشورة','bool']]},
+ tv_products:{title:'المنتجات والمواصفات',key:'id',order:'category_key,sort',cols:['category_key','sort','name_ar','warranty_years','published'],fields:[
+  ['slug','المعرّف (إنجليزي بدون مسافات)','text',1],['category_key','الفئة','cat',1],['name_ar','الاسم (عربي)','text',1],['name_en','الاسم (إنجليزي)','text',1],
+  ['tier','المستوى (1-4 لأفلام PPF)','number'],['sort','الترتيب','number'],['summary_ar','وصف مختصر (عربي)','textarea'],['summary_en','وصف مختصر (إنجليزي)','textarea'],
+  ['specs','المواصفات الفنية','specs'],['features_ar','المميزات (عربي) — سطر لكل ميزة','lines'],['features_en','المميزات (إنجليزي)','lines'],
+  ['warranty_years','مدة الضمان (سنوات)','number'],['maintenance_months','مواعيد الصيانة بالأشهر بعد التركيب (مثال: 6,12,24)','ints'],
+  ['warranty_terms_ar','شروط الضمان والاستثناءات (عربي)','textarea'],['warranty_terms_en','شروط الضمان (إنجليزي)','textarea'],
+  ['maintenance_ar','تعليمات العناية (عربي)','textarea'],['maintenance_en','تعليمات العناية (إنجليزي)','textarea'],
+  ['tests_ar','نتائج الاختبارات (عربي)','textarea'],['tests_en','نتائج الاختبارات (إنجليزي)','textarea'],
+  ['cert_ids','الشهادات المرتبطة','certs'],['roll_products','أسماء المنتج في نظام الرولات (للربط بالتحقق)','tags'],['published','منشور','bool']]},
+ tv_categories:{title:'فئات المنتجات',key:'key',order:'sort',cols:['sort','key','name_ar','name_en'],fields:[
+  ['key','المعرّف','text',1],['sort','الترتيب','number'],['name_ar','الاسم (عربي)','text',1],['name_en','الاسم (إنجليزي)','text',1],['intro_ar','مقدمة (عربي)','textarea'],['intro_en','مقدمة (إنجليزي)','textarea']]},
+ tv_news:{title:'جديدنا',key:'id',order:'published_at.desc',cols:['published_at','kind','title_ar','published'],fields:[
+  ['title_ar','العنوان (عربي)','text',1],['title_en','العنوان (إنجليزي)'],['kind','النوع','select',0,NK],['published_at','تاريخ النشر','date'],
+  ['body_ar','النص (عربي)','textarea'],['body_en','النص (إنجليزي)','textarea'],['link','رابط (اختياري)'],['published','منشور','bool']]},
+ tv_centers:{title:'مراكز العناية',key:'code',order:'name_ar',cols:['code','name_ar','relation','city','active'],qr:'c',fields:[
+  ['code','كود المركز (حروف إنجليزية كبيرة وأرقام)','text',1],['name_ar','اسم المركز (عربي)','text',1],['name_en','اسم المركز (إنجليزي)'],
+  ['relation','الصفة الفعلية في التعامل','select',1,REL],['city','المدينة'],['address','العنوان'],['phone','الهاتف'],['whatsapp','واتساب'],['map_url','رابط الموقع على الخريطة'],
+  ['logo_url','شعار المركز','file'],['products','المنتجات المتوفرة لديه','prods'],['rt_partner_code','كود الشريك في نظام الرولات (اختياري)'],
+  ['message_ar','رسالة مخصصة (عربي، اختياري)','textarea'],['message_en','رسالة مخصصة (إنجليزي)','textarea'],['active','نشط','bool'],['is_demo','تجريبي','bool']]},
+ tv_stands:{title:'الاستاندات والبنرات',key:'code',order:'code',cols:['code','center_code','rep_name','delivered_on','active'],qr:'s',fields:[
+  ['code','رقم الاستاند (HP-ST-000000)','text',1],['center_code','المركز','center'],['rep_name','المندوب المسلِّم'],['delivered_on','تاريخ التسليم','date'],
+  ['kind','النوع','select',0,{stand:'استاند',banner:'بنر',sticker:'ملصق'}],['notes','ملاحظات','textarea'],['active','نشط','bool']]},
+ tv_reports:{title:'البلاغات',key:'id',order:'at.desc',cols:['at','serial','center_text','message','status'],noadd:1,fields:[
+  ['status','الحالة','select',1,{new:'جديد',reviewing:'قيد المراجعة',closed:'مغلق'}],['admin_notes','ملاحظات الإدارة','textarea'],
+  ['serial','الرقم التسلسلي','ro'],['center_text','المركز (كما كتبه المستهلك)','ro'],['contact','التواصل','ro'],['message','البلاغ','ro'],['photos','الصور','photos']]},
+ tv_admins:{title:'المستخدمون والصلاحيات',key:'user_id',order:'created_at',cols:['user_id','name','role'],fields:[
+  ['user_id','معرّف المستخدم (UUID من Supabase Auth)','text',1],['name','الاسم'],['role','الصلاحية','select',1,{owner:'مالك',editor:'محرر',viewer:'مشاهد'}]]}
+};
+
+/* ---------- auth ---------- */
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){$('#login').style.display='grid';$('#app').classList.remove('on');return}
+  const {data,error}=await sb.rpc('tv_me');ME=data||{};
+  if(error||!ME.staff){$('#lmsg').textContent='هذا الحساب لا يملك صلاحية لوحة التحكم.';await sb.auth.signOut();$('#login').style.display='grid';return}
+  $('#login').style.display='none';$('#app').classList.add('on');
+  [CERTS,PRODS,CATS,CENTERS]=await Promise.all(['tv_certificates?id,title_ar','tv_products?slug,name_ar','tv_categories?key,name_ar','tv_centers?code,name_ar'].map(async s=>{const [t,c]=s.split('?');const r=await sb.from(t).select(c);return r.data||[]}));
+  go('dash');
+}
+$('#lf').addEventListener('submit',async e=>{e.preventDefault();$('#lmsg').textContent='…';
+  const {error}=await sb.auth.signInWithPassword({email:$('#le').value,password:$('#lp').value});
+  if(error){$('#lmsg').textContent='بيانات الدخول غير صحيحة.';return}boot()});
+$('#out').onclick=async()=>{await sb.auth.signOut();location.reload()};
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)});
+function go(v){document.querySelectorAll('#nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  const m=$('#main');m.innerHTML='<p class="mut">…</p>';
+  ({dash,rolls,alerts,warranties,settings,audit}[v]||(()=>crud(v)))();}
+
+/* ---------- dashboard ---------- */
+async function dash(days=30){
+  const {data:s,error}=await sb.rpc('tv_admin_stats',{p_days:days});if(error){$('#main').textContent=error.message;return}
+  const K=[['visits','زيارات الصفحة (مسح QR)'],['verifies','عمليات التحقق'],['not_found','أرقام غير موجودة'],['review','تحقق يتطلب مراجعة'],['warranty_lookups','استعلامات الضمان'],['warranties','ضمانات مسجلة'],['product_views','مشاهدات المنتجات'],['reports','بلاغات'],['open_reports','بلاغات مفتوحة'],['open_alerts','تنبيهات غير محلولة'],['centers','مراكز مشاركة'],['stands','استاندات موزعة']];
+  const mx=Math.max(1,...s.daily.map(d=>d.visits+d.verifies));
+  $('#main').innerHTML=`<div class="hd"><h2>لوحة المؤشرات</h2><select id="days" style="width:auto">${[7,30,90,365].map(d=>`<option value="${d}" ${d==days?'selected':''}>آخر ${d} يوم</option>`).join('')}</select></div>
+   <div class="kpis">${K.map(([k,l])=>`<div class="kpi"><b>${s[k]??0}</b><span>${l}</span></div>`).join('')}</div>
+   <div class="panel"><h3 style="font-size:16px">النشاط اليومي (زيارات + تحقق)</h3><div class="daily">${s.daily.map(d=>`<div title="${d.d}: ${d.visits} زيارة، ${d.verifies} تحقق" style="height:${(d.visits+d.verifies)/mx*100}%"></div>`).join('')||'<p class="mut">لا توجد بيانات بعد.</p>'}</div></div>
+   <div class="grid2"><div class="tw"><table><tr><th>المركز</th><th>زيارات</th><th>تحقق</th></tr>${s.by_center.map(c=>`<tr><td>${esc(c.name||c.center)}</td><td class="n">${c.visits}</td><td class="n">${c.verifies}</td></tr>`).join('')}</table></div>
+   <div class="tw"><table><tr><th>المنتجات الأكثر استعراضاً</th><th>مشاهدات</th></tr>${s.top_products.map(p=>`<tr><td>${esc((PRODS.find(x=>x.slug===p.slug)||{}).name_ar||p.slug)}</td><td class="n">${p.n}</td></tr>`).join('')}</table></div></div>
+   <p class="mut small">لا تُجمع بيانات شخصية أو مواقع دقيقة؛ الإحصاءات مجهولة الهوية. عدد مرات المسح مؤشر على النشاط وليس دليلاً على حجم المبيعات.</p>`;
+  $('#days').onchange=e=>dash(+e.target.value);
+}
+
+/* ---------- generic CRUD ---------- */
+async function crud(t){
+  const c=CFG[t];const {data,error}=await sb.from(t).select('*').order(c.order.split(',')[0].split('.')[0],{ascending:!c.order.includes('.desc')}).limit(1000);
+  if(error){$('#main').textContent=error.message;return}
+  const fmt=(k,v)=>typeof v==='boolean'?`<span class="pill ${v?'g':''}">${v?'نعم':'لا'}</span>`:k==='doc_type'?DT[v]||v:k==='relation'?REL[v]||v:k==='kind'?NK[v]||v:k==='status'?`<span class="pill ${v==='new'?'r':v==='closed'?'g':'y'}">${{new:'جديد',reviewing:'قيد المراجعة',closed:'مغلق'}[v]}</span>`:k==='at'?new Date(v).toLocaleString('en-GB'):esc(String(v??'').slice(0,80));
+  $('#main').innerHTML=`<div class="hd"><h2>${c.title}</h2>${c.noadd||!ME.admin?'':`<button class="btn p" id="add">+ إضافة</button>`}</div>
+   <div class="tw"><table><tr>${c.cols.map(k=>`<th>${esc((c.fields.find(f=>f[0]===k)||[k,k])[1])}</th>`).join('')}<th></th></tr>
+   ${data.map(r=>`<tr>${c.cols.map(k=>`<td>${fmt(k,r[k])}</td>`).join('')}<td style="white-space:nowrap">${c.qr?`<button class="btn s" data-qr="${esc(r.code)}">QR</button> `:''}<button class="btn s" data-e="${esc(r[c.key])}">${ME.admin?'تعديل':'عرض'}</button></td></tr>`).join('')}</table></div>`;
+  if($('#add'))$('#add').onclick=()=>edit(t,null);
+  $('#main').onclick=e=>{const b=e.target.closest('[data-e]');if(b)edit(t,data.find(r=>String(r[c.key])===b.dataset.e));const q=e.target.closest('[data-qr]');if(q)showQR(c.qr,q.dataset.qr)};
+}
+function fieldHTML(f,v){
+  const [k,l,type,req,opts]=f;const id='f_'+k;
+  const w=x=>`<div class="${['textarea','specs','certs','prods','photos','lines'].includes(type)?'full':''}"><label for="${id}">${esc(l)}${req?' *':''}</label>${x}</div>`;
+  switch(type){
+   case 'textarea':return w(`<textarea id="${id}">${esc(v)}</textarea>`);
+   case 'number':return w(`<input id="${id}" type="number" step="any" value="${esc(v)}">`);
+   case 'date':return w(`<input id="${id}" type="date" value="${esc(v)}">`);
+   case 'bool':return `<div class="chk"><input id="${id}" type="checkbox" ${v?'checked':''}><label for="${id}" style="margin:0">${esc(l)}</label></div>`;
+   case 'select':return w(`<select id="${id}">${Object.entries(opts).map(([a,b])=>`<option value="${a}" ${a===v?'selected':''}>${esc(b)}</option>`).join('')}</select>`);
+   case 'cat':return w(`<select id="${id}">${CATS.map(c=>`<option value="${esc(c.key)}" ${c.key===v?'selected':''}>${esc(c.name_ar)}</option>`).join('')}</select>`);
+   case 'center':return w(`<select id="${id}"><option value="">—</option>${CENTERS.map(c=>`<option value="${esc(c.code)}" ${c.code===v?'selected':''}>${esc(c.name_ar)} (${esc(c.code)})</option>`).join('')}</select>`);
+   case 'lines':return w(`<textarea id="${id}">${esc((v||[]).join('\n'))}</textarea>`);
+   case 'tags':return w(`<input id="${id}" value="${esc((v||[]).join('، '))}" placeholder="افصل بفاصلة">`);
+   case 'ints':return w(`<input id="${id}" class="ltr" value="${esc((v||[]).join(','))}">`);
+   case 'certs':return w(`<div id="${id}" style="display:flex;flex-wrap:wrap;gap:10px">${CERTS.map(c=>`<label class="chk" style="font-weight:500"><input type="checkbox" value="${c.id}" ${(v||[]).includes(c.id)?'checked':''}>${esc(c.title_ar)}</label>`).join('')}</div>`);
+   case 'prods':return w(`<div id="${id}" style="display:flex;flex-wrap:wrap;gap:10px">${PRODS.map(c=>`<label class="chk" style="font-weight:500"><input type="checkbox" value="${esc(c.slug)}" ${(v||[]).includes(c.slug)?'checked':''}>${esc(c.name_ar)}</label>`).join('')}</div>`);
+   case 'file':return w(`<div style="display:flex;gap:6px"><input id="${id}" class="ltr" value="${esc(v)}" placeholder="رابط أو ارفع ملفاً"><label class="btn s" style="margin:0">رفع<input type="file" data-up="${id}" accept="image/*,application/pdf" hidden></label></div>`);
+   case 'ro':return w(`<div style="white-space:pre-line;padding:8px 0">${esc(v)||'—'}</div>`);
+   case 'photos':return w(`<div id="${id}" style="display:flex;gap:8px;flex-wrap:wrap">${(v||[]).length?'…':'—'}</div>`);
+   case 'specs':return w(`<div id="${id}">${(v||[]).map(specRow).join('')}</div><button type="button" class="btn s" id="addSpec">+ مواصفة</button><p class="mut small">المفتاح بالعربي والإنجليزي، القيمة، الوحدة، معيار القياس. اترك القيمة فارغة لتظهر «يُحدَّث قريباً».</p>`);
+   default:return w(`<input id="${id}" value="${esc(v)}" ${k==='code'||k==='slug'||k==='key'||k==='user_id'?'class="ltr"':''}>`);
+  }
+}
+const specRow=s=>`<div class="specrow"><input placeholder="المواصفة (عربي)" value="${esc(s.k_ar)}"><input placeholder="Spec (EN)" value="${esc(s.k_en)}"><input placeholder="القيمة" value="${esc(s.v)}"><input placeholder="الوحدة" value="${esc(s.unit)}"><input placeholder="المعيار" value="${esc(s.std)}"><button type="button" class="btn s d" onclick="this.parentNode.remove()">✕</button></div>`;
+function edit(t,row){
+  const c=CFG[t];const isNew=!row;row=row||{published:true,active:true};
+  openD((isNew?'إضافة — ':'تعديل — ')+c.title,`<form class="form" id="ef">${c.fields.map(f=>fieldHTML(f,row[f[0]])).join('')}</form>`,
+   `${!isNew&&ME.admin&&t!=='tv_reports'?'<button class="btn d" id="del">حذف</button>':''}${ME.admin?'<button class="btn p" id="save">حفظ</button>':''}`);
+  if($('#addSpec'))$('#addSpec').onclick=()=>$('#f_specs').insertAdjacentHTML('beforeend',specRow({}));
+  document.querySelectorAll('[data-up]').forEach(inp=>inp.onchange=async()=>{const f=inp.files[0];if(!f)return;
+    const p=`${t}/${Date.now()}-${f.name.replace(/[^\w.-]/g,'_')}`;toast('جارٍ الرفع…');
+    const {error}=await sb.storage.from('tv-public').upload(p,f,{upsert:false,contentType:f.type});
+    if(error){toast('فشل الرفع: '+error.message);return}
+    $('#'+inp.dataset.up).value=sb.storage.from('tv-public').getPublicUrl(p).data.publicUrl;toast('تم الرفع ✓')});
+  if(t==='tv_reports'&&(row.photos||[]).length)Promise.all(row.photos.map(p=>sb.storage.from('tv-reports').createSignedUrl(p,600))).then(rs=>{$('#f_photos').innerHTML=rs.map(r=>r.data?`<a href="${r.data.signedUrl}" target="_blank" rel="noopener"><img src="${r.data.signedUrl}" style="height:120px;border-radius:8px"></a>`:'').join('')});
+  if($('#save'))$('#save').onclick=async()=>{
+    const o={};
+    for(const [k,,type,req] of c.fields){const el=$('#f_'+k);if(!el||type==='ro'||type==='photos')continue;let v;
+      if(type==='bool')v=el.checked;else if(type==='number')v=el.value===''?null:+el.value;
+      else if(type==='lines')v=el.value.split('\n').map(x=>x.trim()).filter(Boolean);
+      else if(type==='tags')v=el.value.split(/[,،]/).map(x=>x.trim()).filter(Boolean);
+      else if(type==='ints')v=el.value.split(',').map(x=>parseInt(x)).filter(x=>!isNaN(x));
+      else if(type==='certs')v=[...el.querySelectorAll('input:checked')].map(x=>+x.value);
+      else if(type==='prods')v=[...el.querySelectorAll('input:checked')].map(x=>x.value);
+      else if(type==='specs')v=[...el.querySelectorAll('.specrow')].map(r=>{const i=r.querySelectorAll('input');const s={k_ar:i[0].value.trim(),k_en:i[1].value.trim()};if(i[2].value.trim())s.v=i[2].value.trim();if(i[3].value.trim())s.unit=i[3].value.trim();if(i[4].value.trim())s.std=i[4].value.trim();return s}).filter(s=>s.k_ar);
+      else v=el.value.trim()===''?null:el.value.trim();
+      if(['code','key'].includes(k)&&v)v=v.toUpperCase().replace(/\s/g,'');if(k==='key'&&v)v=v.toLowerCase();if(k==='slug'&&v)v=v.toLowerCase().replace(/\s+/g,'-');
+      if(req&&(v===null||v===''))return toast('أكمل الحقل: '+c.fields.find(f=>f[0]===k)[1]);o[k]=v}
+    if('updated_at' in row||t==='tv_products'||t==='tv_certificates')o.updated_at=new Date().toISOString();
+    const q=isNew?sb.from(t).insert(o):sb.from(t).update(o).eq(c.key,row[c.key]);
+    const {error}=await q;if(error)return toast('خطأ: '+error.message);
+    dlg.close();toast('تم الحفظ ✓');refreshLists();crud(t)};
+  if($('#del'))$('#del').onclick=async()=>{if(!confirm('حذف هذا السجل نهائياً؟'))return;const {error}=await sb.from(t).delete().eq(c.key,row[c.key]);if(error)return toast(error.message);dlg.close();toast('تم الحذف');refreshLists();crud(t)};
+}
+async function refreshLists(){const g=async(t,c)=>(await sb.from(t).select(c)).data||[];[CERTS,PRODS,CATS,CENTERS]=await Promise.all([g('tv_certificates','id,title_ar'),g('tv_products','slug,name_ar'),g('tv_categories','key,name_ar'),g('tv_centers','code,name_ar')])}
+function showQR(p,code){
+  const url=`${SITE}?${p}=${encodeURIComponent(code)}`;
+  openD('رمز QR — '+code,`<div style="text-align:center"><div class="qr" id="qrb"></div><p class="ltr small">${esc(url)}</p><p class="mut small">هذا الرابط ثابت؛ أي تحديث للمحتوى من اللوحة يظهر فوراً دون إعادة الطباعة.</p></div>`,`<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">فتح</a><a class="btn p" id="qrdl" download="QR-${esc(code)}.png">تحميل PNG</a>`);
+  new QRCode($('#qrb'),{text:url,width:320,height:320,correctLevel:QRCode.CorrectLevel.H});
+  setTimeout(()=>{const cv=$('#qrb canvas');if(cv)$('#qrdl').href=cv.toDataURL('image/png')},200);
+}
+
+/* ---------- serials ---------- */
+async function rolls(qs){
+  const {data,error}=await sb.rpc('tv_admin_rolls',{p_q:qs||null});if(error){$('#main').textContent=error.message;return}
+  const {data:partners}=await sb.rpc('tv_admin_partners');
+  $('#main').innerHTML=`<div class="hd"><h2>الأرقام التسلسلية (الرولات)</h2><div style="display:flex;gap:8px"><input id="rq" placeholder="بحث بالرقم أو المنتج" value="${esc(qs||'')}" style="width:220px">${ME.admin?'<button class="btn p" id="newr">+ إنشاء أرقام</button>':''}</div></div>
+   <p class="mut small">الاستخدام = مجموع الأمتار في الضمانات الصادرة من الرول مقارنة بطوله. التجاوز غير المنطقي يولّد تنبيهاً تلقائياً.</p>
+   <div class="tw"><table><tr><th>الرقم</th><th>المنتج</th><th>الحالة</th><th>الاستخدام</th><th>ضمانات</th><th>تحقق</th><th>تنبيهات</th><th></th></tr>
+   ${data.map(r=>{const pct=r.length_m?Math.min(130,r.used_m/r.length_m*100):0;return `<tr><td class="ltr">${esc(r.code)}${r.is_demo?' <span class="pill y">تجريبي</span>':''}</td><td>${esc(r.product)}<div class="mut small">${esc(r.batch||'')}</div></td><td><span class="pill ${r.status==='blocked'?'r':''}">${RS[r.status]||esc(r.status)}</span></td>
+    <td style="min-width:140px"><div class="bar"><i style="width:${Math.min(100,pct)}%;${pct>100?'background:#f5a524':''}"></i></div><span class="small mut">${r.used_m} / ${r.length_m} م</span></td><td class="n">${r.installs}</td><td class="n">${r.scans}</td><td class="n">${r.alerts?`<span class="pill r">${r.alerts}</span>`:0}</td>
+    <td>${ME.admin?`<select data-st="${esc(r.code)}" style="width:auto;padding:4px">${Object.entries(RS).map(([a,b])=>`<option value="${a}" ${a===r.status?'selected':''}>${b}</option>`).join('')}</select>`:''}</td></tr>`}).join('')}</table></div>`;
+  $('#rq').onchange=e=>rolls(e.target.value.trim());
+  document.querySelectorAll('[data-st]').forEach(s=>s.onchange=async()=>{const {error}=await sb.rpc('tv_admin_set_roll',{p_code:s.dataset.st,p_status:s.value});toast(error?error.message:'تم التحديث ✓')});
+  if($('#newr'))$('#newr').onclick=()=>{
+    openD('إنشاء أرقام تسلسلية جديدة',`<form class="form"><div><label>اسم المنتج (كما يظهر للمستهلك)</label><input id="n_p" list="pl"><datalist id="pl">${PRODS.map(p=>`<option value="${esc(p.name_ar)}">`).join('')}</datalist></div>
+     <div><label>الفئة</label><select id="n_c">${CATS.map(c=>`<option value="${esc(c.key)}">${esc(c.name_ar)}</option>`).join('')}</select></div>
+     <div><label>الطول (متر)</label><input id="n_l" type="number" value="15"></div><div><label>العرض (سم)</label><input id="n_w" type="number" value="152"></div>
+     <div><label>رقم الدفعة</label><input id="n_b"></div><div><label>الموزع (اختياري)</label><select id="n_d"><option value="">—</option>${(partners||[]).map(p=>`<option value="${esc(p.code)}">${esc(p.name)}</option>`).join('')}</select></div>
+     <div><label>العدد (1-500)</label><input id="n_n" type="number" value="10" min="1" max="500"></div></form><p class="mut small">بعد الإنشاء أضف اسم المنتج إلى حقل «أسماء المنتج في نظام الرولات» في صفحة المنتج ليظهر للمستهلك بمواصفاته.</p><div id="nout"></div>`,
+     '<button class="btn p" id="ngo">إنشاء</button>');
+    $('#ngo').onclick=async()=>{const {data,error}=await sb.rpc('tv_admin_create_rolls',{p_product:$('#n_p').value,p_category:$('#n_c').value,p_length:+$('#n_l').value,p_width:+$('#n_w').value,p_batch:$('#n_b').value,p_distributor:$('#n_d').value,p_count:+$('#n_n').value});
+      if(error)return toast(error.message);
+      const csv='code,token,qr_url\n'+data.map(r=>`${r.code},${r.token},${SITE}?serial=${r.code}&t=${r.token}`).join('\n');
+      $('#nout').innerHTML=`<p>تم إنشاء ${data.length} رقم ✓</p><a class="btn p" download="serials-${Date.now()}.csv" href="data:text/csv;charset=utf-8,${encodeURIComponent('﻿'+csv)}">تحميل ملف CSV (للطباعة على الملصقات)</a><p class="mut small">الرمز السري (token) يُطبع داخل رمز QR فقط، ولا يُعرض نصاً على الملصق.</p>`;}
+  };
+}
+async function alerts(){
+  const {data,error}=await sb.rpc('tv_admin_alerts');if(error){$('#main').textContent=error.message;return}
+  const KN={unknown_code:'رقم غير مسجل',bad_token:'رمز QR غير مطابق',far_jump:'انتقال جغرافي غير منطقي',over_length:'تجاوز طول الرول',blocked_roll:'رول موقوف'};
+  $('#main').innerHTML=`<div class="hd"><h2>تنبيهات الاشتباه</h2></div><p class="mut small">التنبيه إشعار داخلي للمراجعة وليس اتهاماً لأي مركز أو مستهلك.</p>
+   <div class="tw"><table><tr><th>الوقت</th><th>الرقم</th><th>النوع</th><th>التفاصيل</th><th></th></tr>${data.map(a=>`<tr style="${a.resolved?'opacity:.5':''}"><td>${new Date(a.at).toLocaleString('en-GB')}</td><td class="ltr">${esc(a.roll_code)}</td><td><span class="pill ${a.severity==='high'?'r':'y'}">${esc(KN[a.kind]||a.kind)}</span>${a.is_demo?' <span class="pill">تجريبي</span>':''}</td><td>${esc(a.detail)}</td><td>${!a.resolved&&ME.admin?`<button class="btn s" data-r="${a.id}">تمت المراجعة</button>`:''}</td></tr>`).join('')}</table></div>`;
+  $('#main').onclick=async e=>{const b=e.target.closest('[data-r]');if(!b)return;const {error}=await sb.rpc('tv_admin_resolve_alert',{p_id:+b.dataset.r});if(error)return toast(error.message);alerts()};
+}
+async function warranties(){
+  const {data,error}=await sb.rpc('tv_admin_warranties');if(error){$('#main').textContent=error.message;return}
+  $('#main').innerHTML=`<div class="hd"><h2>الضمانات المسجلة</h2></div><p class="mut small">تُسجَّل الضمانات من نظام المراكز الحالي. يظهر هنا آخر 4 من رقم الهيكل فقط حفاظاً على الخصوصية.</p>
+   <div class="tw"><table><tr><th>رقم الضمان</th><th>الرول</th><th>المنتج</th><th>المركز</th><th>أمتار</th><th>التركيب</th><th>VIN</th></tr>${data.map(w=>`<tr><td class="ltr">${esc(w.ref)}${w.is_demo?' <span class="pill y">تجريبي</span>':''}</td><td class="ltr">${esc(w.roll_code)}</td><td>${esc(w.product)}</td><td>${esc(w.center||w.partner_code)}</td><td class="n">${esc(w.meters)}</td><td>${esc(w.install_date)}</td><td class="ltr">••${esc(w.vin4)}</td></tr>`).join('')}</table></div>`;
+}
+async function settings(){
+  const {data:s}=await sb.from('tv_settings').select('support_whatsapp,support_phone,support_email,app_url,warranty_url,rate_verify').eq('id',1).single();
+  const F=[['support_whatsapp','واتساب الدعم الفني (مع رمز الدولة)'],['support_phone','هاتف الدعم'],['support_email','البريد الإلكتروني'],['app_url','رابط تطبيق HEXA POWER'],['warranty_url','رابط نظام الضمان الحالي'],['rate_verify','الحد الأقصى لعمليات التحقق لكل جهاز / 10 دقائق']];
+  $('#main').innerHTML=`<div class="hd"><h2>الإعدادات</h2></div><div class="panel"><form class="form" id="sf">${F.map(([k,l])=>`<div><label>${l}</label><input id="s_${k}" class="ltr" value="${esc(s?.[k])}"></div>`).join('')}</form><p style="margin-top:12px">${ME.admin?'<button class="btn p" id="ss">حفظ</button>':''}</p></div>
+   <div class="panel"><h3 style="font-size:16px">روابط QR الثابتة</h3><p class="mut">الصفحة العامة: <span class="ltr">${SITE}</span><br>لكل مركز: <span class="ltr">${SITE}?c=CODE</span> — لكل استاند: <span class="ltr">${SITE}?s=HP-ST-000000</span><br>ملصق المنتج: <span class="ltr">${SITE}?serial=HXP-XXXXXX&t=TOKEN</span></p></div>`;
+  if($('#ss'))$('#ss').onclick=async()=>{const o={};for(const [k] of F){const v=$('#s_'+k).value.trim();o[k]=k==='rate_verify'?(+v||25):(v||null)}const {error}=await sb.from('tv_settings').update(o).eq('id',1);toast(error?error.message:'تم الحفظ ✓')};
+}
+async function audit(){
+  const {data}=await sb.from('tv_audit').select('*').order('at',{ascending:false}).limit(300);
+  $('#main').innerHTML=`<div class="hd"><h2>سجل التعديلات</h2></div><div class="tw"><table><tr><th>الوقت</th><th>الجدول</th><th>العملية</th><th>السجل</th><th>المستخدم</th></tr>${(data||[]).map(a=>`<tr><td>${new Date(a.at).toLocaleString('en-GB')}</td><td>${esc((CFG[a.tbl]||{}).title||a.tbl)}</td><td>${{INSERT:'إضافة',UPDATE:'تعديل',DELETE:'حذف'}[a.op]||a.op}</td><td class="ltr">${esc(a.row_key)}</td><td class="ltr small">${esc((a.user_id||'system').slice(0,8))}</td></tr>`).join('')}</table></div>`;
+}
+sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){$('#app').classList.remove('on');$('#login').style.display='grid'}});
+boot();
+}
+</script>
+</body>
+</html>

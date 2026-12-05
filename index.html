@@ -3,265 +3,708 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>هيكسا باور | جديدنا وعروضنا</title>
+<title>HEXA POWER | الثقة والتحقق</title>
+<meta name="description" content="تحقق من أصالة منتجات HEXA POWER، اطلع على الشهادات والمواصفات، واستعلم عن ضمانك الإلكتروني.">
+<meta name="theme-color" content="#060607">
+<link rel="icon" href="img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;900&family=Tajawal:wght@400;500;700&family=Inter:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: showroom launch night — dramatic, glossy, confident
-   IDEA: a covered car on a lit stage; the reveal is the offer
-   PICTURE: red-silk car on a glowing platform + three hexagon-framed offer cards
-   COLOUR and TYPE: black ground, signal red #ff1a1a, chrome silver; Cairo 900 chrome titles, Tajawal body
-   LAYOUT: nav, hero with countdown, three cards, QR stand, footer */
-:root{color-scheme:dark;--bg:#050506;--panel:#0d0d10;--ink:#f4f4f6;--mut:#b9b9c2;--red:#ff1a1a;--red2:#b00000;--line:rgba(255,40,40,.55)}
+:root{--bg:#060607;--bg2:#0d0d10;--card:#111115;--line:#24242b;--ink:#f3f3f5;--mut:#a7a7b2;--red:#e5161d;--red2:#ff3b3b;--ok:#22c55e;--warn:#f5a524;--chrome:linear-gradient(180deg,#fff 0%,#dcdce2 38%,#8a8a94 52%,#f2f2f6 62%,#b4b4be 100%)}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:80px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Tajawal,system-ui,sans-serif;overflow-x:clip}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Tajawal,system-ui,sans-serif;overflow-x:clip}
+html[lang=en] body{font-family:Inter,system-ui,sans-serif;line-height:1.6}
+h1,h2,h3{font-family:Cairo,Inter,sans-serif;line-height:1.2;margin:0}
 a{color:inherit}
-.chrome{font-family:Cairo,sans-serif;font-weight:900;line-height:1.05;background:linear-gradient(180deg,#fff 0%,#e9e9ee 35%,#8d8d96 52%,#f7f7fa 60%,#b6b6bf 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #2a0000) drop-shadow(0 0 18px rgba(255,26,26,.45))}
-.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 34px;border:1.5px solid var(--red);background:linear-gradient(180deg,#2a0505,#0b0000);color:#fff;font:700 17px Cairo,sans-serif;cursor:pointer;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%);transition:.25s;text-decoration:none;box-shadow:inset 0 0 18px rgba(255,26,26,.35)}
-.btn:hover,.btn:focus-visible{background:linear-gradient(180deg,#ff2a2a,#a10000);outline:none}
-.btn .ar{color:var(--red);font-size:20px;letter-spacing:-6px;transition:.25s}.btn:hover .ar{color:#fff;transform:translateX(-4px)}
+img{max-width:100%}
+.wrap{max-width:1180px;margin:auto;padding-inline:max(4vw,16px)}
+.band{padding:clamp(48px,7vw,96px) 0;border-top:1px solid #15151a}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--red2);font:700 14px Cairo,Inter,sans-serif}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--red)}
+.h2{font-size:clamp(28px,4vw,42px);margin:8px 0 10px;font-weight:900}
+.lead{color:var(--mut);max-width:62ch;margin:0 0 28px}
+.chrome{background:var(--chrome);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:12px;border:1px solid var(--line);background:#16161b;color:#fff;font:700 15px Cairo,Inter,sans-serif;cursor:pointer;text-decoration:none;transition:.2s}
+.btn:hover{border-color:#3a3a44;background:#1c1c22}
+.btn.p{background:linear-gradient(180deg,#ef2026,#b40c12);border-color:#ff4a4a55;box-shadow:0 8px 24px -8px rgba(229,22,29,.7)}
+.btn.p:hover{filter:brightness(1.08)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--red2);outline-offset:2px}
+.btn svg{width:20px;height:20px;flex:none}
+input,textarea,select{width:100%;font:16px Tajawal,Inter,sans-serif;color:#fff;background:#0b0b0e;border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+input::placeholder,textarea::placeholder{color:#6d6d78}
+label{display:block;font:700 14px Cairo,Inter,sans-serif;margin:0 0 6px;color:#d8d8de}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px}
+.muted{color:var(--mut)}
+.small{font-size:13px}
+.ltr{direction:ltr;unicode-bidi:isolate}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<canvas id="fx" aria-hidden="true"></canvas>
+
 <style>
-#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-main,nav,footer{position:relative;z-index:1}
-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:10px max(4vw,14px);background:linear-gradient(180deg,rgba(0,0,0,.95),rgba(8,0,0,.85));border-bottom:1px solid var(--line);box-shadow:0 4px 30px rgba(255,0,0,.18);backdrop-filter:blur(8px)}
-nav img{height:46px;width:auto;display:block;filter:drop-shadow(0 0 10px rgba(255,26,26,.35));transition:transform .3s,filter .3s}nav a:hover img{transform:scale(1.04);filter:drop-shadow(0 0 16px rgba(255,26,26,.7))}
-nav ul{list-style:none;display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0}
-nav li a{display:block;padding:10px 16px;text-decoration:none;font:700 15px Cairo,sans-serif;color:#ddd;border-bottom:2px solid transparent;transition:.2s}
-nav li a:hover,nav li a.on{color:#fff;border-color:var(--red);text-shadow:0 0 12px var(--red)}
-@media(max-width:700px){nav{justify-content:center}nav img{height:36px}nav li a{padding:8px 10px;font-size:14px}}
+nav.top{position:sticky;top:0;z-index:40;background:rgba(6,6,7,.86);backdrop-filter:blur(12px);border-bottom:1px solid #1a1a20}
+nav.top .wrap{display:flex;align-items:center;gap:14px;min-height:66px}
+nav.top img{height:38px;width:auto;display:block;filter:drop-shadow(0 0 10px rgba(229,22,29,.3))}
+nav.top .links{display:flex;gap:2px;margin-inline-start:auto;overflow-x:auto;scrollbar-width:none}
+nav.top .links a{flex:none;padding:8px 11px;border-radius:9px;text-decoration:none;color:#cfcfd6;font:700 14px Cairo,Inter,sans-serif;white-space:nowrap}
+nav.top .links a:hover,nav.top .links a.on{color:#fff;background:#17171c}
+.lang{flex:none;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:none;color:#fff;font:700 14px Inter,Cairo,sans-serif;cursor:pointer}
+@media(max-width:860px){nav.top .links{display:none}}
+.mnav{display:none;position:fixed;inset:auto 10px 10px 10px;z-index:45;background:rgba(14,14,18,.94);backdrop-filter:blur(12px);border:1px solid #26262e;border-radius:16px;padding:6px;grid-template-columns:repeat(5,1fr);gap:4px}
+.mnav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:10px;text-decoration:none;font:700 11px Cairo,Inter,sans-serif;color:#cfcfd6}
+.mnav a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+.mnav a.on{color:#fff;background:#1d1d23}
+@media(max-width:860px){.mnav{display:grid}body{padding-bottom:84px}}
 </style>
-<nav>
-  <a href="#top" aria-label="هيكسا باور"><img src="img/logo.png" alt="HEXA POWER" width="408" height="140"></a>
-  <ul>
-    <li><a href="#top" class="on">الرئيسية</a></li>
-    <li><a href="#new">جديدنا</a></li>
-    <li><a href="#offers">عروضنا</a></li>
-    <li><a href="#once">عرض لمرة واحدة</a></li>
-    <li><a href="#qr">امسح الكود</a></li>
-  </ul>
-</nav>
+<nav class="top"><div class="wrap">
+  <a href="#top" aria-label="HEXA POWER"><img src="img/logo.png" alt="HEXA POWER" width="408" height="140"></a>
+  <div class="links">
+    <a href="#certs" data-t="n_certs">شهاداتنا</a>
+    <a href="#products" data-t="n_products">منتجاتنا</a>
+    <a href="#rights" data-t="n_rights">احفظ حقك</a>
+    <a href="#verify" data-t="n_verify">تحقق من الأصالة</a>
+    <a href="#warranty" data-t="n_warranty">ضمانك</a>
+    <a href="#news" data-t="n_news">جديدنا</a>
+  </div>
+  <button class="lang" id="langBtn" aria-label="Language">EN</button>
+</div></nav>
+<div class="mnav" aria-label="Quick links">
+  <a href="#verify"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span data-t="m_verify">تحقق</span></a>
+  <a href="#warranty"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span data-t="m_warranty">ضماني</span></a>
+  <a href="#products"><svg viewBox="0 0 24 24"><path d="M3 15l2-5c.4-1 1.2-1.6 2.3-1.6h9.4c1.1 0 1.9.6 2.3 1.6l2 5v3H3z"/><circle cx="7" cy="15" r="1.2"/><circle cx="17" cy="15" r="1.2"/></svg><span data-t="m_products">المنتجات</span></a>
+  <a href="#certs"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14l-1.5 8 5-3 5 3-1.5-8"/></svg><span data-t="m_certs">الشهادات</span></a>
+  <a href="#report"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><span data-t="m_report">بلّغ</span></a>
+</div>
 
 <main id="top">
 <style>
-.hero{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(540px,82vh,780px);display:flex;align-items:center;padding:clamp(40px,6vw,90px) max(5vw,16px)}
-.hero>div:not(.stage){position:relative;z-index:1;max-width:560px}
-.hero h1{font-size:clamp(56px,9vw,120px);margin:6px 0 4px}
-.hero .sub{font:700 clamp(19px,2.2vw,26px)/1.4 Cairo,sans-serif;margin:0}
-.hero .sub b{color:var(--red)}
-.tag{display:flex;align-items:center;gap:12px;color:var(--mut);margin:10px 0 18px}
-.tag::before,.tag::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--red))}.tag::after{transform:scaleX(-1)}
-.cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:460px;margin-bottom:22px}
-.cd div{text-align:center;padding:10px 4px;border:1.5px solid var(--red);background:radial-gradient(circle at 50% 0,rgba(255,26,26,.25),#080000 70%);clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px);box-shadow:inset 0 0 20px rgba(255,0,0,.3)}
-.cd b{display:block;font:900 clamp(28px,4vw,44px)/1.1 Cairo,sans-serif;font-variant-numeric:tabular-nums}
-.cd span{font-size:14px;color:var(--mut)}
-.stage{position:absolute;inset:0;z-index:-1}
-.stage img{width:100%;height:100%;object-fit:cover;object-position:35% 62%;display:block;transform:scale(1.04);transition:transform .4s ease-out;animation:kb 18s ease-in-out infinite alternate}
-@keyframes kb{to{scale:1.07}}
-.stage::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to left,rgba(5,5,6,.95) 0%,rgba(5,5,6,.75) 34%,rgba(5,5,6,.15) 62%,transparent 80%),linear-gradient(0deg,var(--bg) 0%,transparent 22%),linear-gradient(180deg,rgba(5,5,6,.6),transparent 18%)}
+.center{display:none;border-bottom:1px solid #1c1c22;background:linear-gradient(90deg,rgba(229,22,29,.12),transparent 60%)}
+.center.on{display:block}
+.center .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding-block:16px}
+.center .lg{width:58px;height:58px;border-radius:14px;background:#15151a center/contain no-repeat;border:1px solid var(--line);display:grid;place-items:center;font:900 22px Cairo;color:#fff}
+.center h3{font-size:18px}
+.center .rel{display:inline-block;margin-top:2px;padding:2px 10px;border-radius:99px;background:#1c1c22;border:1px solid #2c2c34;font-size:12px;color:#ddd}
+.center p{margin:6px 0 0;color:var(--mut);font-size:14px}
+.center .act{display:flex;gap:8px;flex-wrap:wrap}
+.center .act .btn{min-height:42px;padding:8px 14px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{padding:3px 10px;border-radius:99px;background:#17171c;border:1px solid #2a2a31;font-size:12px}
+@media(max-width:720px){.center .wrap{grid-template-columns:auto minmax(0,1fr)}.center .act{grid-column:1/-1}}
+</style>
+<section class="center" id="centerBox" aria-live="polite"><div class="wrap" id="centerInner"></div></section>
 
-.stage::after{content:"";position:absolute;z-index:1;inset:auto 5% 10% 15%;width:45%;height:26px;border-radius:50%;background:var(--red);filter:blur(34px);opacity:.45;animation:glow 2.4s ease-in-out infinite}
-@keyframes glow{50%{opacity:.9}}
-.feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:1100px;margin:12px auto 0;padding:0 16px}
-.feat div{text-align:center;padding:12px 6px;border-inline-start:1px solid var(--line);font:700 15px Cairo,sans-serif}
-.feat div:first-child{border:0}
-.feat svg{width:40px;height:40px;display:block;margin:0 auto 6px;stroke:#e8e8ee;fill:none;stroke-width:1.6;filter:drop-shadow(0 0 6px rgba(255,26,26,.6))}
-@media(max-width:860px){.hero{text-align:center;justify-content:center;align-items:flex-end;min-height:clamp(600px,92vh,820px)}.hero>div:not(.stage){max-width:none}.cd{margin-inline:auto}.stage img{object-position:42% 40%}.stage::before{background:linear-gradient(0deg,var(--bg) 0%,rgba(5,5,6,.85) 45%,rgba(5,5,6,.2) 75%,rgba(5,5,6,.5) 100%)}}
-@media(max-width:520px){.feat{grid-template-columns:repeat(2,minmax(0,1fr))}.feat div:nth-child(3){border:0}}
+<style>
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(560px,86vh,820px);display:flex;align-items:center}
+.hero .bg{position:absolute;inset:0;z-index:-1}
+.hero .bg img{width:100%;height:100%;object-fit:cover;object-position:30% 60%;opacity:.9;animation:kb 22s ease-in-out infinite alternate}
+@keyframes kb{to{transform:scale(1.07)}}
+.hero .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(to left,rgba(6,6,7,.97) 0%,rgba(6,6,7,.82) 40%,rgba(6,6,7,.25) 72%,rgba(6,6,7,.4) 100%),linear-gradient(0deg,var(--bg) 0%,transparent 30%)}
+html[dir=ltr] .hero .bg::after{background:linear-gradient(to right,rgba(6,6,7,.97) 0%,rgba(6,6,7,.82) 40%,rgba(6,6,7,.25) 72%,rgba(6,6,7,.4) 100%),linear-gradient(0deg,var(--bg) 0%,transparent 30%)}
+.hero .in{max-width:620px;padding-block:60px}
+.tri{font:700 13px Inter,sans-serif;letter-spacing:.24em;color:#c9c9d1;margin-bottom:16px}
+.tri b{color:var(--red2)}
+.hero h1{font-size:clamp(38px,6.4vw,70px);font-weight:900;margin-bottom:16px;text-wrap:balance}
+.hero p{font-size:clamp(16px,1.6vw,19px);color:#cfcfd6;margin:0 0 28px;max-width:56ch}
+.hero .ctas{display:flex;gap:10px;flex-wrap:wrap}
+.seals{display:flex;gap:10px;flex-wrap:wrap;margin-top:34px}
+.seal{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:rgba(17,17,21,.75);border:1px solid #2a2a31;font:700 13px Cairo,Inter,sans-serif}
+.seal svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.6;flex:none}
+@media(max-width:860px){.hero{align-items:flex-end}.hero .bg img{object-position:40% 30%}.hero .bg::after{background:linear-gradient(0deg,var(--bg) 0%,rgba(6,6,7,.9) 48%,rgba(6,6,7,.2) 80%,rgba(6,6,7,.5) 100%)!important}.hero .in{padding-block:220px 40px}}
 </style>
 <section class="hero">
-  <div>
-    <h1 class="chrome">جديدنا</h1>
-    <p class="sub"><b>اكتشف</b> أحدث ما نقدمه من <b>عروض</b> وخصومات حصرية</p>
-    <div class="tag">تقنيات متطورة .. أداء أعلى .. حماية تدوم</div>
-    <div class="cd" data-end="2026-12-16T23:59:59+03:00" aria-live="off">
-      <div><b data-u="d">00</b><span>أيام</span></div><div><b data-u="h">00</b><span>ساعات</span></div><div><b data-u="m">00</b><span>دقائق</span></div><div><b data-u="s">00</b><span>ثواني</span></div>
+  <div class="bg"><img src="img/car.jpg" alt=""></div>
+  <div class="wrap"><div class="in">
+    <div class="tri ltr">TRUST <b>•</b> QUALITY <b>•</b> AUTHENTICITY</div>
+    <h1><span class="chrome" data-t="h_title">ثقتك مسؤوليتنا… وحقوقك محفوظة</span></h1>
+    <p data-t="h_text">نعمل في HEXA POWER على تقديم منتجات بمعايير جودة عالية، ونسعى إلى تمكينك من اتخاذ قرارك بثقة، من خلال الاطلاع على مواصفات المنتجات وشهاداتها والتحقق من أصالتها وتوثيق ضمانها.</p>
+    <div class="ctas">
+      <a class="btn p" href="#verify"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span data-t="h_cta1">تحقق من منتجك</span></a>
+      <a class="btn" href="#warranty" data-t="h_cta2">استعلم عن ضمانك</a>
+      <a class="btn" href="#products" data-t="h_cta3">تعرّف على منتجاتنا</a>
     </div>
-    <a class="btn" href="#cards"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.8V3a1.5 1.5 0 0 0-3 0v1.2A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg> تابعونا لاكتشاف الجديد <span class="ar">«</span></a>
-  </div>
-  <div class="stage" id="stage"><img src="img/car.jpg" alt=""></div>
-</section>
-<div class="feat">
-  <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="3.5" r="1.5"/><circle cx="20" cy="9" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/><circle cx="7" cy="19.5" r="1.5"/><circle cx="4" cy="9" r="1.5"/><path d="M12 5v4.5M18.6 9.6l-4.3 1.6M16.2 18.2l-2.7-4.2M7.8 18.2l2.7-4.2M5.4 9.6l4.3 1.6"/></svg>تقنيات متطورة</div>
-  <div><svg viewBox="0 0 24 24"><path d="M3 15l2-5c.4-1 1.2-1.6 2.3-1.6h9.4c1.1 0 1.9.6 2.3 1.6l2 5v3H3z"/><circle cx="7" cy="15" r="1.3"/><circle cx="17" cy="15" r="1.3"/><path d="M5 18v2M19 18v2"/></svg>عناية شاملة</div>
-  <div><svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9zM2 9h20M9 3l3 18 3-18"/></svg>حماية فائقة</div>
-  <div><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M8 12l3 3 5-6"/></svg>جودة مضمونة</div>
-</div>
-
-<style>
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,30px);max-width:1260px;margin:auto;padding:clamp(40px,6vw,80px) max(4vw,16px) 40px}
-.card{position:relative;padding:64px 22px 26px;text-align:center;background:linear-gradient(180deg,#130304,#070708 40%,#0a0000);clip-path:polygon(28px 0,calc(100% - 28px) 0,100% 28px,100% calc(100% - 28px),calc(100% - 28px) 100%,28px 100%,0 calc(100% - 28px),0 28px);transform-style:preserve-3d;transition:transform .15s ease-out;isolation:isolate}
-.card::before{content:"";position:absolute;inset:0;z-index:-1;padding:2px;background:conic-gradient(from var(--a,0deg),#ff1a1a,#400,#fff 12%,#ff1a1a 20%,#300 50%,#ff1a1a 70%,#ff1a1a);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;clip-path:inherit;animation:spin 6s linear infinite}
-@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
-@keyframes spin{to{--a:360deg}}
-.card::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%),rgba(255,30,30,.22),transparent 60%);pointer-events:none}
-.hex{position:absolute;top:12px;left:50%;translate:-50% 0;width:72px;height:62px;display:grid;place-items:center;background:linear-gradient(180deg,#5a0000,#1a0000);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);box-shadow:0 0 30px red}
-.hex svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:2}
-.card h2{font-size:clamp(44px,5.4vw,70px);margin:20px 0 8px}
-.card .lead{font:700 19px Cairo,sans-serif;margin:0}.card .lead+p{color:var(--mut);margin:0 0 6px}
-.ribbon{display:inline-block;margin:-4px 0 10px;padding:4px 24px;font:900 clamp(26px,3vw,36px) Cairo,sans-serif;color:#fff;background:linear-gradient(180deg,#ff2b2b,#a00000);transform:skewX(-12deg);box-shadow:0 0 24px rgba(255,0,0,.6)}
-.ribbon span{display:inline-block;transform:skewX(12deg)}
-.pic{position:relative;margin:12px -6px 6px;aspect-ratio:16/10}
-.pic img{width:100%;height:100%;object-fit:cover;display:block;-webkit-mask:radial-gradient(ellipse 60% 64% at 50% 50%,#000 55%,transparent 100%);mask:radial-gradient(ellipse 60% 64% at 50% 50%,#000 55%,transparent 100%);transition:transform .4s}
-.card:hover .pic img{transform:scale(1.07)}
-.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 22px}
-.mini div{font:700 14px/1.3 Cairo,sans-serif;padding:4px;border-inline-start:1px solid var(--line)}.mini div:first-child{border:0}
-.mini svg{width:30px;height:30px;display:block;margin:0 auto 6px;stroke:#eee;fill:none;stroke-width:1.6}
-.lim{display:inline-flex;gap:8px;align-items:center;padding:4px 18px;margin:0 0 10px;border:1px solid var(--red);font:700 15px Cairo,sans-serif;background:#120000}
-.card .cd{gap:6px;margin:0 auto 22px}.card .cd b{font-size:clamp(24px,2.6vw,32px)}.card .cd span{font-size:13px}
-@media(max-width:980px){.cards{grid-template-columns:minmax(0,1fr);max-width:520px}}
-</style>
-<section class="cards" id="cards">
-  <article class="card" id="offers" data-k="offers">
-    <div class="hex"><svg viewBox="0 0 24 24"><path d="M5 19L19 5"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></div>
-    <h2 class="chrome">عروضنا</h2>
-    <p class="lead">عروض وخصومات مميزة</p><p>لفترة محدودة</p>
-    <div class="pic"><img src="img/gift.jpg" alt="صناديق هدايا مع بطاقة خصم"></div>
-    <div class="mini">
-      <div><svg viewBox="0 0 24 24"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/></svg>باقات<br>متنوعة</div>
-      <div><svg viewBox="0 0 24 24"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>خصومات<br>مميزة</div>
-      <div><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/></svg>عروض<br>حصرية</div>
-    </div>
-    <button class="btn" data-open="offers">استفد من العروض <span class="ar">«</span></button>
-  </article>
-
-  <article class="card" id="new" data-k="new">
-    <div class="hex"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#fff"/></svg></div>
-    <h2 class="chrome">جديدنا</h2>
-    <p class="lead">منتجات وخدمات جديدة</p><p>بأعلى معايير الجودة</p>
-    <div class="pic"><img src="img/car_small.jpg" alt="سيارة مغطاة بقماش أحمر على منصة"></div>
-    <div class="mini">
-      <div><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M8 12l3 3 5-6"/></svg>أداء<br>أفضل</div>
-      <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>تقنيات<br>متطورة</div>
-      <div><svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9zM2 9h20M9 3l3 18 3-18"/></svg>جودة<br>أعلى</div>
-    </div>
-    <button class="btn" data-open="new">اكتشف الجديد <span class="ar">«</span></button>
-  </article>
-
-  <article class="card" id="once" data-k="once">
-    <div class="hex"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9M9.5 2.5h5M12 2.5V6M18.5 6.5l1.5-1.5"/></svg></div>
-    <h2 class="chrome" style="margin-bottom:4px">عرض</h2>
-    <div class="ribbon"><span>لمرة واحدة</span></div>
-    <p class="lead">فرصة حصرية لا تتكرر</p>
-    <div class="pic"><img src="img/watch.jpg" alt="ساعة توقيت مضيئة"></div>
-    <div class="lim"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff1a1a" stroke-width="2"><path d="M6 2h12M6 22h12M7 2c0 6 10 6 10 10S7 16 7 22M17 2c0 6-10 6-10 10s10 4 10 10"/></svg> الوقت محدود</div>
-    <div class="cd" data-end="2026-12-16T23:59:59+03:00">
-      <div><b data-u="d">00</b><span>أيام</span></div><div><b data-u="h">00</b><span>ساعة</span></div><div><b data-u="m">00</b><span>دقيقة</span></div><div><b data-u="s">00</b><span>ثانية</span></div>
-    </div>
-    <button class="btn" data-open="once">اغتنم الفرصة <span class="ar">«</span></button>
-  </article>
+    <div class="seals" id="seals"></div>
+  </div></div>
 </section>
 
 <style>
-.qr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;max-width:1000px;margin:20px auto 60px;padding:clamp(22px,4vw,44px);background:radial-gradient(circle at 15% 50%,rgba(255,26,26,.22),transparent 55%),#0a0a0c;border:1px solid var(--line);box-shadow:0 0 60px rgba(255,0,0,.15)}
-.qrbox{position:relative;padding:16px;background:#fff;width:232px;height:232px;box-shadow:0 0 0 3px var(--red),0 0 40px rgba(255,26,26,.7)}
-.qrbox canvas,.qrbox img{width:200px!important;height:200px!important;display:block}
-.qrbox::after{content:"";position:absolute;inset:16px;height:3px;background:linear-gradient(90deg,transparent,var(--red),transparent);box-shadow:0 0 12px var(--red);animation:scan 2.6s ease-in-out infinite alternate}
-@keyframes scan{to{transform:translateY(197px)}}
-.qr h2{font-size:clamp(34px,4.4vw,52px);margin:0 0 8px}
-.qr p{color:var(--mut);margin:0 0 18px;max-width:46ch}
-.url{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.url code{direction:ltr;font-size:13px;color:#ccc;overflow-wrap:anywhere;flex:1 1 220px}
-@media(max-width:700px){.qr{grid-template-columns:1fr;text-align:center;margin-inline:16px}.qrbox{margin:auto}.qr p{margin-inline:auto}.url{justify-content:center}}
+.rights{background:radial-gradient(120% 80% at 100% 0%,rgba(229,22,29,.14),transparent 60%),var(--bg)}
+.rg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.quote{font:900 clamp(22px,2.6vw,30px)/1.45 Cairo,Inter,sans-serif;margin:0 0 18px}
+.quote b{color:var(--red2)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;padding:13px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(180deg,#2a0b0c,#160607);border:1px solid #5a1416;font:900 16px Inter;color:#fff}
+.note{margin-top:18px;padding:14px 16px;border-radius:14px;border:1px dashed #33333c;color:var(--mut);font-size:14px}
+@media(max-width:860px){.rg{grid-template-columns:1fr}}
 </style>
-<section class="qr" id="qr">
-  <div class="qrbox" id="qrc" role="img" aria-label="رمز QR يفتح هذه الصفحة"></div>
+<section class="band rights" id="rights"><div class="wrap rg">
   <div>
-    <h2 class="chrome">امسح .. واكتشف</h2>
-    <p>امسح الكود بكاميرا جوالك للوصول مباشرة إلى باقات العروض وكل ما هو جديد وحصري لدى هيكسا باور. شاركه مع أصدقائك أو اطبعه في المعرض.</p>
-    <div class="url"><code id="u"></code><button class="btn" id="cp">نسخ الرابط <span class="ar">«</span></button></div>
+    <span class="eyebrow" data-t="r_eb">احفظ حقك · Protect Your Rights</span>
+    <h2 class="h2" data-t="r_title">احفظ حقك</h2>
+    <p class="quote" data-t="r_quote">لأنك تستحق أن تحصل على المنتج الذي دفعت قيمته، <b>تأكد من أصالة منتجك واحفظ حقوقك.</b></p>
+    <p class="muted" data-t="r_sub">مراكز العناية التي تعمل بمنتجات HEXA POWER تتيح لك هذه الأدوات تعزيزاً للشفافية. عند شراء منتجنا أو الحصول على خدمة باستخدامه، احرص على الخطوات التالية:</p>
+    <div class="ctas" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><a class="btn p" href="#verify" data-t="r_cta">ابدأ التحقق الآن</a></div>
   </div>
-</section>
+  <div>
+    <ol class="steps" id="steps"></ol>
+    <div class="note" data-t="r_note">لا يمكن إثبات أصالة الفيلم المركّب على سيارتك بالرقم التسلسلي وحده؛ لذلك نوصي دائماً بالاحتفاظ بالفاتورة وتوثيق الضمان الإلكتروني عند التركيب.</div>
+  </div>
+</div></section>
+
+<style>
+.vgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.vbox{padding:clamp(20px,3vw,30px)}
+.row{display:flex;gap:10px}
+.row input{flex:1}
+.serial{font:700 18px Inter,monospace;letter-spacing:.06em;text-transform:uppercase;direction:ltr;text-align:center}
+.alt{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.alt .btn{min-height:44px;padding:8px 14px;font-size:14px}
+.res{margin-top:18px;border-radius:16px;padding:18px;border:1px solid var(--line);display:none}
+.res.on{display:block;animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+.res .st{display:flex;align-items:center;gap:12px;font:900 19px Cairo,Inter,sans-serif;margin-bottom:8px}
+.res .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none}
+.res .ic svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2.2}
+.res.ok{border-color:#1f6b3b;background:linear-gradient(180deg,rgba(34,197,94,.12),transparent)}.res.ok .ic{background:#15803d}
+.res.no{border-color:#6b5a1f;background:linear-gradient(180deg,rgba(245,165,36,.11),transparent)}.res.no .ic{background:#a16207}
+.res.rv{border-color:#3b3b6b;background:linear-gradient(180deg,rgba(99,102,241,.13),transparent)}.res.rv .ic{background:#4338ca}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:10px 0 0;font-size:15px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:700}
+.info{padding:clamp(20px,3vw,30px)}
+.info h3{font-size:19px;margin-bottom:10px}
+.info ul{margin:0;padding-inline-start:20px;color:#cfcfd6}.info li{margin:6px 0}
+.scan{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.92);display:none;place-items:center;padding:16px}
+.scan.on{display:grid}
+.scan .box{width:min(440px,100%);text-align:center}
+.scan video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:18px;border:2px solid var(--red);background:#000}
+.scan p{color:#ddd}
+@media(max-width:860px){.vgrid{grid-template-columns:1fr}}
+</style>
+<section class="band" id="verify"><div class="wrap">
+  <span class="eyebrow" data-t="v_eb">تحقق من أصالة منتجك · Verify Authenticity</span>
+  <h2 class="h2" data-t="v_title">تحقق من أصالة منتجك</h2>
+  <p class="lead" data-t="v_lead">أدخل الرقم التسلسلي المطبوع على الملصق أو العبوة، أو امسح رمز QR الخاص بالمنتج. الخدمة مجانية ولا تحتاج تسجيل أو تطبيق.</p>
+  <div class="vgrid">
+    <div class="card vbox">
+      <form id="vForm" autocomplete="off">
+        <label for="vSerial" data-t="v_label">الرقم التسلسلي</label>
+        <div class="row"><input id="vSerial" class="serial" placeholder="HXP-XXXXXX" maxlength="24" required><button class="btn p" id="vBtn" data-t="v_btn">تحقق</button></div>
+      </form>
+      <div class="alt">
+        <button class="btn" id="qrBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg><span data-t="v_qr">امسح QR</span></button>
+        <button class="btn" id="nfcBtn" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M6 8a8 8 0 0 1 0 8M10 6a12 12 0 0 1 0 12M14 4a16 16 0 0 1 0 16"/></svg><span data-t="v_nfc">اقرأ NFC</span></button>
+      </div>
+      <div class="res" id="vRes" aria-live="polite"></div>
+    </div>
+    <div class="card info">
+      <h3 data-t="v_how">كيف تقرأ النتيجة؟</h3>
+      <ul>
+        <li data-t="v_h1">«مسجّل»: الرقم موجود في قاعدة بيانات HEXA POWER وتظهر لك بيانات المنتج.</li>
+        <li data-t="v_h2">«غير موجود»: تأكد من كتابة الرقم بشكل صحيح أو اسأل مركز العناية.</li>
+        <li data-t="v_h3">«قيد المراجعة»: يراجع فريقنا البيانات بسرية، ولا يعني ذلك وجود مخالفة.</li>
+        <li data-t="v_h4">الرول الواحد يُستخدم لأكثر من سيارة، لذا تكرار التحقق من الرقم نفسه أمر طبيعي.</li>
+      </ul>
+      <p class="muted small" style="margin:14px 0 0" data-t="v_disc">وجود الرقم التسلسلي في قاعدة البيانات لا يثبت وحده أن الفيلم المركّب فعلياً هو المنتج الأصلي.</p>
+    </div>
+  </div>
+</div></section>
+<div class="scan" id="scan" role="dialog" aria-modal="true" aria-label="QR"><div class="box">
+  <video id="cam" playsinline muted></video>
+  <p data-t="v_scanning">وجّه الكاميرا نحو رمز QR الموجود على المنتج</p>
+  <button class="btn" id="scanClose" data-t="close">إغلاق</button>
+</div></div>
+
+<style>
+.wgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px;align-items:start}
+.w2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
+.wres{display:none}.wres.on{display:block;animation:pop .35s}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;font:700 13px Cairo,Inter,sans-serif}
+.badge.ok{background:rgba(34,197,94,.15);color:#4ade80;border:1px solid #1f6b3b}
+.badge.ex{background:rgba(245,165,36,.14);color:#fbbf24;border:1px solid #6b5a1f}
+.prog{height:8px;border-radius:9px;background:#1c1c22;overflow:hidden;margin:12px 0 4px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--red),#ff7a7a)}
+.maint{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.maint span{padding:4px 10px;border-radius:9px;background:#17171c;border:1px solid #2a2a31;font-size:13px}
+@media(max-width:860px){.wgrid{grid-template-columns:1fr}}
+@media(max-width:420px){.w2{grid-template-columns:1fr}}
+</style>
+<section class="band" id="warranty" style="background:var(--bg2)"><div class="wrap">
+  <span class="eyebrow" data-t="w_eb">ضمانك الإلكتروني · Digital Warranty</span>
+  <h2 class="h2" data-t="w_title">ضمانك الإلكتروني</h2>
+  <p class="lead" data-t="w_lead">استعلم عن حالة ضمانك والمنتج المسجّل على سيارتك وتاريخ التركيب ومواعيد الصيانة. لحماية خصوصيتك نطلب رقم الضمان وآخر 4 خانات من رقم الهيكل.</p>
+  <div class="wgrid">
+    <form class="card vbox" id="wForm" autocomplete="off">
+      <div class="w2">
+        <div><label for="wRef" data-t="w_ref">رقم الضمان</label><input id="wRef" class="ltr" placeholder="W-XXXXXX" maxlength="30" required></div>
+        <div><label for="wVin" data-t="w_vin">آخر 4 من رقم الهيكل</label><input id="wVin" class="ltr" maxlength="4" inputmode="text" placeholder="1234" required></div>
+      </div>
+      <button class="btn p" style="width:100%;margin-top:14px" data-t="w_btn">استعلم</button>
+      <p class="muted small" style="margin:12px 0 0" data-t="w_where">تجد رقم الضمان في رسالة التوثيق أو فاتورة مركز العناية.</p>
+      <p class="muted small" id="wMsg" style="margin:10px 0 0" aria-live="polite"></p>
+    </form>
+    <div class="card vbox wres" id="wRes" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<style>
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.cert{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;border-radius:18px;background:var(--card);border:1px solid var(--line);overflow:hidden;transition:.25s}
+.cert:hover,.cert:focus-visible{border-color:#4a1a1c;transform:translateY(-3px);box-shadow:0 18px 40px -20px rgba(229,22,29,.55)}
+.cert .th{aspect-ratio:4/3;background:#0b0b0e center/cover no-repeat;display:grid;place-items:center;border-bottom:1px solid var(--line)}
+.cert .th svg{width:58px;height:58px;stroke:#e9e9ee;fill:none;stroke-width:1.2;opacity:.85}
+.cert .b{padding:14px 16px}
+.cert h3{font-size:17px}
+.cert .t{font-size:12px;color:var(--red2);font-weight:700}
+.cert .m{font-size:13px;color:var(--mut);margin-top:4px}
+</style>
+<section class="band" id="certs"><div class="wrap">
+  <span class="eyebrow" data-t="c_eb">شهاداتنا واعتماداتنا · Certifications</span>
+  <h2 class="h2" data-t="c_title">شهاداتنا واعتماداتنا</h2>
+  <p class="lead" data-t="c_lead">نعرض هنا النسخ السارية من شهاداتنا ووثائقنا مع الجهة المصدرة ونطاق كل وثيقة وتاريخها. اضغط على أي وثيقة لعرضها.</p>
+  <div class="cgrid" id="certGrid"></div>
+</div></section>
+
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tab{min-height:44px;padding:8px 18px;border-radius:12px;border:1px solid var(--line);background:#111115;color:#ddd;font:700 15px Cairo,Inter,sans-serif;cursor:pointer}
+.tab[aria-selected=true]{background:#fff;color:#000;border-color:#fff}
+.catintro{color:var(--mut);margin:-6px 0 18px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.prod{position:relative;display:flex;flex-direction:column;padding:20px;border-radius:18px;background:linear-gradient(180deg,#141418,#0e0e11);border:1px solid var(--line);transition:.25s}
+.prod:hover{border-color:#3a3a44}
+.prod .tier{display:flex;gap:3px;margin-bottom:12px}.prod .tier i{width:16px;height:4px;border-radius:2px;background:#2a2a31}.prod .tier i.on{background:var(--red)}
+.prod h3{font-size:22px;font-weight:900}
+.prod p{color:var(--mut);font-size:14px;margin:6px 0 14px;flex:1}
+.prod .ft{display:flex;gap:8px;align-items:center}
+.prod .ft .btn{min-height:42px;padding:8px 14px;font-size:14px;flex:1}
+.cmp{display:flex;align-items:center;gap:6px;font-size:13px;color:#ccc;cursor:pointer;white-space:nowrap}
+.cmp input{width:20px;height:20px;accent-color:var(--red)}
+.avail{position:absolute;top:14px;inset-inline-end:14px;font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(34,197,94,.14);color:#4ade80;border:1px solid #1f6b3b}
+.cbar{position:sticky;bottom:12px;z-index:30;margin-top:18px;display:none;align-items:center;gap:12px;justify-content:space-between;padding:12px 16px;border-radius:16px;background:#18181d;border:1px solid #33333c;box-shadow:0 20px 40px -12px #000}
+.cbar.on{display:flex}
+@media(max-width:860px){.cbar{bottom:88px}}
+</style>
+<section class="band" id="products" style="background:var(--bg2)"><div class="wrap">
+  <span class="eyebrow" data-t="p_eb">تعرّف على منتجاتنا · Know Your Products</span>
+  <h2 class="h2" data-t="p_title">تعرّف على منتجاتنا</h2>
+  <p class="lead" data-t="p_lead">اطلع على المواصفات الفنية المعتمدة ومدة الضمان وشروطه لكل منتج، وقارن بين الفئات لتختار ما يناسب احتياجك.</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <p class="catintro" id="catIntro"></p>
+  <div class="pgrid" id="pGrid"></div>
+  <div class="cbar" id="cbar"><span id="cCount"></span><div style="display:flex;gap:8px"><button class="btn" id="cClear" data-t="clear">مسح</button><button class="btn p" id="cGo" data-t="compare">قارن</button></div></div>
+</div></section>
+
+<style>
+.ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.news{padding:20px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.news .k{display:inline-block;font-size:12px;font-weight:700;color:var(--red2);margin-bottom:6px}
+.news h3{font-size:18px;margin-bottom:6px}
+.news p{color:var(--mut);margin:0;font-size:15px}
+.news time{display:block;margin-top:10px;font-size:12px;color:#7d7d88}
+</style>
+<section class="band" id="news"><div class="wrap">
+  <span class="eyebrow" data-t="nw_eb">جديدنا · What's New</span>
+  <h2 class="h2" data-t="nw_title">جديدنا</h2>
+  <p class="lead" data-t="nw_lead">آخر المنتجات والتقنيات والشهادات وتحديثات الضمان والإرشادات.</p>
+  <div class="ngrid" id="newsGrid"></div>
+</div></section>
+
+<style>
+.why{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.why div{padding:18px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.why svg{width:30px;height:30px;stroke:var(--red2);fill:none;stroke-width:1.7;margin-bottom:8px}
+.why b{display:block;font:700 16px Cairo,Inter,sans-serif}
+@media(max-width:900px){.why{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band" style="background:var(--bg2)"><div class="wrap">
+  <span class="eyebrow" data-t="y_eb">لماذا HEXA POWER؟</span>
+  <h2 class="h2" data-t="y_title">لماذا HEXA POWER؟</h2>
+  <p class="lead" data-t="y_lead">نلتزم بالشفافية: كل ما نعرضه هنا مدعوم بشهادات أو بيانات فنية معتمدة.</p>
+  <div class="why" id="why"></div>
+</div></section>
+
+<style>
+.rep{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px;align-items:start}
+.rf{display:grid;gap:12px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:860px){.rep{grid-template-columns:1fr}.r2{grid-template-columns:1fr}}
+</style>
+<section class="band" id="report"><div class="wrap rep">
+  <div>
+    <span class="eyebrow" data-t="rp_eb">بلّغ عن منتج · Report</span>
+    <h2 class="h2" data-t="rp_title">لديك شك في منتج؟</h2>
+    <p class="lead" data-t="rp_lead">أرسل لنا صورة المنتج أو الكرتون والرقم التسلسلي، وسيتحقق فريق الدعم الفني بسرية تامة. البلاغ لا يُعد اتهاماً لأي جهة.</p>
+  </div>
+  <form class="card vbox rf" id="rForm">
+    <div class="r2">
+      <div><label for="rSerial" data-t="rp_serial">الرقم التسلسلي (إن وجد)</label><input id="rSerial" class="ltr" maxlength="24"></div>
+      <div><label for="rCenter" data-t="rp_center">اسم مركز العناية (اختياري)</label><input id="rCenter" maxlength="120"></div>
+    </div>
+    <div><label for="rMsg" data-t="rp_msg">التفاصيل</label><textarea id="rMsg" rows="4" maxlength="2000" required></textarea></div>
+    <div class="r2">
+      <div><label for="rContact" data-t="rp_contact">رقم للتواصل (اختياري)</label><input id="rContact" class="ltr" maxlength="40" inputmode="tel"></div>
+      <div><label for="rPhotos" data-t="rp_photos">صور (حتى 3)</label><input id="rPhotos" type="file" accept="image/*" multiple></div>
+    </div>
+    <button class="btn p" id="rBtn" data-t="rp_send">إرسال البلاغ بسرية</button>
+    <p class="muted small" id="rMsgOut" style="margin:0" aria-live="polite"></p>
+  </form>
+</div></section>
 </main>
 
 <style>
-footer{text-align:center;padding:30px 16px 40px;border-top:1px solid var(--line);background:linear-gradient(0deg,#1a0000,transparent)}
-footer p{margin:0;font:700 clamp(20px,3vw,30px) Cairo,sans-serif}footer p+p{font-size:22px;color:var(--mut)}
-footer small{display:block;margin-top:14px;color:#888;font-size:13px}
-dialog{max-width:min(560px,92vw);width:100%;padding:0;border:0;background:transparent;color:var(--ink)}
-dialog::backdrop{background:rgba(0,0,0,.75);backdrop-filter:blur(4px)}
-.dlg{position:relative;padding:30px 26px 26px;background:linear-gradient(180deg,#1a0304,#060607);border:1.5px solid var(--red);box-shadow:0 0 50px rgba(255,0,0,.4);text-align:center;animation:pop .35s ease-out}
-@keyframes pop{from{transform:scale(.85);opacity:0}}
-.dlg h3{font-size:44px;margin:0 0 10px}.dlg ul{text-align:start;padding-inline-start:20px;color:#ddd}.dlg li{margin:6px 0}
-.dlg .x{position:absolute;top:8px;left:8px;width:44px;height:44px;background:none;border:0;color:#fff;font-size:28px;cursor:pointer}
-.toast{position:fixed;bottom:22px;left:50%;translate:-50% 0;z-index:50;padding:10px 22px;background:var(--red);font:700 15px Cairo,sans-serif;opacity:0;transition:.3s;pointer-events:none}.toast.on{opacity:1}
+footer{border-top:1px solid #17171c;padding:36px 0 30px;background:#040405}
+footer .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center}
+footer img{height:34px}
+footer .lk{display:flex;gap:14px;flex-wrap:wrap;color:var(--mut);font-size:14px}
+footer .lk a{text-decoration:none}footer .lk a:hover{color:#fff}
+footer small{grid-column:1/-1;color:#6f6f7a}
+@media(max-width:720px){footer .wrap{grid-template-columns:1fr}}
 </style>
-<footer>
-  <p>مع هيكسا باور ..</p>
-  <p>سيارتك دائماً في أفضل حال</p>
-  <small>© هيكسا باور · العروض سارية حتى نفاد الكمية أو انتهاء المدة</small>
-</footer>
-<dialog id="dlg"><div class="dlg"><button class="x" aria-label="إغلاق">×</button><h3 class="chrome" id="dt"></h3><p id="dd"></p><ul id="dl"></ul><button class="btn" id="share">شارك العرض <span class="ar">«</span></button></div></dialog>
-<div class="toast" id="toast">تم نسخ الرابط ✓</div>
+<footer><div class="wrap">
+  <img src="img/logo.png" alt="HEXA POWER" width="408" height="140">
+  <div class="lk" id="footLinks"></div>
+  <a class="btn" href="admin.html" style="min-height:40px;font-size:13px" data-t="admin">دخول الإدارة</a>
+  <small data-t="privacy">نحترم خصوصيتك: لا نجمع بياناتك الشخصية أو موقعك الدقيق عند استخدام هذه الصفحة، ونستخدم إحصاءات مجهولة الهوية لتحسين الخدمة.</small>
+</div></footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+dialog{width:min(760px,94vw);max-height:90vh;padding:0;border:1px solid #2c2c34;border-radius:20px;background:#0f0f12;color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.75);backdrop-filter:blur(4px)}
+.dh{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px;background:#0f0f12;border-bottom:1px solid #1f1f25;z-index:1}
+.dh h3{font-size:20px}
+.x{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:none;color:#fff;font-size:24px;cursor:pointer;flex:none}
+.db{padding:18px 20px 24px}
+.spec{width:100%;border-collapse:collapse;font-size:15px}
+.spec th,.spec td{padding:10px 8px;border-bottom:1px solid #1f1f25;text-align:start;vertical-align:top}
+.spec th{color:var(--mut);font-weight:500;width:45%}
+.spec td.num{font-weight:700}
+.pend{color:#7d7d88;font-weight:400;font-size:13px}
+.sub{font:700 15px Cairo,Inter,sans-serif;margin:20px 0 8px;color:#fff}
+.cmpt{overflow-x:auto}.cmpt table{min-width:520px}
+.certv{width:100%;border-radius:12px;border:1px solid var(--line);background:#fff}
+.wcert{background:#fff;color:#111;border-radius:16px;padding:28px;font-family:Cairo,Inter,sans-serif}
+.wcert h2{font-size:24px;margin:10px 0}
+.wcert .kv dt{color:#555}.wcert .kv dd{color:#111}
+@media print{body>*:not(dialog[open]){display:none!important}dialog{position:static;border:0;max-height:none;width:auto;background:#fff}.dh,.noprint{display:none!important}.db{padding:0}}
+</style>
+<dialog id="dlg"><div class="dh"><h3 id="dT"></h3><button class="x" id="dX" aria-label="close">×</button></div><div class="db" id="dB"></div></dialog>
+
 <script>
 {
-const PAGE_URL = "https://offer.hexa-power.net/";
-const url = PAGE_URL || location.href.split('#')[0];
-const $ = s => document.querySelector(s);
+const SB='https://yleyedckqryiptmkmxoe.supabase.co', KEY='sb_publishable_uRivSZFugDstrqgY1Fzs1A_vK4wBMes';
+const H={apikey:KEY,'Content-Type':'application/json'};
+const q=new URLSearchParams(location.search);
+const CENTER=q.get('c')||'', STAND=q.get('s')||'';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let L='ar'; try{L=localStorage.getItem('hp_lang')||(navigator.language||'').startsWith('ar')?'ar':(localStorage.getItem('hp_lang')||'ar')}catch(e){}
+try{L=localStorage.getItem('hp_lang')||'ar'}catch(e){}
+const rpc=(f,b)=>fetch(`${SB}/rest/v1/rpc/${f}`,{method:'POST',headers:H,body:JSON.stringify(b||{})}).then(r=>r.ok?r.json():Promise.reject(r));
+const get=p=>fetch(`${SB}/rest/v1/${p}`,{headers:H}).then(r=>r.ok?r.json():[]);
 
-/* countdowns */
-const cds=[...document.querySelectorAll('.cd')];
-const tick=()=>{for(const c of cds){let t=Math.max(0,new Date(c.dataset.end)-Date.now())/1000;
-  const v={d:Math.floor(t/86400),h:Math.floor(t%86400/3600),m:Math.floor(t%3600/60),s:Math.floor(t%60)};
-  for(const b of c.querySelectorAll('b')){const n=String(v[b.dataset.u]).padStart(2,'0');if(b.textContent!==n){b.textContent=n;b.animate?.([{transform:'scale(1.25)',color:'#ff1a1a'},{transform:'none'}],{duration:350})}}}};
-tick();setInterval(tick,1000);
+const T={ar:{
+ n_certs:'شهاداتنا',n_products:'منتجاتنا',n_rights:'احفظ حقك',n_verify:'تحقق من الأصالة',n_warranty:'ضمانك',n_news:'جديدنا',
+ m_verify:'تحقق',m_warranty:'ضماني',m_products:'المنتجات',m_certs:'الشهادات',m_report:'بلّغ',
+ h_title:'ثقتك مسؤوليتنا… وحقوقك محفوظة',h_text:'نعمل في HEXA POWER على تقديم منتجات بمعايير جودة عالية، ونسعى إلى تمكينك من اتخاذ قرارك بثقة، من خلال الاطلاع على مواصفات المنتجات وشهاداتها والتحقق من أصالتها وتوثيق ضمانها.',
+ h_cta1:'تحقق من منتجك',h_cta2:'استعلم عن ضمانك',h_cta3:'تعرّف على منتجاتنا',s1:'شهادة ISO',s2:'التسجيل الأمريكي',s3:'شهادة النانو الألمانية',
+ r_eb:'احفظ حقك · Protect Your Rights',r_title:'احفظ حقك',r_quote:'لأنك تستحق أن تحصل على المنتج الذي دفعت قيمته، <b>تأكد من أصالة منتجك واحفظ حقوقك.</b>',
+ r_sub:'مراكز العناية التي تعمل بمنتجات HEXA POWER تتيح لك هذه الأدوات تعزيزاً للشفافية. عند شراء منتجنا أو الحصول على خدمة باستخدامه، احرص على الخطوات التالية:',r_cta:'ابدأ التحقق الآن',
+ r_note:'لا يمكن إثبات أصالة الفيلم المركّب على سيارتك بالرقم التسلسلي وحده؛ لذلك نوصي دائماً بالاحتفاظ بالفاتورة وتوثيق الضمان الإلكتروني عند التركيب.',
+ steps:['اعرف اسم المنتج وفئته قبل التركيب.','اطلع على مواصفاته ومدة ضمانه.','اطلب الرقم التسلسلي للمنتج من مركز العناية.','تحقق من أصالة المنتج عبر منصة HEXA POWER.','تأكد من توثيق الضمان الإلكتروني عند استحقاقه.','احتفظ بفاتورة الخدمة وبيانات الضمان.','اطلع على تعليمات العناية والصيانة للحفاظ على المنتج.'],
+ v_eb:'تحقق من أصالة منتجك · Verify Authenticity',v_title:'تحقق من أصالة منتجك',v_lead:'أدخل الرقم التسلسلي المطبوع على الملصق أو العبوة، أو امسح رمز QR الخاص بالمنتج. الخدمة مجانية ولا تحتاج تسجيل أو تطبيق.',
+ v_label:'الرقم التسلسلي',v_btn:'تحقق',v_qr:'امسح QR',v_nfc:'اقرأ NFC',v_how:'كيف تقرأ النتيجة؟',
+ v_h1:'«مسجّل»: الرقم موجود في قاعدة بيانات HEXA POWER وتظهر لك بيانات المنتج.',v_h2:'«غير موجود»: تأكد من كتابة الرقم بشكل صحيح أو اسأل مركز العناية.',v_h3:'«قيد المراجعة»: يراجع فريقنا البيانات بسرية، ولا يعني ذلك وجود مخالفة.',v_h4:'الرول الواحد يُستخدم لأكثر من سيارة، لذا تكرار التحقق من الرقم نفسه أمر طبيعي.',
+ v_disc:'وجود الرقم التسلسلي في قاعدة البيانات لا يثبت وحده أن الفيلم المركّب فعلياً هو المنتج الأصلي.',v_scanning:'وجّه الكاميرا نحو رمز QR الموجود على المنتج',close:'إغلاق',
+ v_ok:'رقم تسلسلي مسجّل',v_okd:'هذا الرقم مسجّل في قاعدة بيانات HEXA POWER.',v_no:'لم نعثر على هذا الرقم',v_nod:'تأكد من الرقم المدخل، أو تواصل مع مركز العناية أو الدعم الفني للتحقق.',
+ v_rv:'الرقم قيد المراجعة',v_rvd:'سجّلنا طلبك وسيراجع فريقنا بيانات هذا الرقم بسرية. يمكنك التواصل مع مركز العناية أو الدعم الفني لمزيد من المعلومات.',
+ v_rl:'محاولات كثيرة، حاول بعد دقائق.',v_inv:'الرقم غير صالح، تأكد من كتابته.',v_err:'تعذّر الاتصال، حاول مرة أخرى.',
+ product:'المنتج',category:'الفئة',warranty_dur:'مدة الضمان',years:'سنوات',serial:'الرقم التسلسلي',details:'التفاصيل والمواصفات',demo:'بيانات تجريبية',support:'تواصل مع الدعم',report_it:'بلّغ بسرية',
+ w_eb:'ضمانك الإلكتروني · Digital Warranty',w_title:'ضمانك الإلكتروني',w_lead:'استعلم عن حالة ضمانك والمنتج المسجّل على سيارتك وتاريخ التركيب ومواعيد الصيانة. لحماية خصوصيتك نطلب رقم الضمان وآخر 4 خانات من رقم الهيكل.',
+ w_ref:'رقم الضمان',w_vin:'آخر 4 من رقم الهيكل',w_btn:'استعلم',w_where:'تجد رقم الضمان في رسالة التوثيق أو فاتورة مركز العناية.',w_nf:'لم نعثر على ضمان بهذه البيانات. تأكد من رقم الضمان وآخر 4 خانات من رقم الهيكل.',
+ w_active:'الضمان ساري',w_expired:'انتهت مدة الضمان',install:'تاريخ التركيب',w_end:'ينتهي في',center:'مركز التركيب',parts:'الأجزاء',w_terms:'شروط الضمان والاستثناءات',w_maint:'الصيانة الدورية',months_after:'بعد {n} شهر من التركيب',w_cert:'شهادة الضمان',w_print:'طباعة / حفظ PDF',w_contact:'تواصل بشأن الضمان',pending:'يُحدَّث قريباً',
+ c_eb:'شهاداتنا واعتماداتنا · Certifications',c_title:'شهاداتنا واعتماداتنا',c_lead:'نعرض هنا النسخ السارية من شهاداتنا ووثائقنا مع الجهة المصدرة ونطاق كل وثيقة وتاريخها. اضغط على أي وثيقة لعرضها.',
+ issuer:'الجهة المصدرة',exp:'منتهية',exp_long:'منتهية، بانتظار النسخة المحدّثة',scope:'النطاق',number:'رقم الوثيقة',issued:'تاريخ الإصدار',valid:'صالحة حتى',open_doc:'فتح الوثيقة',doc_soon:'تُرفع النسخة السارية من هذه الوثيقة قريباً.',
+ dt:{certificate:'شهادة',registration:'تسجيل',test_report:'تقرير اختبار',origin:'شهادة منشأ',conformity:'شهادة مطابقة',other:'وثيقة'},
+ p_eb:'تعرّف على منتجاتنا · Know Your Products',p_title:'تعرّف على منتجاتنا',p_lead:'اطلع على المواصفات الفنية المعتمدة ومدة الضمان وشروطه لكل منتج، وقارن بين الفئات لتختار ما يناسب احتياجك.',
+ compare:'قارن',clear:'مسح',cmp_add:'مقارنة',selected:'{n} منتجات للمقارنة',view:'المواصفات',avail:'متوفر لدى المركز',specs:'المواصفات الفنية',features:'المميزات',tests:'نتائج الاختبارات',certs_of:'الشهادات المرتبطة',std:'المعيار',
+ nw_eb:'جديدنا · What\'s New',nw_title:'جديدنا',nw_lead:'آخر المنتجات والتقنيات والشهادات وتحديثات الضمان والإرشادات.',
+ nk:{product:'منتج جديد',tech:'تقنية',certificate:'اعتماد',spec:'تحديث مواصفات',warranty:'الضمان',innovation:'ابتكار',news:'خبر',tip:'إرشادات'},
+ y_eb:'لماذا HEXA POWER؟',y_title:'لماذا HEXA POWER؟',y_lead:'نلتزم بالشفافية: كل ما نعرضه هنا مدعوم بشهادات أو بيانات فنية معتمدة.',
+ why:['الشفافية في عرض المواصفات الفنية','التحقق من الأرقام التسلسلية','تنوع فئات المنتجات','الضمان الإلكتروني','الدعم الفني','توثيق المنتجات والخدمات','التطوير المستمر','الالتزام بحماية حقوق المستهلك'],
+ rp_eb:'بلّغ عن منتج · Report',rp_title:'لديك شك في منتج؟',rp_lead:'أرسل لنا صورة المنتج أو الكرتون والرقم التسلسلي، وسيتحقق فريق الدعم الفني بسرية تامة. البلاغ لا يُعد اتهاماً لأي جهة.',
+ rp_serial:'الرقم التسلسلي (إن وجد)',rp_center:'اسم مركز العناية (اختياري)',rp_msg:'التفاصيل',rp_contact:'رقم للتواصل (اختياري)',rp_photos:'صور (حتى 3)',rp_send:'إرسال البلاغ بسرية',rp_ok:'وصلنا بلاغك برقم #{id}. شكراً لمساعدتك في حماية حقوق المستهلك.',rp_err:'تعذّر الإرسال، حاول لاحقاً.',sending:'جارٍ الإرسال…',
+ rel:{authorized_dealer:'وكيل معتمد',distributor:'موزّع',partner_center:'مركز عناية شريك',center:'مركز عناية يستخدم منتجات HEXA POWER'},
+ c_msg:'يقدم لكم هذا المركز إمكانية الاطلاع على مواصفات منتجات HEXA POWER والتحقق من أصالتها وتوثيق ضمانها، تعزيزاً للشفافية وحفاظاً على حقوقكم.',
+ call:'اتصال',whatsapp:'واتساب',map:'الموقع',admin:'دخول الإدارة',
+ privacy:'نحترم خصوصيتك: لا نجمع بياناتك الشخصية أو موقعك الدقيق عند استخدام هذه الصفحة، ونستخدم إحصاءات مجهولة الهوية لتحسين الخدمة.',
+ app:'تطبيق HEXA POWER',empty_certs:'تُضاف الشهادات قريباً.',empty_news:'لا توجد مستجدات حالياً.',cam_err:'لا يمكن فتح الكاميرا. اكتب الرقم يدوياً.',nfc_wait:'قرّب الجوال من شريحة NFC على العبوة…',nfc_err:'تعذّرت قراءة NFC.'
+},en:{
+ n_certs:'Certifications',n_products:'Products',n_rights:'Your rights',n_verify:'Verify',n_warranty:'Warranty',n_news:'What\'s new',
+ m_verify:'Verify',m_warranty:'Warranty',m_products:'Products',m_certs:'Certificates',m_report:'Report',
+ h_title:'Your trust is our responsibility. Your rights are protected.',h_text:'At HEXA POWER we deliver products built to high quality standards, and we help you decide with confidence: check product specs and certificates, verify authenticity and document your warranty.',
+ h_cta1:'Verify your product',h_cta2:'Check your warranty',h_cta3:'Explore our products',s1:'ISO certified',s2:'US registration',s3:'German nano certificate',
+ r_eb:'Protect Your Rights',r_title:'Protect your rights',r_quote:'You deserve the product you paid for. <b>Verify it and keep your rights.</b>',
+ r_sub:'Care centers working with HEXA POWER products offer you these tools for full transparency. When you buy our product or a service that uses it, make sure to:',r_cta:'Start verifying',
+ r_note:'A serial number alone cannot prove the film on your car is original, so always keep your invoice and register your digital warranty at installation.',
+ steps:['Know the product name and tier before installation.','Review its specifications and warranty period.','Ask the care center for the product serial number.','Verify the product on the HEXA POWER platform.','Make sure your digital warranty is registered when due.','Keep your service invoice and warranty details.','Follow the care and maintenance instructions.'],
+ v_eb:'Verify Authenticity',v_title:'Verify your product',v_lead:'Enter the serial number printed on the label or box, or scan the product QR code. Free, no sign-up and no app needed.',
+ v_label:'Serial number',v_btn:'Verify',v_qr:'Scan QR',v_nfc:'Read NFC',v_how:'Reading your result',
+ v_h1:'"Registered": the number exists in the HEXA POWER database and product details are shown.',v_h2:'"Not found": check the number you entered or ask your care center.',v_h3:'"Under review": our team reviews the data confidentially; it does not imply wrongdoing.',v_h4:'One roll is used for several cars, so repeated checks of the same number are normal.',
+ v_disc:'A serial number in our database does not by itself prove that the installed film is the original product.',v_scanning:'Point the camera at the QR code on the product',close:'Close',
+ v_ok:'Registered serial number',v_okd:'This number is registered in the HEXA POWER database.',v_no:'Number not found',v_nod:'Please check the number, or contact your care center or our support team.',
+ v_rv:'Under review',v_rvd:'We logged your request and our team will review this number confidentially. Contact your care center or support for more information.',
+ v_rl:'Too many attempts. Please try again in a few minutes.',v_inv:'Invalid number, please check it.',v_err:'Connection failed, please try again.',
+ product:'Product',category:'Category',warranty_dur:'Warranty',years:'years',serial:'Serial number',details:'Details & specs',demo:'Demo data',support:'Contact support',report_it:'Report confidentially',
+ w_eb:'Digital Warranty',w_title:'Your digital warranty',w_lead:'Check your warranty status, the product on your car, installation date and maintenance schedule. For privacy we ask for the warranty number and the last 4 characters of your VIN.',
+ w_ref:'Warranty number',w_vin:'Last 4 of VIN',w_btn:'Check',w_where:'Your warranty number is on the confirmation message or your care center invoice.',w_nf:'No warranty matches these details. Check the warranty number and the last 4 of your VIN.',
+ w_active:'Warranty active',w_expired:'Warranty expired',install:'Installed on',w_end:'Ends on',center:'Installed at',parts:'Parts',w_terms:'Terms & exclusions',w_maint:'Scheduled maintenance',months_after:'{n} months after installation',w_cert:'Warranty certificate',w_print:'Print / save PDF',w_contact:'Contact us about my warranty',pending:'Coming soon',
+ c_eb:'Certifications & Credentials',c_title:'Certifications & credentials',c_lead:'The current versions of our certificates and documents, with issuer, scope and dates. Tap any document to view it.',
+ issuer:'Issuer',exp:'Expired',exp_long:'expired, renewal pending',scope:'Scope',number:'Document no.',issued:'Issued',valid:'Valid until',open_doc:'Open document',doc_soon:'The current copy of this document will be uploaded soon.',
+ dt:{certificate:'Certificate',registration:'Registration',test_report:'Test report',origin:'Certificate of origin',conformity:'Conformity',other:'Document'},
+ p_eb:'Know Your Products',p_title:'Know your products',p_lead:'Approved technical specs, warranty period and terms for every product. Compare tiers to choose what fits your needs.',
+ compare:'Compare',clear:'Clear',cmp_add:'Compare',selected:'{n} products selected',view:'Specs',avail:'Available here',specs:'Technical specifications',features:'Features',tests:'Test results',certs_of:'Related certificates',std:'Standard',
+ nw_eb:'What\'s New',nw_title:'What\'s new',nw_lead:'Latest products, technology, certificates, warranty updates and tips.',
+ nk:{product:'New product',tech:'Technology',certificate:'Certification',spec:'Spec update',warranty:'Warranty',innovation:'Innovation',news:'News',tip:'Tips'},
+ y_eb:'Why HEXA POWER?',y_title:'Why HEXA POWER?',y_lead:'Transparency first: everything shown here is backed by certificates or approved technical data.',
+ why:['Transparent technical specs','Serial number verification','A full range of product tiers','Digital warranty','Technical support','Documented products & services','Continuous development','Commitment to consumer rights'],
+ rp_eb:'Report a product',rp_title:'Doubt about a product?',rp_lead:'Send us a photo of the product or box and the serial number. Our support team will check it confidentially. A report is not an accusation against anyone.',
+ rp_serial:'Serial number (if any)',rp_center:'Care center name (optional)',rp_msg:'Details',rp_contact:'Contact number (optional)',rp_photos:'Photos (up to 3)',rp_send:'Send confidentially',rp_ok:'Report #{id} received. Thank you for helping protect consumers.',rp_err:'Could not send, please try later.',sending:'Sending…',
+ rel:{authorized_dealer:'Authorized dealer',distributor:'Distributor',partner_center:'Partner care center',center:'Care center using HEXA POWER products'},
+ c_msg:'This center lets you review HEXA POWER product specifications, verify authenticity and document your warranty, for full transparency and to protect your rights.',
+ call:'Call',whatsapp:'WhatsApp',map:'Location',admin:'Admin login',
+ privacy:'We respect your privacy: this page does not collect personal data or your precise location. We use anonymous statistics to improve the service.',
+ app:'HEXA POWER app',empty_certs:'Certificates will be added soon.',empty_news:'No updates yet.',cam_err:'Camera unavailable. Please type the number.',nfc_wait:'Hold your phone near the NFC tag on the box…',nfc_err:'Could not read NFC.'
+}};
+const t=(k,v)=>{let s=T[L][k]??T.ar[k]??k;if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s};
+const F=(o,k)=>o?(L==='en'?(o[k+'_en']||o[k+'_ar']):(o[k+'_ar']||o[k+'_en']))||'':'';
+const dfmt=d=>d?new Date(d+'T12:00:00').toLocaleDateString(L==='en'?'en-GB':'ar-SA-u-ca-gregory-nu-latn',{year:'numeric',month:'long',day:'numeric'}):'';
 
-/* card tilt + spotlight */
-const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-for(const c of document.querySelectorAll('.card')){
-  c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
-    c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%');
-    if(!still&&e.pointerType==='mouse')c.style.transform=`rotateY(${(x-.5)*10}deg) rotateX(${(.5-y)*8}deg)`});
-  c.addEventListener('pointerleave',()=>c.style.transform='');
+let DB={cats:[],prods:[],certs:[],news:[],ctx:{}}, CAT='ppf', CMP=new Set();
+const IC={cert:'<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14l-1.5 8 5-3 5 3-1.5-8"/></svg>',
+ reg:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+ ok:'<svg viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7"/></svg>',q:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/></svg>',
+ rv:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>'};
+const WHY_IC=['<path d="M3 12h18M12 3v18"/>','<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/>','<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>','<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8"/>','<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/>','<path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/>','<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>','<path d="M12 21s-8-4.5-8-11a5 5 0 0 1 8-4 5 5 0 0 1 8 4c0 6.5-8 11-8 11z"/>'];
+
+function applyLang(){
+  document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
+  document.title=L==='ar'?'HEXA POWER | الثقة والتحقق':'HEXA POWER | Trust & Verification';
+  $('#langBtn').textContent=L==='ar'?'EN':'ع';
+  for(const el of document.querySelectorAll('[data-t]')){const v=t(el.dataset.t);if(typeof v==='string'){if(v.includes('<b>'))el.innerHTML=v;else el.textContent=v}}
+  $('#steps').innerHTML=t('steps').map(s=>`<li>${esc(s)}</li>`).join('');
+  $('#why').innerHTML=t('why').map((s,i)=>`<div><svg viewBox="0 0 24 24">${WHY_IC[i]}</svg><b>${esc(s)}</b></div>`).join('');
+  renderSeals();renderCenter();renderCerts();renderTabs();renderProds();renderNews();renderFoot();
 }
-const st=$('#stage'),si=st.querySelector('img');
-document.querySelector('.hero').addEventListener('pointermove',e=>{if(still)return;const r=st.getBoundingClientRect();si.style.transform=`scale(1.04) translate(${((e.clientX-r.left)/r.width-.5)*-14}px,${((e.clientY-r.top)/r.height-.5)*-10}px)`});
-document.querySelector('.hero').addEventListener('pointerleave',()=>si.style.transform='scale(1.04)');
+$('#langBtn').addEventListener('click',()=>{L=L==='ar'?'en':'ar';try{localStorage.setItem('hp_lang',L)}catch(e){}applyLang()});
 
-/* active nav link */
-const links=[...document.querySelectorAll('nav li a')];
-const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}},{rootMargin:'-45% 0px -50% 0px'});
-['top','offers','new','once','qr'].forEach(id=>io.observe(document.getElementById(id)));
+function renderCenter(){
+  const c=DB.ctx.center, box=$('#centerBox');
+  if(!c){box.classList.remove('on');return}
+  box.classList.add('on');
+  const nm=L==='en'?(c.name_en||c.name_ar):c.name_ar, msg=(L==='en'?c.message_en:c.message_ar)||t('c_msg');
+  const wa=c.whatsapp?String(c.whatsapp).replace(/\D/g,''):'';
+  $('#centerInner').innerHTML=`<div class="lg" style="${c.logo_url?`background-image:url('${encodeURI(c.logo_url)}')`:''}">${c.logo_url?'':esc((nm||'?').trim()[0])}</div>
+   <div><h3>${esc(nm)}${c.city?` <span class="muted small">· ${esc(c.city)}</span>`:''}</h3><span class="rel">${esc(t('rel')[c.relation]||'')}</span><p>${esc(msg)}</p>
+   ${(c.products||[]).length?`<div class="chips">${c.products.map(s=>{const p=DB.prods.find(x=>x.slug===s);return p?`<span class="chip">${esc(F(p,'name'))}</span>`:''}).join('')}</div>`:''}</div>
+   <div class="act">${c.phone?`<a class="btn" href="tel:${esc(c.phone)}"><span>${t('call')}</span> <span class="ltr">${esc(c.phone)}</span></a>`:''}${wa?`<a class="btn" href="https://wa.me/${wa}">${t('whatsapp')}</a>`:''}${c.map_url?`<a class="btn" href="${esc(c.map_url)}" rel="noopener">${t('map')}</a>`:''}</div>`;
+}
+const today=new Date().toISOString().slice(0,10);
+const expired=c=>c.valid_until&&c.valid_until<today;
+function renderSeals(){
+  const cs=DB.certs.filter(c=>c.show_in_hero&&!expired(c)).slice(0,4);
+  $('#seals').innerHTML=cs.map(c=>`<a class="seal" href="#certs" style="text-decoration:none">${c.doc_type==='registration'?IC.reg:IC.cert}<span>${esc(F(c,'short')||F(c,'title'))}</span></a>`).join('');
+}
+function renderCerts(){
+  const g=$('#certGrid');
+  if(!DB.certs.length){g.innerHTML=`<p class="muted">${t('empty_certs')}</p>`;return}
+  g.innerHTML=DB.certs.map(c=>`<button class="cert" data-id="${c.id}"><div class="th" style="${c.thumb_url?`background-image:url('${encodeURI(c.thumb_url)}')`:''}">${c.thumb_url?'':(c.doc_type==='registration'?IC.reg:IC.cert)}</div>
+   <div class="b"><span class="t">${esc(t('dt')[c.doc_type]||'')}</span>${expired(c)?` <span class="t" style="color:var(--warn)">· ${t('exp')}</span>`:''}<h3>${esc(F(c,'title'))}</h3><div class="m">${esc(c.issuer||F(c,'scope')||'')}</div></div></button>`).join('');
+}
+function renderTabs(){
+  $('#tabs').innerHTML=DB.cats.map(c=>`<button class="tab" role="tab" aria-selected="${c.key===CAT}" data-k="${esc(c.key)}">${esc(F(c,'name'))}</button>`).join('');
+  $('#catIntro').textContent=F(DB.cats.find(c=>c.key===CAT),'intro');
+}
+function renderProds(){
+  const avail=new Set(DB.ctx.center?.products||[]);
+  $('#pGrid').innerHTML=DB.prods.filter(p=>p.category_key===CAT).map(p=>`<article class="prod">
+   ${avail.has(p.slug)?`<span class="avail">${t('avail')}</span>`:''}
+   ${p.category_key==='ppf'&&p.tier<=4?`<div class="tier">${[1,2,3,4].map(i=>`<i class="${i<=p.tier?'on':''}"></i>`).join('')}</div>`:''}
+   <h3 class="${p.category_key==='ppf'&&p.tier<=4?'ltr':''}">${esc(F(p,'name'))}</h3><p>${esc(F(p,'summary'))}</p>
+   <div class="ft"><button class="btn" data-p="${esc(p.slug)}">${t('view')}</button><label class="cmp"><input type="checkbox" data-c="${esc(p.slug)}" ${CMP.has(p.slug)?'checked':''}>${t('cmp_add')}</label></div></article>`).join('');
+  $('#cbar').classList.toggle('on',CMP.size>0);$('#cCount').textContent=t('selected',{n:CMP.size});
+}
+function renderNews(){
+  $('#newsGrid').innerHTML=DB.news.length?DB.news.map(n=>`<article class="news"><span class="k">${esc(t('nk')[n.kind]||'')}</span><h3>${esc(F(n,'title'))}</h3><p>${esc(F(n,'body'))}</p>${n.link?`<a class="small" href="${esc(n.link)}" rel="noopener">↗</a>`:''}<time>${dfmt(n.published_at)}</time></article>`).join(''):`<p class="muted">${t('empty_news')}</p>`;
+}
+function renderFoot(){
+  const k=DB.ctx.links||{};const a=[];
+  if(k.whatsapp)a.push(`<a href="https://wa.me/${String(k.whatsapp).replace(/\D/g,'')}">${t('whatsapp')}: <span class="ltr">${esc(k.whatsapp)}</span></a>`);
+  if(k.phone)a.push(`<a href="tel:${esc(k.phone)}">${t('call')}: <span class="ltr">${esc(k.phone)}</span></a>`);
+  if(k.email)a.push(`<span class="ltr">${esc(k.email)}</span>`);
+  if(k.app)a.push(`<a href="${esc(k.app)}" rel="noopener">${t('app')}</a>`);
+  $('#footLinks').innerHTML=a.join('');
+}
 
-/* dialogs */
-const info={
-  offers:['عروضنا','باقات وخصومات مختارة لفترة محدودة على خدمات العناية والحماية.',['باقات متنوعة تناسب كل سيارة','خصومات مميزة على خدمات الحماية','عروض حصرية لعملاء هيكسا باور']],
-  new:['جديدنا','أحدث المنتجات والخدمات لدينا بأعلى معايير الجودة.',['أداء أفضل وحماية تدوم','تقنيات متطورة في العناية بالسيارات','جودة أعلى مضمونة']],
-  once:['لمرة واحدة','فرصة حصرية لا تتكرر — تنتهي مع انتهاء العدّاد.',['عرض خاص لفترة محدودة جداً','الكمية محدودة','بادر قبل انتهاء الوقت']]
-};
+/* dialog */
 const dlg=$('#dlg');
-for(const b of document.querySelectorAll('[data-open]'))b.addEventListener('click',()=>{const [t,d,l]=info[b.dataset.open];
-  $('#dt').textContent=t;$('#dd').textContent=d;$('#dl').innerHTML=l.map(x=>'<li>'+x+'</li>').join('');
-  try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}});
-dlg.querySelector('.x').addEventListener('click',()=>dlg.close());
-dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+const openD=(title,html)=>{$('#dT').textContent=title;$('#dB').innerHTML=html;try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}};
+$('#dX').addEventListener('click',()=>dlg.close());dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 
-/* copy link */
-const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)};
-const copy=async()=>{try{await navigator.clipboard.writeText(url);toast('تم نسخ الرابط ✓')}catch(e){toast('انسخ الرابط من الأسفل')}};
-$('#cp').addEventListener('click',copy);$('#share').addEventListener('click',copy);
-$('#u').textContent=url;
+const specVal=s=>s.v!==undefined&&s.v!==null&&String(s.v)!==''?`${esc(s.v)}${s.unit?' '+esc(s.unit):''}`:`<span class="pend">${t('pending')}</span>`;
+function productHTML(p){
+  const specs=(p.specs||[]);const feats=(L==='en'?p.features_en:p.features_ar)||[];
+  const certs=DB.certs.filter(c=>(p.cert_ids||[]).includes(c.id));
+  return `<p class="muted" style="margin-top:0">${esc(F(p,'summary'))}</p>
+  <div class="sub">${t('specs')}</div><table class="spec">${specs.map(s=>`<tr><th>${esc(L==='en'?(s.k_en||s.k_ar):s.k_ar)}${s.std?`<div class="pend">${t('std')}: ${esc(s.std)}</div>`:''}</th><td class="num">${specVal(s)}</td></tr>`).join('')}
+  <tr><th>${t('warranty_dur')}</th><td class="num">${p.warranty_years?`${esc(p.warranty_years)} ${t('years')}`:`<span class="pend">${t('pending')}</span>`}</td></tr></table>
+  ${feats.length?`<div class="sub">${t('features')}</div><ul>${feats.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}
+  ${F(p,'warranty_terms')?`<div class="sub">${t('w_terms')}</div><p class="muted" style="white-space:pre-line">${esc(F(p,'warranty_terms'))}</p>`:''}
+  ${F(p,'tests')?`<div class="sub">${t('tests')}</div><p class="muted" style="white-space:pre-line">${esc(F(p,'tests'))}</p>`:''}
+  ${certs.length?`<div class="sub">${t('certs_of')}</div><div class="chips">${certs.map(c=>`<button class="chip" style="cursor:pointer;color:#fff" data-id="${c.id}">${esc(F(c,'title'))}</button>`).join('')}</div>`:''}`;
+}
+function openProduct(slug){
+  const p=DB.prods.find(x=>x.slug===slug);if(!p)return;
+  openD(F(p,'name'),productHTML(p));rpc('tv_track',{p_kind:'product_view',p_ref:slug,p_center:CENTER||null,p_lang:L}).catch(()=>{});
+}
+function openCert(id){
+  const c=DB.certs.find(x=>x.id==id);if(!c)return;
+  const isPdf=/\.pdf($|\?)/i.test(c.file_url||'');
+  openD(F(c,'title'),`<dl class="kv">${c.issuer?`<dt>${t('issuer')}</dt><dd>${esc(c.issuer)}</dd>`:''}${F(c,'scope')?`<dt>${t('scope')}</dt><dd>${esc(F(c,'scope'))}</dd>`:''}${c.number?`<dt>${t('number')}</dt><dd class="ltr">${esc(c.number)}</dd>`:''}${c.issued_on?`<dt>${t('issued')}</dt><dd>${dfmt(c.issued_on)}</dd>`:''}${c.valid_until?`<dt>${t('valid')}</dt><dd>${dfmt(c.valid_until)}${expired(c)?` <span style="color:var(--warn)">(${t('exp_long')})</span>`:''}</dd>`:''}</dl>
+   <div style="margin-top:16px">${c.file_url?(isPdf?`<a class="btn p" href="${esc(c.file_url)}" rel="noopener">${t('open_doc')}</a>`:`<img class="certv" src="${esc(c.file_url)}" alt="${esc(F(c,'title'))}"><p><a class="btn" href="${esc(c.file_url)}" rel="noopener">${t('open_doc')}</a></p>`):`<p class="note">${t('doc_soon')}</p>`}</div>`);
+  rpc('tv_track',{p_kind:'cert_view',p_ref:String(id),p_center:CENTER||null,p_lang:L}).catch(()=>{});
+}
+document.addEventListener('click',e=>{
+  const pb=e.target.closest('[data-p]');if(pb){openProduct(pb.dataset.p);return}
+  const cb=e.target.closest('.cert,.chip[data-id]');if(cb){openCert(cb.dataset.id);return}
+  const tb=e.target.closest('.tab');if(tb){CAT=tb.dataset.k;renderTabs();renderProds()}
+});
+document.addEventListener('change',e=>{const c=e.target.closest('[data-c]');if(!c)return;
+  if(c.checked){if(CMP.size>=3){c.checked=false;return}CMP.add(c.dataset.c)}else CMP.delete(c.dataset.c);renderProds()});
+$('#cClear').addEventListener('click',()=>{CMP.clear();renderProds()});
+$('#cGo').addEventListener('click',()=>{
+  const ps=[...CMP].map(s=>DB.prods.find(p=>p.slug===s)).filter(Boolean);
+  const keys=[];for(const p of ps)for(const s of p.specs||[]){const k=s.k_ar;if(!keys.find(x=>x.k_ar===k))keys.push(s)}
+  openD(t('compare'),`<div class="cmpt"><table class="spec"><tr><th></th>${ps.map(p=>`<td class="num">${esc(F(p,'name'))}</td>`).join('')}</tr>
+   ${keys.map(k=>`<tr><th>${esc(L==='en'?(k.k_en||k.k_ar):k.k_ar)}</th>${ps.map(p=>{const s=(p.specs||[]).find(x=>x.k_ar===k.k_ar);return `<td class="num">${s?specVal(s):'—'}</td>`}).join('')}</tr>`).join('')}
+   <tr><th>${t('warranty_dur')}</th>${ps.map(p=>`<td class="num">${p.warranty_years?`${esc(p.warranty_years)} ${t('years')}`:`<span class="pend">${t('pending')}</span>`}</td>`).join('')}</tr></table></div>`);
+});
 
-/* QR */
-try{new QRCode($('#qrc'),{text:url,width:200,height:200,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H})}
-catch(e){$('#qrc').textContent='تعذّر تحميل الكود'}
+/* verify */
+const vRes=$('#vRes');
+async function verify(serial,token){
+  serial=String(serial||'').trim().toUpperCase();if(!serial)return;
+  $('#vSerial').value=serial;vRes.className='res on';vRes.innerHTML='<p class="muted">…</p>';
+  let r;try{r=await rpc('tv_verify',{p_serial:serial,p_token:token||null,p_center:CENTER||null,p_stand:STAND||null})}catch(e){vRes.innerHTML=`<p>${t('v_err')}</p>`;return}
+  const sup=DB.ctx.links?.whatsapp?`<a class="btn" href="https://wa.me/${String(DB.ctx.links.whatsapp).replace(/\D/g,'')}">${t('support')}</a>`:'';
+  if(r.result==='registered'){
+    vRes.className='res on ok';
+    vRes.innerHTML=`<div class="st"><span class="ic">${IC.ok}</span>${t('v_ok')}</div><p class="muted" style="margin:0">${t('v_okd')}</p>
+     <dl class="kv"><dt>${t('serial')}</dt><dd class="ltr">${esc(r.serial)}</dd><dt>${t('product')}</dt><dd>${esc(L==='en'?r.product_en:r.product)}</dd><dt>${t('category')}</dt><dd>${esc(F(DB.cats.find(c=>c.key===r.category),'name')||r.category)}</dd>${r.warranty_years?`<dt>${t('warranty_dur')}</dt><dd>${esc(r.warranty_years)} ${t('years')}</dd>`:''}</dl>
+     ${r.demo?`<p class="small" style="color:var(--warn)">${t('demo')}</p>`:''}
+     <div class="alt">${r.slug?`<button class="btn" data-p="${esc(r.slug)}">${t('details')}</button>`:''}<a class="btn" href="#warranty">${t('h_cta2')}</a></div>
+     <p class="muted small" style="margin:12px 0 0">${t('v_disc')}</p>`;
+  }else if(r.result==='review'){
+    vRes.className='res on rv';vRes.innerHTML=`<div class="st"><span class="ic">${IC.rv}</span>${t('v_rv')}</div><p class="muted" style="margin:0">${t('v_rvd')}</p><div class="alt">${sup}<a class="btn" href="#report">${t('report_it')}</a></div>`;
+  }else if(r.result==='not_found'){
+    vRes.className='res on no';vRes.innerHTML=`<div class="st"><span class="ic">${IC.q}</span>${t('v_no')}</div><p class="muted" style="margin:0">${t('v_nod')}</p><div class="alt">${sup}<a class="btn" href="#report">${t('report_it')}</a></div>`;
+  }else vRes.innerHTML=`<p>${t(r.result==='rate_limited'?'v_rl':'v_inv')}</p>`;
+}
+$('#vForm').addEventListener('submit',e=>{e.preventDefault();verify($('#vSerial').value)});
+function parseCode(txt){
+  txt=String(txt||'').trim();
+  try{const u=new URL(txt);const p=u.searchParams;const code=p.get('serial')||p.get('code')||p.get('c')||p.get('r')||u.pathname.split('/').filter(Boolean).pop();return{code,token:p.get('t')||p.get('token')||p.get('k')}}catch(e){}
+  return{code:txt.split(/[\s|;,]/)[0]};
+}
+/* QR scan */
+let stream,loop;
+async function startScan(){
+  const sc=$('#scan'),v=$('#cam');sc.classList.add('on');
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});v.srcObject=stream;await v.play()}catch(e){sc.classList.remove('on');alertMsg(t('cam_err'));return}
+  let det=null;if('BarcodeDetector' in window){try{det=new BarcodeDetector({formats:['qr_code']})}catch(e){}}
+  if(!det&&!window.jsQR){await new Promise(r=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';s.onload=r;s.onerror=r;document.head.appendChild(s)})}
+  const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+  loop=setInterval(async()=>{
+    if(v.readyState<2)return;let val=null;
+    if(det){try{const b=await det.detect(v);if(b[0])val=b[0].rawValue}catch(e){}}
+    else if(window.jsQR){cv.width=v.videoWidth;cv.height=v.videoHeight;cx.drawImage(v,0,0);const d=cx.getImageData(0,0,cv.width,cv.height);const r=jsQR(d.data,d.width,d.height);if(r)val=r.data}
+    if(val){stopScan();const p=parseCode(val);verify(p.code,p.token)}
+  },250);
+}
+function stopScan(){clearInterval(loop);if(stream)stream.getTracks().forEach(x=>x.stop());$('#scan').classList.remove('on')}
+$('#qrBtn').addEventListener('click',startScan);$('#scanClose').addEventListener('click',stopScan);
+const alertMsg=m=>{vRes.className='res on';vRes.innerHTML=`<p>${esc(m)}</p>`};
+/* NFC */
+if('NDEFReader' in window){$('#nfcBtn').hidden=false;$('#nfcBtn').addEventListener('click',async()=>{
+  try{const r=new NDEFReader();await r.scan();alertMsg(t('nfc_wait'));
+    r.onreading=ev=>{for(const rec of ev.message.records){try{const txt=new TextDecoder(rec.encoding||'utf-8').decode(rec.data);const p=parseCode(txt);if(p.code){verify(p.code,p.token);return}}catch(e){}}}
+  }catch(e){alertMsg(t('nfc_err'))}})}
 
-/* sparks background */
-const cv=$('#fx'),cx=cv.getContext('2d');let W,H,P=[];
-const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};rs();addEventListener('resize',rs);
-const mk=()=>({x:Math.random()*W,y:H+10,v:.4+Math.random()*1.4,r:.6+Math.random()*1.8,a:.3+Math.random()*.7,w:Math.random()*6.28});
-for(let i=0;i<70;i++){const p=mk();p.y=Math.random()*H;P.push(p)}
-const loop=()=>{cx.clearRect(0,0,W,H);for(const p of P){p.y-=p.v;p.w+=.02;p.x+=Math.sin(p.w)*.4;if(p.y<-10)Object.assign(p,mk());
-  cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.28);cx.fillStyle=`rgba(255,${40+p.r*20|0},30,${p.a})`;cx.shadowColor='#ff1a1a';cx.shadowBlur=8;cx.fill()}
-  requestAnimationFrame(loop)};
-if(!still)loop();
+/* warranty */
+let WLAST=null;
+$('#wForm').addEventListener('submit',async e=>{
+  e.preventDefault();const out=$('#wRes');$('#wMsg').textContent='…';
+  let r;try{r=await rpc('tv_warranty',{p_ref:$('#wRef').value,p_last4:$('#wVin').value})}catch(err){$('#wMsg').textContent=t('v_err');return}
+  if(r.result==='not_found'||r.result==='rate_limited'){$('#wMsg').textContent=t(r.result==='rate_limited'?'v_rl':'w_nf');out.classList.remove('on');return}
+  $('#wMsg').textContent='';WLAST=r;out.classList.add('on');
+  let pct=0;if(r.end_date){const a=new Date(r.install_date),b=new Date(r.end_date);pct=Math.max(0,Math.min(100,(Date.now()-a)/(b-a)*100))}
+  const maint=(r.maintenance_months||[]).map(m=>{const d=new Date(r.install_date+'T12:00:00');d.setMonth(d.getMonth()+m);return `<span>${dfmt(d.toISOString().slice(0,10))}</span>`}).join('');
+  const k=DB.ctx.links||{};
+  out.innerHTML=`<span class="badge ${r.result==='active'?'ok':'ex'}">${t(r.result==='active'?'w_active':'w_expired')}</span>
+   <h3 style="font-size:22px;margin:10px 0 0">${esc(L==='en'?r.product_en:r.product)}</h3>
+   ${r.end_date?`<div class="prog"><i style="width:${pct.toFixed(0)}%"></i></div>`:''}
+   <dl class="kv"><dt>${t('w_ref')}</dt><dd class="ltr">${esc(r.ref)}</dd><dt>${t('install')}</dt><dd>${dfmt(r.install_date)}</dd>
+   <dt>${t('warranty_dur')}</dt><dd>${r.warranty_years?esc(r.warranty_years)+' '+t('years'):`<span class="pend">${t('pending')}</span>`}</dd>
+   ${r.end_date?`<dt>${t('w_end')}</dt><dd>${dfmt(r.end_date)}</dd>`:''}${r.center?`<dt>${t('center')}</dt><dd>${esc(L==='en'?r.center_en:r.center)}${r.city?' · '+esc(r.city):''}</dd>`:''}
+   ${r.parts?`<dt>${t('parts')}</dt><dd>${esc(r.parts)}</dd>`:''}<dt>${t('serial')}</dt><dd class="ltr">${esc(r.roll)}</dd></dl>
+   ${maint?`<div class="sub">${t('w_maint')}</div><div class="maint">${maint}</div>`:F(r,'maintenance')?`<div class="sub">${t('w_maint')}</div>`:''}
+   ${F(r,'maintenance')?`<p class="muted" style="white-space:pre-line">${esc(F(r,'maintenance'))}</p>`:''}
+   ${F(r,'terms')?`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">${t('w_terms')}</summary><p class="muted" style="white-space:pre-line">${esc(F(r,'terms'))}</p></details>`:''}
+   ${r.demo?`<p class="small" style="color:var(--warn)">${t('demo')}</p>`:''}
+   <div class="alt"><button class="btn p" id="wCert">${t('w_cert')}</button>${k.whatsapp?`<a class="btn" href="https://wa.me/${String(k.whatsapp).replace(/\D/g,'')}?text=${encodeURIComponent((L==='ar'?'استفسار عن الضمان رقم ':'Warranty enquiry ')+r.ref)}">${t('w_contact')}</a>`:''}</div>`;
+  $('#wCert').addEventListener('click',()=>{const w=WLAST;
+    openD(t('w_cert'),`<div class="wcert"><img src="img/logo.png" alt="HEXA POWER" style="height:46px;background:#111;padding:8px 12px;border-radius:10px"><h2>${t('w_cert')}</h2>
+     <dl class="kv"><dt>${t('w_ref')}</dt><dd class="ltr">${esc(w.ref)}</dd><dt>${t('product')}</dt><dd>${esc(L==='en'?w.product_en:w.product)}</dd><dt>${t('serial')}</dt><dd class="ltr">${esc(w.roll)}</dd>
+     <dt>${t('install')}</dt><dd>${dfmt(w.install_date)}</dd>${w.end_date?`<dt>${t('w_end')}</dt><dd>${dfmt(w.end_date)}</dd>`:''}${w.center?`<dt>${t('center')}</dt><dd>${esc(L==='en'?w.center_en:w.center)}</dd>`:''}<dt>VIN</dt><dd class="ltr">•••• ${esc(w.vin_last4)}</dd></dl>
+     <p style="font-size:12px;color:#555;margin-top:18px">offer.hexa-power.net · ${new Date().toLocaleDateString('en-GB')}</p></div>
+     <p class="noprint" style="margin-top:14px"><button class="btn p" onclick="window.print()">${t('w_print')}</button></p>`)});
+});
+
+/* report */
+$('#rForm').addEventListener('submit',async e=>{
+  e.preventDefault();const o=$('#rMsgOut'),b=$('#rBtn');o.textContent=t('sending');b.disabled=true;
+  const paths=[];
+  try{
+    for(const f of [...$('#rPhotos').files].slice(0,3)){
+      if(f.size>5e6||!/^image\//.test(f.type))continue;
+      const p=`reports/${Date.now()}-${Math.random().toString(36).slice(2,10)}.${(f.type.split('/')[1]||'jpg').replace('jpeg','jpg')}`;
+      const r=await fetch(`${SB}/storage/v1/object/tv-reports/${p}`,{method:'POST',headers:{apikey:KEY,'Content-Type':f.type,'x-upsert':'false'},body:f});
+      if(r.ok)paths.push(p);
+    }
+    const r=await rpc('tv_report',{p_serial:$('#rSerial').value||null,p_center:$('#rCenter').value||null,p_message:$('#rMsg').value,p_contact:$('#rContact').value||null,p_photos:paths,p_center_code:CENTER||null});
+    if(r.ok){o.textContent=t('rp_ok',{id:r.id});e.target.reset()}else o.textContent=r.error==='rate_limited'?t('v_rl'):t('rp_err');
+  }catch(err){o.textContent=t('rp_err')}
+  b.disabled=false;
+});
+
+/* active nav */
+const links=[...document.querySelectorAll('nav.top .links a,.mnav a')];
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))},{rootMargin:'-45% 0px -50% 0px'});
+['rights','verify','warranty','certs','products','news','report'].forEach(id=>io.observe(document.getElementById(id)));
+
+/* load */
+applyLang();
+Promise.all([
+  get('tv_categories?select=*&order=sort'),
+  get('tv_products?select=*&order=category_key,sort'),
+  get('tv_certificates?select=*&order=sort'),
+  get('tv_news?select=*&order=published_at.desc,sort&limit=12'),
+  rpc('tv_context',{p_center:CENTER||null,p_stand:STAND||null}).catch(()=>({}))
+]).then(([cats,prods,certs,news,ctx])=>{
+  DB={cats,prods,certs,news,ctx:ctx||{}};if(cats[0]&&!cats.find(c=>c.key===CAT))CAT=cats[0].key;applyLang();
+  const sp=q.get('serial')||q.get('code');if(sp){verify(sp,q.get('t')||q.get('token'));setTimeout(()=>$('#verify').scrollIntoView(),300)}
+});
 }
 </script>
 </body>
