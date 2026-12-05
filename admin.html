@@ -268,26 +268,68 @@ function showQR(p,code){
 async function rolls(qs){
   const {data,error}=await sb.rpc('tv_admin_rolls',{p_q:qs||null});if(error){$('#main').textContent=error.message;return}
   const {data:partners}=await sb.rpc('tv_admin_partners');
-  $('#main').innerHTML=`<div class="hd"><h2>الأرقام التسلسلية (الرولات)</h2><div style="display:flex;gap:8px"><input id="rq" placeholder="بحث بالرقم أو المنتج" value="${esc(qs||'')}" style="width:220px">${ME.admin?'<button class="btn p" id="newr">+ إنشاء أرقام</button>':''}</div></div>
-   <p class="mut small">الاستخدام = مجموع الأمتار في الضمانات الصادرة من الرول مقارنة بطوله. التجاوز غير المنطقي يولّد تنبيهاً تلقائياً.</p>
-   <div class="tw"><table><tr><th>الرقم</th><th>المنتج</th><th>الحالة</th><th>الاستخدام</th><th>ضمانات</th><th>تحقق</th><th>تنبيهات</th><th></th></tr>
-   ${data.map(r=>{const pct=r.length_m?Math.min(130,r.used_m/r.length_m*100):0;return `<tr><td class="ltr">${esc(r.code)}${r.is_demo?' <span class="pill y">تجريبي</span>':''}</td><td>${esc(r.product)}<div class="mut small">${esc(r.batch||'')}</div></td><td><span class="pill ${r.status==='blocked'?'r':''}">${RS[r.status]||esc(r.status)}</span></td>
-    <td style="min-width:140px"><div class="bar"><i style="width:${Math.min(100,pct)}%;${pct>100?'background:#f5a524':''}"></i></div><span class="small mut">${r.used_m} / ${r.length_m} م</span></td><td class="n">${r.installs}</td><td class="n">${r.scans}</td><td class="n">${r.alerts?`<span class="pill r">${r.alerts}</span>`:0}</td>
-    <td>${ME.admin?`<select data-st="${esc(r.code)}" style="width:auto;padding:4px">${Object.entries(RS).map(([a,b])=>`<option value="${a}" ${a===r.status?'selected':''}>${b}</option>`).join('')}</select>`:''}</td></tr>`}).join('')}</table></div>`;
+  $('#main').innerHTML=`<div class="hd"><h2>الأرقام التسلسلية (الرولات)</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="rq" placeholder="بحث بالرقم أو المنتج أو المكان" value="${esc(qs||'')}" style="width:240px">${ME.admin?'<button class="btn p" id="imp">استيراد من Excel / CSV</button><button class="btn" id="newr">+ توليد أرقام</button>':''}</div></div>
+   <p class="mut small">اضغط على أي رول لعرض مكانه الحالي وسجل التحقق والضمانات الصادرة منه. الاستخدام = مجموع أمتار الضمانات مقارنة بطول الرول.</p>
+   <div class="tw"><table><tr><th>السيريال</th><th>المنتج</th><th>المكان الحالي</th><th>الحالة</th><th>الاستخدام</th><th>ضمانات</th><th>تحقق</th><th>تنبيهات</th></tr>
+   ${data.map(r=>{const pct=r.length_m?Math.min(130,r.used_m/r.length_m*100):0;return `<tr data-roll="${esc(r.code)}" style="cursor:pointer"><td class="ltr">${esc(r.code)}${r.is_demo?' <span class="pill y">تجريبي</span>':''}</td><td>${esc(r.product)}<div class="mut small">${esc(r.batch||'')}</div></td>
+    <td>${esc(r.location_name||r.location_code||'—')}<div class="mut small">${esc(r.location_city||'')}</div></td><td><span class="pill ${r.status==='blocked'?'r':''}">${RS[r.status]||esc(r.status)}</span></td>
+    <td style="min-width:130px"><div class="bar"><i style="width:${Math.min(100,pct)}%;${pct>100?'background:#f5a524':''}"></i></div><span class="small mut">${r.used_m} / ${r.length_m} م</span></td><td class="n">${r.installs}</td><td class="n">${r.scans}</td><td class="n">${r.alerts?`<span class="pill r">${r.alerts}</span>`:0}</td></tr>`}).join('')}</table></div>`;
   $('#rq').onchange=e=>rolls(e.target.value.trim());
-  document.querySelectorAll('[data-st]').forEach(s=>s.onchange=async()=>{const {error}=await sb.rpc('tv_admin_set_roll',{p_code:s.dataset.st,p_status:s.value});toast(error?error.message:'تم التحديث ✓')});
+  $('#main').onclick=e=>{const tr=e.target.closest('[data-roll]');if(tr)rollDetail(tr.dataset.roll)};
+  if($('#imp'))$('#imp').onclick=importRolls;
   if($('#newr'))$('#newr').onclick=()=>{
-    openD('إنشاء أرقام تسلسلية جديدة',`<form class="form"><div><label>اسم المنتج (كما يظهر للمستهلك)</label><input id="n_p" list="pl"><datalist id="pl">${PRODS.map(p=>`<option value="${esc(p.name_ar)}">`).join('')}</datalist></div>
+    openD('توليد أرقام تسلسلية جديدة',`<form class="form"><div><label>اسم المنتج</label><input id="n_p" list="pl"><datalist id="pl">${PRODS.map(p=>`<option value="${esc(p.name_ar)}">`).join('')}</datalist></div>
      <div><label>الفئة</label><select id="n_c">${CATS.map(c=>`<option value="${esc(c.key)}">${esc(c.name_ar)}</option>`).join('')}</select></div>
      <div><label>الطول (متر)</label><input id="n_l" type="number" value="15"></div><div><label>العرض (سم)</label><input id="n_w" type="number" value="152"></div>
      <div><label>رقم الدفعة</label><input id="n_b"></div><div><label>الموزع (اختياري)</label><select id="n_d"><option value="">—</option>${(partners||[]).map(p=>`<option value="${esc(p.code)}">${esc(p.name)}</option>`).join('')}</select></div>
-     <div><label>العدد (1-500)</label><input id="n_n" type="number" value="10" min="1" max="500"></div></form><p class="mut small">بعد الإنشاء أضف اسم المنتج إلى حقل «أسماء المنتج في نظام الرولات» في صفحة المنتج ليظهر للمستهلك بمواصفاته.</p><div id="nout"></div>`,
-     '<button class="btn p" id="ngo">إنشاء</button>');
+     <div><label>العدد (1-500)</label><input id="n_n" type="number" value="10" min="1" max="500"></div></form><p class="mut small">للسيريالات الموجودة لديكم مسبقاً استخدم «استيراد من Excel».</p><div id="nout"></div>`,
+     '<button class="btn p" id="ngo">توليد</button>');
     $('#ngo').onclick=async()=>{const {data,error}=await sb.rpc('tv_admin_create_rolls',{p_product:$('#n_p').value,p_category:$('#n_c').value,p_length:+$('#n_l').value,p_width:+$('#n_w').value,p_batch:$('#n_b').value,p_distributor:$('#n_d').value,p_count:+$('#n_n').value});
-      if(error)return toast(error.message);
-      const csv='code,token,qr_url\n'+data.map(r=>`${r.code},${r.token},${SITE}?serial=${r.code}&t=${r.token}`).join('\n');
-      $('#nout').innerHTML=`<p>تم إنشاء ${data.length} رقم ✓</p><a class="btn p" download="serials-${Date.now()}.csv" href="data:text/csv;charset=utf-8,${encodeURIComponent('﻿'+csv)}">تحميل ملف CSV (للطباعة على الملصقات)</a><p class="mut small">الرمز السري (token) يُطبع داخل رمز QR فقط، ولا يُعرض نصاً على الملصق.</p>`;}
+      if(error)return toast(error.message);$('#nout').innerHTML=csvLink(data,`تم توليد ${data.length} رقم ✓`)}
   };
+}
+const csvLink=(rows,msg)=>{const csv='serial,token,qr_url\n'+rows.map(r=>`${r.code},${r.token},${SITE}?serial=${r.code}&t=${r.token}`).join('\n');
+  return `<p>${msg}</p><a class="btn p" download="serials-qr-${Date.now()}.csv" href="data:text/csv;charset=utf-8,${encodeURIComponent('﻿'+csv)}">تحميل روابط QR للملصقات (CSV)</a><p class="mut small">رابط QR يحتوي رمزاً سرياً يثبت أن الملصق أصلي؛ لا تنشر الرمز نصاً على الملصق.</p>`};
+const COLMAP={serial:['serial','السيريال','الرقم التسلسلي','سيريال','رقم الرول'],product:['product','المنتج','اسم المنتج'],category:['category','الفئة'],length_m:['length_m','الطول','الطول (م)','الطول م'],width_cm:['width_cm','العرض','العرض (سم)','العرض سم'],batch:['batch','الدفعة','رقم الدفعة'],production_date:['production_date','تاريخ الإنتاج'],warranty_years:['warranty_years','مدة الضمان','مدة الضمان (سنوات)'],location_code:['location_code','كود المكان','كود المركز'],location_name:['location_name','مكان الرول','المكان','اسم المركز'],location_city:['location_city','المدينة'],status:['status','الحالة']};
+const CATMAP={'ppf':'ppf','حماية':'ppf','أفلام حماية الطلاء':'ppf','tint':'tint','تظليل':'tint','التظليل':'tint','أفلام التظليل الحراري':'tint','ceramic':'ceramic','نانو':'ceramic','النانو سيراميك':'ceramic'};
+async function importRolls(){
+  openD('استيراد السيريالات',`<p>ارفع ملف Excel أو CSV فيه صف لكل رول. الأعمدة المدعومة (بالعربي أو الإنجليزي): <b>السيريال</b>، <b>المنتج</b>، الفئة، الطول (م)، العرض (سم)، رقم الدفعة، تاريخ الإنتاج، مدة الضمان (سنوات)، كود المركز، مكان الرول، المدينة.</p>
+   <p class="mut small">السيريال الموجود مسبقاً يُحدَّث ولا يتكرر. السيريالات الجديدة تحصل تلقائياً على رمز QR سري.</p>
+   <input type="file" id="xf" accept=".xlsx,.xls,.csv"><div id="xprev" style="margin-top:12px"></div>`,'<button class="btn p" id="xgo" disabled>استيراد</button>');
+  if(!window.XLSX)await new Promise(r=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=r;s.onerror=r;document.head.appendChild(s)});
+  let rows=[];
+  $('#xf').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});const raw=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+    rows=raw.map(o=>{const r={};for(const [k,alts] of Object.entries(COLMAP)){const h=Object.keys(o).find(x=>alts.includes(String(x).trim().toLowerCase())||alts.includes(String(x).trim()));if(h!==undefined){let v=o[h];if(v instanceof Date)v=v.toISOString().slice(0,10);r[k]=String(v).trim()}}
+      if(r.category)r.category=CATMAP[r.category.toLowerCase()]||CATMAP[r.category]||r.category.toLowerCase();return r}).filter(r=>r.serial);
+    $('#xprev').innerHTML=`<p>تمت قراءة <b>${rows.length}</b> رول.</p><div class="tw" style="max-height:300px"><table><tr><th>السيريال</th><th>المنتج</th><th>الفئة</th><th>الطول</th><th>المكان</th><th>الضمان</th></tr>${rows.slice(0,50).map(r=>`<tr><td class="ltr">${esc(r.serial)}</td><td>${esc(r.product)}</td><td>${esc(r.category)}</td><td>${esc(r.length_m)}</td><td>${esc(r.location_name||r.location_code)}</td><td>${esc(r.warranty_years)}</td></tr>`).join('')}</table></div>${rows.length>50?'<p class="mut small">يظهر أول 50 فقط.</p>':''}`;
+    $('#xgo').disabled=!rows.length};
+  $('#xgo').onclick=async()=>{$('#xgo').disabled=true;let ins=0,upd=0,errs=[],created=[];
+    for(let i=0;i<rows.length;i+=1000){const {data,error}=await sb.rpc('tv_admin_import_rolls',{p_rows:rows.slice(i,i+1000)});if(error){toast(error.message);break}ins+=data.inserted;upd+=data.updated;errs=errs.concat(data.errors);created=created.concat(data.created)}
+    $('#xprev').innerHTML=csvLink(created,`تم: ${ins} جديد، ${upd} محدَّث${errs.length?`، ${errs.length} صف به خطأ`:''} ✓`)+(errs.length?`<div class="tw"><table><tr><th>السيريال</th><th>الخطأ</th></tr>${errs.map(e=>`<tr><td class="ltr">${esc(e.serial)}</td><td>${e.error==='no_product'?'المنتج فارغ':'سيريال غير صالح (حروف إنجليزية وأرقام و- فقط)'}</td></tr>`).join('')}</table></div>`:'');
+    rolls()};
+}
+async function rollDetail(code){
+  const {data:d,error}=await sb.rpc('tv_admin_roll',{p_code:code});if(error)return toast(error.message);
+  const r=d.roll||{},s=d.summary||{};
+  openD('الرول '+code,`<div class="grid2"><div class="panel"><h3 style="font-size:15px">بيانات الرول</h3><table>
+    <tr><th>المنتج</th><td>${esc(r.product)}</td></tr><tr><th>الفئة</th><td>${esc(r.category)}</td></tr><tr><th>الدفعة</th><td class="ltr">${esc(r.batch||'—')}</td></tr>
+    <tr><th>تاريخ الإنتاج</th><td>${esc(r.production_date||'—')}</td></tr><tr><th>المقاس</th><td>${esc(r.length_m)} م × ${esc(r.width_cm||'—')} سم</td></tr>
+    <tr><th>مدة الضمان</th><td>${esc(r.warranty_years||'حسب المنتج')}</td></tr><tr><th>الحالة</th><td>${RS[r.status]||esc(r.status)}</td></tr>
+    <tr><th>المستخدم</th><td>${esc(s.used_m)} / ${esc(s.length_m)} م في ${esc(s.installs)} سيارة</td></tr></table></div>
+   <div class="panel"><h3 style="font-size:15px">المكان الحالي</h3><p style="font-size:17px;margin:6px 0"><b>${esc(r.location_name||r.location_code||'غير محدد')}</b> ${r.location_city?'· '+esc(r.location_city):''}</p>
+    <p class="mut small">آخر تحديث: ${r.location_updated_at?new Date(r.location_updated_at).toLocaleString('en-GB'):'—'}</p>
+    ${ME.admin?`<div class="form" style="margin-top:8px"><div><label>نقل إلى مركز</label><select id="mv_c"><option value="">— مكان آخر —</option>${CENTERS.map(c=>`<option value="${esc(c.code)}" ${c.code===r.location_code?'selected':''}>${esc(c.name_ar)}</option>`).join('')}</select></div>
+     <div><label>أو اسم المكان</label><input id="mv_n" value="${esc(r.location_name||'')}"></div><div><label>المدينة</label><input id="mv_city" value="${esc(r.location_city||'')}"></div>
+     <div><label>الحالة</label><select id="mv_s">${Object.entries(RS).map(([a,b])=>`<option value="${a}" ${a===r.status?'selected':''}>${b}</option>`).join('')}</select></div></div>
+     <button class="btn p s" id="mv_go" style="margin-top:8px">حفظ المكان والحالة</button>`:''}</div></div>
+   <h3 style="font-size:15px;margin:6px 0">سجل التحقق من صفحة الثقة</h3><div class="tw"><table><tr><th>الوقت</th><th>النتيجة</th><th>من مركز / استاند</th></tr>${(d.checks||[]).map(c=>`<tr><td>${new Date(c.at).toLocaleString('en-GB')}</td><td>${esc({registered:'مسجّل',review:'مراجعة',not_found:'غير موجود'}[c.result]||c.result)}</td><td>${esc(c.center||c.center_code||c.stand_code||'مباشر')}${c.city?' · '+esc(c.city):''}</td></tr>`).join('')||'<tr><td colspan="3" class="mut">لا يوجد</td></tr>'}</table></div>
+   <h3 style="font-size:15px;margin:14px 0 6px">عمليات المسح في نظام الرولات</h3><div class="tw"><table><tr><th>الوقت</th><th>العملية</th><th>QR أصلي</th><th>المدينة / الشريك</th><th>الموقع</th></tr>${(d.scans||[]).map(c=>`<tr><td>${new Date(c.at).toLocaleString('en-GB')}</td><td>${esc(c.action||'')}</td><td>${c.token_ok===true?'✓':c.token_ok===false?'✗':'يدوي'}</td><td>${esc(c.city||c.partner_code||'—')}</td><td>${c.lat?`<a href="https://maps.google.com/?q=${c.lat},${c.lng}" target="_blank" rel="noopener">خريطة</a>`:'—'}</td></tr>`).join('')||'<tr><td colspan="5" class="mut">لا يوجد</td></tr>'}</table></div>
+   <h3 style="font-size:15px;margin:14px 0 6px">الضمانات الصادرة من الرول</h3><div class="tw"><table><tr><th>رقم الضمان</th><th>التركيب</th><th>أمتار</th><th>الشريك</th><th>VIN</th></tr>${(d.warranties||[]).map(w=>`<tr><td class="ltr">${esc(w.ref)}</td><td>${esc(w.install_date)}</td><td class="n">${esc(w.meters)}</td><td>${esc(w.partner_code||'')}</td><td class="ltr">••${esc(w.vin4)}</td></tr>`).join('')||'<tr><td colspan="5" class="mut">لا يوجد</td></tr>'}</table></div>`);
+  if($('#mv_go'))$('#mv_go').onclick=async()=>{const cc=$('#mv_c').value;const cn=cc?(CENTERS.find(c=>c.code===cc)||{}).name_ar:$('#mv_n').value;
+    let {error}=await sb.rpc('tv_admin_move_roll',{p_code:code,p_location_code:cc,p_location_name:cn,p_city:$('#mv_city').value});
+    if(!error&&$('#mv_s').value!==r.status)({error}=await sb.rpc('tv_admin_set_roll',{p_code:code,p_status:$('#mv_s').value}));
+    if(error)return toast(error.message);toast('تم الحفظ ✓');dlg.close();rolls()};
 }
 async function alerts(){
   const {data,error}=await sb.rpc('tv_admin_alerts');if(error){$('#main').textContent=error.message;return}
