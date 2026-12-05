@@ -520,8 +520,8 @@ function renderProds(){
   const avail=new Set(DB.ctx.center?.products||[]);
   $('#pGrid').innerHTML=DB.prods.filter(p=>p.category_key===CAT).map(p=>`<article class="prod">
    ${avail.has(p.slug)?`<span class="avail">${t('avail')}</span>`:''}
-   ${p.category_key==='ppf'&&p.tier<=4?`<div class="tier">${[1,2,3,4].map(i=>`<i class="${i<=p.tier?'on':''}"></i>`).join('')}</div>`:''}
-   <h3 class="${p.category_key==='ppf'&&p.tier<=4?'ltr':''}">${esc(F(p,'name'))}</h3><p>${esc(F(p,'summary'))}</p>
+   ${p.tier>0&&p.tier<=4?`<div class="tier">${[1,2,3,4].map(i=>`<i class="${i<=p.tier?'on':''}"></i>`).join('')}</div>`:''}
+   <h3 class="${/^[A-Za-z0-9 ]+$/.test(F(p,'name'))?'ltr':''}">${esc(F(p,'name'))}</h3><p>${esc(F(p,'summary'))}</p>
    <div class="ft"><button class="btn" data-p="${esc(p.slug)}">${t('view')}</button><label class="cmp"><input type="checkbox" data-c="${esc(p.slug)}" ${CMP.has(p.slug)?'checked':''}>${t('cmp_add')}</label></div></article>`).join('');
   $('#cbar').classList.toggle('on',CMP.size>0);$('#cCount').textContent=t('selected',{n:CMP.size});
 }
