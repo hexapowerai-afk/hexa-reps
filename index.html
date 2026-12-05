@@ -154,7 +154,7 @@ html[dir=ltr] .hero .bg::after{background:linear-gradient(to right,rgba(6,6,7,.9
 </div></section>
 
 <style>
-.vgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.vgrid{display:grid;grid-template-columns:minmax(0,1fr);max-width:720px;gap:20px}
 .vbox{padding:clamp(20px,3vw,30px)}
 .row{display:flex;gap:10px}
 .row input{flex:1}
@@ -197,16 +197,6 @@ html[dir=ltr] .hero .bg::after{background:linear-gradient(to right,rgba(6,6,7,.9
         <button class="btn" id="nfcBtn" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M6 8a8 8 0 0 1 0 8M10 6a12 12 0 0 1 0 12M14 4a16 16 0 0 1 0 16"/></svg><span data-t="v_nfc">اقرأ NFC</span></button>
       </div>
       <div class="res" id="vRes" aria-live="polite"></div>
-    </div>
-    <div class="card info">
-      <h3 data-t="v_how">كيف تقرأ النتيجة؟</h3>
-      <ul>
-        <li data-t="v_h1">«مسجّل»: الرقم موجود في قاعدة بيانات HEXA POWER وتظهر لك بيانات المنتج.</li>
-        <li data-t="v_h2">«غير موجود»: تأكد من كتابة الرقم بشكل صحيح أو اسأل مركز العناية.</li>
-        <li data-t="v_h3">«قيد المراجعة»: يراجع فريقنا البيانات بسرية، ولا يعني ذلك وجود مخالفة.</li>
-        <li data-t="v_h4">الرول الواحد يُستخدم لأكثر من سيارة، لذا تكرار التحقق من الرقم نفسه أمر طبيعي.</li>
-      </ul>
-      <p class="muted small" style="margin:14px 0 0" data-t="v_disc">وجود الرقم التسلسلي في قاعدة البيانات لا يثبت وحده أن الفيلم المركّب فعلياً هو المنتج الأصلي.</p>
     </div>
   </div>
 </div></section>
