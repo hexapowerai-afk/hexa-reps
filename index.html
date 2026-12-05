@@ -30,14 +30,14 @@ a{color:inherit}
 #fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 main,nav,footer{position:relative;z-index:1}
 nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:10px max(4vw,14px);background:linear-gradient(180deg,rgba(0,0,0,.95),rgba(8,0,0,.85));border-bottom:1px solid var(--line);box-shadow:0 4px 30px rgba(255,0,0,.18);backdrop-filter:blur(8px)}
-nav img{height:36px;display:block}
+nav img{height:46px;width:auto;display:block;filter:drop-shadow(0 0 10px rgba(255,26,26,.35));transition:transform .3s,filter .3s}nav a:hover img{transform:scale(1.04);filter:drop-shadow(0 0 16px rgba(255,26,26,.7))}
 nav ul{list-style:none;display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0}
 nav li a{display:block;padding:10px 16px;text-decoration:none;font:700 15px Cairo,sans-serif;color:#ddd;border-bottom:2px solid transparent;transition:.2s}
 nav li a:hover,nav li a.on{color:#fff;border-color:var(--red);text-shadow:0 0 12px var(--red)}
-@media(max-width:700px){nav{justify-content:center}nav img{height:30px}nav li a{padding:8px 10px;font-size:14px}}
+@media(max-width:700px){nav{justify-content:center}nav img{height:36px}nav li a{padding:8px 10px;font-size:14px}}
 </style>
 <nav>
-  <a href="#top" aria-label="هيكسا باور"><img src="img/logo_nav.jpg" alt="HEXA POWER"></a>
+  <a href="#top" aria-label="هيكسا باور"><img src="img/logo.png" alt="HEXA POWER" width="408" height="140"></a>
   <ul>
     <li><a href="#top" class="on">الرئيسية</a></li>
     <li><a href="#new">جديدنا</a></li>
