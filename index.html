@@ -276,7 +276,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 
 // reverse geocoding (OpenStreetMap Nominatim): coordinates -> street, district, city
 let GEO_T=null,GEO_SEQ=0;
-const CITY_KEYS=[['الرياض',['رياض','riyadh']],['جدة',['جدة','جده','jeddah','jiddah']],['مكة المكرمة',['مكة','مكه','makkah','mecca']],['الدمام / الخبر',['دمام','خبر','ظهران','سيهات','قطيف','dammam','khobar','dhahran']],['الأحساء',['أحساء','احساء','هفوف','مبرز','ahsa','hofuf','mubarraz']],['الخرج',['خرج','kharj']]];
+const CITY_KEYS=[['حفر الباطن',['حفر الباطن','حفرالباطن','hafar','hafr']],['الرياض',['رياض','riyadh']],['جدة',['جدة','جده','jeddah','jiddah']],['مكة المكرمة',['مكة','مكه','makkah','mecca']],['الدمام / الخبر',['دمام','خبر','ظهران','سيهات','قطيف','dammam','khobar','dhahran']],['الأحساء',['أحساء','احساء','هفوف','مبرز','ahsa','hofuf','mubarraz']],['الخرج',['خرج','kharj']]];
 function regionFor(city,la,lo){const t=(city||'').toLowerCase();for(const [name,keys] of CITY_KEYS)if(keys.some(k=>t.includes(k))){const r=REG.find(g=>g.name===name);if(r)return r}
   const r2=REG.find(g=>t&&(t.includes(g.name.toLowerCase())||g.name.toLowerCase().includes(t)));return r2||nearestRegion(la,lo)}
 async function reverseGeo(la,lo){const u=`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${la}&lon=${lo}&zoom=18&addressdetails=1&accept-language=ar`;
