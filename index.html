@@ -572,7 +572,7 @@ function pgPlan(){const admin=ME.role==='admin';const reps=REPS.filter(r=>r.role
     stops.forEach(({p,c})=>{const [k]=planStatus(p);const col=k==='ok'?'#2f9e5b':k==='bad'?'#7a0e18':p.status==='skipped'?'#6b6b73':'#e0182d';
       L.marker([c.lat,c.lng],{icon:numIcon(p.seq,col)}).bindPopup(()=>popHtml(c),{maxWidth:330}).addTo(G);b.extend([c.lat,c.lng]);line.push([c.lat,c.lng])});
     if(line.length>1)L.polyline(line,{color:'#e0182d',weight:4,opacity:.8,dashArray:'8 6'}).addTo(G);if(b.isValid())MAP.fitBounds(b,{padding:[40,40],maxZoom:16});
-    $('#plList').innerHTML=stops.map(({p,c})=>{const [k,t]=planStatus(p);return `<div class="it"><b>${p.seq}. ${esc(c.name)}</b> <span class="pill ${k}">${t}</span>
+    $('#plList').innerHTML=stops.map(({p,c})=>{const [k,t]=planStatus(p);return `<div class="it"><b>${p.seq}. ${esc(c.name)}</b> <span class="pill ${k}">${t}</span>${p.source==='extra'?' <span class="pill">➕ زيارة إضافية</span>':''}
       <small>${p.planned_time?'⏰ '+fmtT(toMin(p.planned_time))+' · ':''}${esc(c.address||c.district||regName(c.region_id))}${p.skip_reason?' · '+esc(p.skip_reason):''}</small>
       <div class="fl" style="margin-top:6px">${p.visit_id?`<button class="btn g s" data-rep="${p.visit_id}">عرض التقرير</button>`:''}
       ${p.status==='planned'&&admin&&p.planned_on>=today()?`<button class="btn g s" data-up="${p.id}" title="للأعلى">⬆</button><button class="btn g s" data-dn="${p.id}" title="للأسفل">⬇</button><button class="btn g s" data-tm="${p.id}">⏰ الوقت</button><button class="btn g s" data-mv="${p.id}">📅 نقل</button><button class="btn r s" data-del="${p.id}">حذف</button>`:''}
@@ -981,7 +981,7 @@ function pgToday(){const t=today();const st=myToday().map(p=>({p,c:CL.find(x=>x.
    ${left.length?`<a class="btn s" target="_blank" rel="noopener" href="${gmapsDir(left.map(x=>x.c),LASTPOS)}">🧭 ابدأ ملاحة المسار</a>`:''}</div>
    <div style="color:var(--mut);font-size:13px;margin:6px 0 4px">عند وصولك لموقع العميل ستظهر لك رسالة لتأكيد الزيارة وكتابة التقرير. أبقِ الصفحة مفتوحة والموقع مفعّلًا.</div>
    <div id="tdMap" style="height:260px;border-radius:12px;margin:8px 0"></div>
-   <div class="list">${st.map(({p,c})=>{const [k,tx]=planStatus(p);return `<div class="it"><b>${p.seq}. ${esc(c.name)}</b> <span class="pill ${k}">${tx}</span>
+   <div class="list">${st.map(({p,c})=>{const [k,tx]=planStatus(p);return `<div class="it"><b>${p.seq}. ${esc(c.name)}</b> <span class="pill ${k}">${tx}</span>${p.source==='extra'?' <span class="pill">➕ زيارة إضافية</span>':''}
     <small>${p.planned_time?'⏰ '+fmtT(toMin(p.planned_time))+' · ':''}${esc(c.address||c.district||'')}${c.phone?' · 📞 '+esc(c.phone):''}</small>
     <div class="fl" style="margin-top:6px">${p.status==='planned'?`<button class="btn s" data-pv="${p.id}">تأكيد الزيارة</button><button class="btn g s" data-ps="${p.id}">تخطي</button>`:p.visit_id?`<button class="btn g s" data-rep="${p.visit_id}">تقريري</button>`:''}
     <a class="btn g s" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}">ملاحة</a></div></div>`}).join('')||(selfMode()?'<div style="color:var(--mut)">لم تضع خطة اليوم بعد — اضغط «ضع خطة اليوم» بالأعلى.</div>':'<div style="color:var(--mut)">لا توجد زيارات مجدولة اليوم.</div>')}</div></div>
