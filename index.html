@@ -552,8 +552,8 @@ function weekGrid(onPick){const reps=REPS.filter(r=>r.role==='rep'&&r.active);co
 function pgPlan(){const admin=ME.role==='admin';const reps=REPS.filter(r=>r.role==='rep');
   $('#main').innerHTML=`<div class="mapwrap"><div class="mp" id="mp"></div><div class="mapside" style="display:block;width:380px">
   ${admin?`<label>المندوب</label><select id="plRep">${reps.map(r=>`<option value="${r.id}">${esc(r.full_name)}</option>`).join('')}</select>`:''}
-  <div class="fl" style="margin:10px 0;flex-wrap:wrap;gap:6px">${admin?'<button class="btn s" id="plWeek">📊 توزيع الأسبوع</button><button class="btn g s" id="plRe">🔄 إعادة توزيع هذا المندوب</button><button class="btn g s" id="plAll">🔄 إعادة توزيع الجميع</button>':(selfMode()?'<button class="btn s" id="plRe">🔄 تحديث الخطة</button>':'')+'<button class="btn g s" id="plStart">📍 اجعل موقعي نقطة الانطلاق</button>'}</div>
-  ${admin?`<div style="font-size:12px;color:var(--mut);margin-bottom:6px">${selfMode()?'الوضع الحالي: المندوب يضع خطته':'🤖 النظام يوزّع الخطط تلقائيًا كل يوم الساعة 5 الصبح للأيام القادمة. أي يوم تعدّله يبقى كما هو.'}</div>`:''}
+  <div class="fl" style="margin:10px 0;flex-wrap:wrap;gap:6px">${admin?'<button class="btn s" id="plWeek">📊 توزيع الأسبوع</button><button class="btn g s" id="plAll">🔄 إعادة التوزيع الآن</button>':(selfMode()?'<button class="btn s" id="plRe">🔄 تحديث الخطة</button>':'')+'<button class="btn g s" id="plStart">📍 اجعل موقعي نقطة الانطلاق</button>'}</div>
+  ${admin?`<div style="font-size:12px;color:var(--mut);margin-bottom:6px">${selfMode()?'الوضع الحالي: المندوب يضع خطته':'🤖 النظام يجدّد الخطط كل يوم الساعة 5 الصبح حسب الزيارات الفعلية، ولا يكرر عميلًا خُطط له مؤخرًا. أي يوم تعدّله (✏️) يبقى كما هو.'}</div>`:''}
   <div id="plDays" class="fl" style="gap:6px;flex-wrap:wrap"></div>${admin?`<div class="fl" style="gap:6px;margin-top:6px;align-items:center"><small>يوم آخر:</small><input type="date" id="plPick" style="width:auto;padding:4px 8px" min="${today()}"></div>`:''}
   <div id="plDayAct" class="fl" style="gap:6px;margin-top:8px;flex-wrap:wrap"></div><div id="plSum" style="margin:10px 0;color:var(--mut);font-size:13.5px"></div><div class="list" id="plList"></div></div></div>`;
   MAP=mkMap('mp');const G=L.layerGroup().addTo(MAP);let sel=null;
@@ -603,7 +603,8 @@ function pgPlan(){const admin=ME.role==='admin';const reps=REPS.filter(r=>r.role
     $('#plWeek').onclick=()=>weekGrid((r,d)=>{$('#plRep').value=r;sel=d;draw()})}
   if($('#plRe'))$('#plRe').onclick=async()=>{if(!confirm('إعادة التوزيع التلقائي للأيام القادمة لهذا المندوب؟ الزيارات المنفذة والأيام المعدّلة يدويًا (✏️) لا تتغير.'))return;$('#plRe').disabled=true;
     try{const n=await buildPlan(repId(),{rebuild:true});await loadAll();toast(`تم تحديث الخطة (${n} زيارة)`);sel=null;draw()}catch(e){toast(e.message)}finally{$('#plRe').disabled=false}};
-  if(admin){$('#plAll').onclick=async()=>{$('#plAll').disabled=true;try{let n=0;for(const r of reps.filter(r=>r.active))n+=await buildPlan(r.id,{rebuild:true});await loadAll();toast(`تم تحديث خطط ${reps.length} مندوب (${n} زيارة)`);sel=null;draw()}catch(e){toast(e.message)}finally{$('#plAll').disabled=false}}}
+  if(admin){$('#plAll').onclick=async()=>{if(!confirm('إعادة توزيع خطط كل المناديب للأيام القادمة الآن؟ الزيارات المنفذة والأيام المعدّلة يدويًا (✏️) لا تتغير.'))return;$('#plAll').disabled=true;
+    try{const {error}=await sb.rpc('hx_request_rebuild');if(error)throw error;toast('جاري إعادة التوزيع…',4000);await new Promise(r=>setTimeout(r,9000));await loadAll();toast('تم تجديد الخطط ✓');sel=null;draw()}catch(e){toast(e.message)}finally{$('#plAll').disabled=false}}}
   if(!admin){$('#plStart').onclick=async()=>{try{const [la,lo]=await gps();const {error}=await sb.from('hx_profiles').update({start_lat:la,start_lng:lo}).eq('id',ME.id);if(error)throw error;ME.start_lat=la;ME.start_lng=lo;toast('تم حفظ نقطة الانطلاق — حدّث الخطة لتطبيقها')}catch(e){toast(e.message)}}}
   draw()}
 
