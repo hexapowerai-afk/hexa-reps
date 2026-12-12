@@ -913,6 +913,11 @@ async function enablePush(interactive){try{
   if(error)console.warn(error);return !error}catch(e){console.warn('push',e);if(interactive)toast('تعذر تفعيل التنبيهات: '+e.message);return false}}
 function openDeepLink(planId){if(!planId||!ME)return;const p=PLAN.find(x=>String(x.id)===String(planId));if(!p)return;const c=CL.find(x=>x.id===p.client_id);if(!c)return;
   if(p.status==='planned')visitForm(c,{plan:p,pos:LASTPOS});else if(p.visit_id)showReport(p.visit_id)}
+// reps on Android in the browser: the app is required (a browser page cannot keep working once the phone is locked)
+function appCard(){if(ME.role!=='rep'||IN_APP||!/android/i.test(navigator.userAgent))return '';
+  return `<div class="card" style="border:2px solid var(--pri);background:linear-gradient(135deg,rgba(225,29,46,.18),transparent)"><div style="display:flex;gap:12px;align-items:center"><img src="/icon-192.png" alt="" style="width:56px;height:56px;border-radius:14px"><div><h3 style="margin:0">📲 حمّل تطبيق هيكسا باور — مطلوب</h3><div style="font-size:13.5px;color:var(--mut)">التطبيق الرسمي للمناديب: أسرع، والتنبيهات والزيارات تشتغل حتى والجوال مقفول.</div></div></div>
+   <ol style="font-size:14px;line-height:1.9;padding-inline-start:18px;margin:8px 0"><li>اضغط «تحميل التطبيق» وافتح الملف بعد التحميل.</li><li>إذا طلب الجوال، اسمح بالتثبيت من هذا المصدر.</li><li>افتح التطبيق وسجّل دخولك بنفس الحساب، ووافق على كل الطلبات (الموقع: <b>السماح طوال الوقت</b>، الإشعارات، البطارية).</li></ol>
+   <a class="btn" style="display:block;text-align:center;font-size:17px;padding:12px" href="${APK_URL}">⬇️ تحميل التطبيق</a></div>`}
 function pushCard(){if(ME.role!=='rep'||IN_APP)return '';
   if(isIOS()&&!isStandalone())return `<div class="card" style="border-color:var(--pri)"><h3>📲 ثبّت التطبيق لتصلك التنبيهات</h3><div style="font-size:14px;line-height:1.9">في الآيفون: اضغط زر المشاركة <b>⎋</b> في Safari ← <b>إضافة إلى الشاشة الرئيسية</b>، ثم افتح التطبيق من الأيقونة وسجّل الدخول.</div></div>`;
   if(!pushSupported())return '';
@@ -974,7 +979,7 @@ function pgToday(){const t=today();const st=myToday().map(p=>({p,c:CL.find(x=>x.
   const done=st.filter(x=>x.p.status==='done').length,left=st.filter(x=>x.p.status==='planned');
   const next=PLAN.filter(p=>p.rep_id===ME.id&&p.planned_on>t);const nd=[...new Set(next.map(p=>p.planned_on))].sort().slice(0,6);
   const rems=REM.filter(r=>r.due_on<=addDays(t,3));const due=dueList(ME.id);
-  $('#main').innerHTML=`<div class="pg">${locCard()}${pushCard()}${selfPlanCard()}
+  $('#main').innerHTML=`<div class="pg">${appCard()}${locCard()}${pushCard()}${selfPlanCard()}
   <div class="kpis"><div class="kpi"><b>${st.length}</b><span>زيارات اليوم</span></div><div class="kpi"><b style="color:var(--ok)">${done}</b><span>تمت</span></div>
    <div class="kpi"><b style="color:var(--pri)">${left.length}</b><span>متبقية</span></div><div class="kpi"><b>${due.length}</b><span>عملاء مستحقون</span></div></div>
   <div class="card"><div class="fl" style="justify-content:space-between"><h3 style="margin:0">خط سير اليوم — ${dayLabel(t)}</h3>
